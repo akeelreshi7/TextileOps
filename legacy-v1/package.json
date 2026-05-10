@@ -1,0 +1,13 @@
+{
+  "name": "textile-os",
+  "version": "1.0.0",
+  "description": "TextileOps — The Operating System for Fabric Sampling & Approvals",
+  "main": "main.js",
+  "scripts": {
+    "start": "npx live-server",
+    "dev": "npx live-server"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

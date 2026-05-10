@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-teal: #00D1C1;
+  --color-brand-teal-hover: #00F2E0;
+  --color-brand-teal-deep: #008B81;
+  --color-brand-teal-muted: #00D1C120;
+
+  --color-navy-900: #05070A;
+  --color-navy-800: #0A0F1A;
+  --color-navy-700: #101828;
+  --color-navy-600: #1A2332;
+
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #D1D5DB;
+  --color-text-muted: #6B7280;
+
+  --color-status-approved: #34D399;
+  --color-status-in-review: #60A5FA;
+  --color-status-pending: #FBBF24;
+  --color-status-rejected: #F87171;
+  --color-status-draft: #9CA3AF;
+  --color-status-production: #A78BFA;
+  --color-status-archived: #6B7280;
+  --color-status-urgent: #EF4444;
+
+  --color-surface-0: #05070A;
+  --color-surface-1: #0A0F1A;
+  --color-surface-2: #101828;
+  --color-surface-3: #1A2332;
+
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+}
+
+:root {
+  --background: #05070A;
+  --foreground: #FFFFFF;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+@layer base {
+  * {
+    @apply border-white/10;
+  }
+}
+
+/* ─── Custom Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #ffffff15;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ffffff25;
+}
+
+/* ─── Animations ─── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-fade-in { animation: fade-in 0.3s ease-out; }
+.animate-slide-up { animation: slide-up 0.3s ease-out; }
+.animate-slide-down { animation: slide-down 0.3s ease-out; }
+.animate-scale-in { animation: scale-in 0.2s ease-out; }
+.animate-pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent, #ffffff08, transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ─── Focus Rings ─── */
+.focus-ring {
+  @apply outline-none ring-2 ring-brand-teal/40 ring-offset-2 ring-offset-navy-900;
+}
+input:focus, select:focus, textarea:focus, button:focus-visible {
+  outline: none;
+}
+
+/* ─── Operational Density Utilities ─── */
+.table-compact th,
+.table-compact td {
+  @apply px-4 py-2.5 text-xs;
+}
+.table-dense th,
+.table-dense td {
+  @apply px-3 py-2 text-[11px];
+}
+
+/* ─── Status Dot ─── */
+.status-dot {
+  @apply w-2 h-2 rounded-full inline-block;
+}
+.status-dot-lg {
+  @apply w-2.5 h-2.5 rounded-full inline-block;
+}
+
+/* ─── Glass Card ─── */
+.glass-card {
+  @apply bg-white/[0.03] backdrop-blur-sm border border-white/[0.06] rounded-xl;
+}
+
+/* ─── Stagger Children Animation ─── */
+.stagger-children > * {
+  animation: slide-up 0.3s ease-out backwards;
+}
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 50ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 100ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 150ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 200ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 250ms; }
+.stagger-children > *:nth-child(7) { animation-delay: 300ms; }
+.stagger-children > *:nth-child(8) { animation-delay: 350ms; }
+
+/* ─── Number Tabular ─── */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

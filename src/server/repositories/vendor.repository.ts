@@ -1,0 +1,36 @@
+import { prisma } from '../db/prisma';
+import type { Prisma } from '@prisma/client';
+
+export const VendorRepository = {
+  async findAll(companyId: string) {
+    return prisma.vendor.findMany({
+      where: { companyId },
+      include: {
+        samples: true,
+      },
+      orderBy: { updatedAt: 'desc' },
+    });
+  },
+
+  async findById(id: string, companyId: string) {
+    return prisma.vendor.findFirst({
+      where: { id, companyId },
+      include: {
+        samples: true,
+      },
+    });
+  },
+
+  async create(data: Prisma.VendorUncheckedCreateInput) {
+    return prisma.vendor.create({
+      data,
+    });
+  },
+
+  async update(id: string, companyId: string, data: Prisma.VendorUpdateInput) {
+    return prisma.vendor.update({
+      where: { id },
+      data,
+    });
+  },
+};

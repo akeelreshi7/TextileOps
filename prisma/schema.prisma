@@ -1,0 +1,327 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------
+// MULTI-TENANT CORE
+// ------------------------------------------------------
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  domain    String?  @unique
+  plan      String   @default("trial")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  users     User[]
+  clients   Client[]
+  vendors   Vendor[]
+  projects  Project[]
+  samples   Sample[]
+  approvals Approval[]
+  tasks     Task[]
+  documents Document[]
+  apiKeys   ApiKey[]
+}
+
+model ApiKey {
+  id          String   @id @default(cuid())
+  key         String   @unique // Hashed or encrypted key
+  name        String   // e.g., "Main Warehouse Integration"
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  isActive    Boolean  @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([key])
+}
+
+// ------------------------------------------------------
+// AUTHENTICATION & USERS (Auth.js + RBAC)
+// ------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  
+  // RBAC
+  role          String    @default("coordinator") // admin, coordinator, sales, production, qa, client
+
+  // Multi-tenant relation
+  companyId     String?
+  company       Company?  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  // Auth.js relations
+  accounts      Account[]
+  sessions      Session[]
+
+  // Domain relations
+  tasks         Task[]           @relation("TaskAssignee")
+  revisions     SampleRevision[]
+  auditLogs     AuditLog[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ------------------------------------------------------
+// OPERATIONAL ENTITIES
+// ------------------------------------------------------
+
+model Client {
+  id            String    @id @default(cuid())
+  companyId     String
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  name          String
+  industry      String?
+  contactName   String?
+  email         String?
+  phone         String?
+  location      String?
+  status        String    @default("active")
+
+  projects      Project[]
+  approvals     Approval[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Vendor {
+  id            String    @id @default(cuid())
+  companyId     String
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  name          String
+  category      String?
+  contactName   String?
+  email         String?
+  phone         String?
+  location      String?
+  leadTimeDays  Int?
+
+  samples       Sample[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Project {
+  id            String    @id @default(cuid())
+  companyId     String
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  name          String
+  description   String?
+  status        String    @default("planning")
+  deadline      DateTime?
+  
+  clientId      String
+  client        Client    @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  samples       Sample[]
+  tasks         Task[]
+  documents     Document[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Sample {
+  id             String    @id @default(cuid())
+  companyId      String
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  name           String
+  type           String
+  composition    String
+  color          String
+  gsm            Int
+  width          String?
+  finish         String?
+  status         String    @default("draft")
+  
+  internalNotes  String?
+
+  projectId      String?
+  project        Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  vendorId       String?
+  vendor         Vendor?   @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+
+  revisions      SampleRevision[]
+  approvals      Approval[]
+  tasks          Task[]
+  documents      Document[]
+
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model SampleRevision {
+  id        String   @id @default(cuid())
+  sampleId  String
+  sample    Sample   @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+  
+  version   String
+  note      String
+  status    String   @default("current") // current, archived
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  
+  createdAt DateTime @default(now())
+}
+
+model Approval {
+  id           String    @id @default(cuid())
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  sampleId     String
+  sample       Sample    @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+  
+  clientId     String
+  client       Client    @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  
+  status       String    @default("internal_review")
+  deadline     DateTime?
+
+  steps        ApprovalStep[]
+  comments     Comment[]
+
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model ApprovalStep {
+  id          String   @id @default(cuid())
+  approvalId  String
+  approval    Approval @relation(fields: [approvalId], references: [id], onDelete: Cascade)
+  
+  stepOrder   Int
+  name        String
+  status      String   @default("pending") // pending, active, completed, rejected
+  notes       String?
+  
+  completedAt DateTime?
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  companyId   String
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  title       String
+  description String?
+  priority    String    @default("medium")
+  status      String    @default("todo")
+  dueDate     DateTime?
+
+  assigneeId  String?
+  assignee    User?     @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  projectId   String?
+  project     Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  sampleId    String?
+  sample      Sample?   @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Document {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  name        String
+  type        String   // spec_sheet, approval_summary, image, cad
+  s3Key       String
+  bucket      String
+  mimeType    String
+  sizeBytes   Int
+
+  sampleId    String?
+  sample      Sample?  @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+
+  projectId   String?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+}
+
+model Comment {
+  id          String   @id @default(cuid())
+  content     String
+  isInternal  Boolean  @default(true)
+  
+  approvalId  String
+  approval    Approval @relation(fields: [approvalId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  action      String   // e.g., "SAMPLE_APPROVED", "REVISION_CREATED"
+  entityType  String   // e.g., "Sample", "Approval"
+  entityId    String
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  details     String?  // JSON stringified payload
+  
+  createdAt   DateTime @default(now())
+}
