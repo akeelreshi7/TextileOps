@@ -1,27 +1,33 @@
 import { prisma } from '../db/prisma';
 import type { Prisma } from '@prisma/client';
 
+const deepTaskIncludes = {
+  assignee: true,
+  project: true,
+  sample: true,
+  approval: true,
+  revision: true,
+  vendor: true,
+  dependencies: { include: { dependsOnTask: true } },
+  dependentOnMe: { include: { task: true } },
+};
+
 export const TaskRepository = {
   async findAll(companyId: string) {
     return prisma.task.findMany({
       where: { companyId },
-      include: {
-        assignee: true,
-        project: true,
-        sample: true,
-      },
-      orderBy: { dueDate: 'asc' },
+      include: deepTaskIncludes,
+      orderBy: [
+        { priority: 'desc' }, // URGENT first
+        { dueDate: 'asc' }
+      ],
     });
   },
 
-  async findByStatus(companyId: string, status: string) {
+  async findByStatus(companyId: string, status: any) {
     return prisma.task.findMany({
       where: { companyId, status },
-      include: {
-        assignee: true,
-        project: true,
-        sample: true,
-      },
+      include: deepTaskIncludes,
       orderBy: { dueDate: 'asc' },
     });
   },
@@ -29,17 +35,14 @@ export const TaskRepository = {
   async findById(id: string, companyId: string) {
     return prisma.task.findFirst({
       where: { id, companyId },
-      include: {
-        assignee: true,
-        project: true,
-        sample: true,
-      },
+      include: deepTaskIncludes,
     });
   },
 
   async create(data: Prisma.TaskUncheckedCreateInput) {
     return prisma.task.create({
       data,
+      include: deepTaskIncludes,
     });
   },
 
@@ -47,6 +50,7 @@ export const TaskRepository = {
     return prisma.task.update({
       where: { id },
       data,
+      include: deepTaskIncludes,
     });
   },
 

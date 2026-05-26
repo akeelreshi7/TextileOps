@@ -13,9 +13,10 @@ export type AuthenticatedContext = {
  * Higher-order function to protect API routes.
  * Supports both Session (internal) and API Key (external) authentication.
  */
-export function withApiGuard(handler: (req: Request, context: AuthenticatedContext) => Promise<NextResponse>) {
-  return async (req: Request) => {
+export function withApiGuard(handler: (req: Request, context: AuthenticatedContext & { params: any }) => Promise<NextResponse>) {
+  return async (req: Request, { params }: { params: any }) => {
     try {
+      const resolvedParams = await params;
       // 1. Try Session Auth (Internal Dashboard)
       const session = await auth();
       if (session?.user?.companyId) {
@@ -23,7 +24,8 @@ export function withApiGuard(handler: (req: Request, context: AuthenticatedConte
           companyId: session.user.companyId, 
           userId: session.user.id,
           role: session.user.role,
-          authType: 'session' 
+          authType: 'session',
+          params: resolvedParams
         });
       }
 
@@ -34,7 +36,8 @@ export function withApiGuard(handler: (req: Request, context: AuthenticatedConte
         if (companyId) {
           return handler(req, { 
             companyId, 
-            authType: 'api_key' 
+            authType: 'api_key',
+            params: resolvedParams
           });
         }
       }

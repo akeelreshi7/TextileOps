@@ -23,6 +23,8 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-navy-900 p-4 py-12">
+      <title>Create Your Workspace | TextileOps Free Trial</title>
+      <meta name="description" content="Register for a free trial of TextileOps. Start streamlining your fabric sampling, approval history, and technical spec sheets today." />
       <div className="w-full max-w-xl">
         <div className="text-center mb-10">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-teal text-navy-900 font-black text-3xl mb-6">

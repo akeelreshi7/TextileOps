@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   TrendingUp,
   Clock,
@@ -25,10 +26,10 @@ import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 
 const stats = [
-  { name: 'Pending Approvals', value: '0', icon: GitPullRequest, trend: '0 urgent', color: 'text-amber-400', bgColor: 'bg-amber-400/10' },
-  { name: 'Active Projects', value: '0', icon: Briefcase, trend: '+0 this week', color: 'text-blue-400', bgColor: 'bg-blue-400/10' },
-  { name: 'Approved Samples', value: '0', icon: CheckCircle2, trend: '+0 this month', color: 'text-brand-teal', bgColor: 'bg-brand-teal/10' },
-  { name: 'Open Tasks', value: '0', icon: ListTodo, trend: '0 due today', color: 'text-purple-400', bgColor: 'bg-purple-400/10' },
+  { name: 'Buyer Approval Pending', value: '0', icon: GitPullRequest, trend: '0 urgent', color: 'text-amber-400', bgColor: 'bg-amber-400/10' },
+  { name: 'Active Production Orders', value: '0', icon: Briefcase, trend: '+0 this week', color: 'text-blue-400', bgColor: 'bg-blue-400/10' },
+  { name: 'Specs Cleared for Production', value: '0', icon: CheckCircle2, trend: '+0 this month', color: 'text-brand-teal', bgColor: 'bg-brand-teal/10' },
+  { name: 'Operational Actions Required', value: '0', icon: ListTodo, trend: '0 due today', color: 'text-purple-400', bgColor: 'bg-purple-400/10' },
 ];
 
 const approvalQueue: any[] = [];
@@ -38,13 +39,18 @@ const urgentDeadlines: any[] = [];
 const teamWorkload: any[] = [];
 
 const quickActions = [
-  { label: 'Upload Sample', icon: Upload, href: '/samples', color: 'group-hover:text-brand-teal' },
+  { label: 'New Fabric Spec', icon: Upload, href: '/samples', color: 'group-hover:text-brand-teal' },
   { label: 'Create Approval', icon: GitPullRequest, href: '/approvals', color: 'group-hover:text-blue-400' },
-  { label: 'Add Client', icon: Users, href: '/clients', color: 'group-hover:text-purple-400' },
-  { label: 'Generate PDF', icon: FileText, href: '/documents', color: 'group-hover:text-amber-400' },
-  { label: 'Create Task', icon: ListTodo, href: '/tasks', color: 'group-hover:text-emerald-400' },
-  { label: 'Add Revision', icon: GitBranch, href: '/revisions', color: 'group-hover:text-rose-400' },
+  { label: 'Add Buyer', icon: Users, href: '/clients', color: 'group-hover:text-purple-400' },
+  { label: 'Generate Spec PDF', icon: FileText, href: '/documents', color: 'group-hover:text-amber-400' },
+  { label: 'Create Action', icon: ListTodo, href: '/tasks', color: 'group-hover:text-emerald-400' },
+  { label: 'Fabric Revision', icon: GitBranch, href: '/revisions', color: 'group-hover:text-rose-400' },
 ];
+
+export const metadata: Metadata = {
+  title: "Operations Dashboard | TextileOps Workspace",
+  description: "Central dashboard command center tracking active projects, pending approvals, workload metrics, and recent activity.",
+};
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -110,7 +116,7 @@ export default async function DashboardPage() {
             <div className="divide-y divide-white/5">
               {approvalQueue.length === 0 ? (
                 <div className="p-8 text-center text-text-muted text-xs">
-                  All clear! No pending approvals.
+                  All buyer approvals received. Production line clear.
                 </div>
               ) : (
                 approvalQueue.map((item) => (

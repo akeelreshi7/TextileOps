@@ -3,31 +3,31 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { 
-  CheckCircle, 
+import {
+  CheckCircle,
   Menu,
-  X 
+  X
 } from 'lucide-react';
 
 const plans = [
-  { 
-    name: "Starter", 
-    price: "$799", 
-    desc: "For small manufacturers starting to centralize workflows.", 
-    features: ["5 users", "Sample library", "Approval workflows", "Client portal", "PDF generation", "Email notifications"] 
+  {
+    name: "Starter",
+    price: "$799",
+    desc: "For small manufacturers starting to centralize workflows.",
+    features: ["5 users", "Sample library", "Approval workflows", "Client portal", "PDF generation", "Email notifications"]
   },
-  { 
-    name: "Growth", 
-    price: "$1,500", 
-    desc: "For mid-sized teams. Our most popular and recommended plan.", 
+  {
+    name: "Growth",
+    price: "$1,500",
+    desc: "For mid-sized teams. Our most popular and recommended plan.",
     features: ["15 users", "Advanced revisions", "Analytics", "Vendor management", "Activity logs", "Priority support"],
-    featured: true 
+    featured: true
   },
-  { 
-    name: "Pro", 
-    price: "$3,000", 
-    desc: "For larger manufacturers with multi-location operations.", 
-    features: ["Unlimited users", "Multi-location support", "Advanced permissions", "Onboarding assistance", "API access", "Dedicated support"] 
+  {
+    name: "Pro",
+    price: "$3,000",
+    desc: "For larger manufacturers with multi-location operations.",
+    features: ["Unlimited users", "Multi-location support", "Advanced permissions", "Onboarding assistance", "API access", "Dedicated support"]
   }
 ];
 
@@ -36,14 +36,16 @@ export default function PricingPage() {
 
   return (
     <div className="min-h-screen bg-navy-900 text-white selection:bg-brand-teal selection:text-navy-900">
+      <title>Transparent Pricing Plans | TextileOps</title>
+      <meta name="description" content="Simple, transparent monthly pricing plans built for textile and upholstery teams of all sizes. Choose between Starter, Growth, and Pro." />
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-navy-900/80 backdrop-blur-md border-b border-white/10 py-5">
-        <div className="max-w-7xl mx-auto px-8 md:px-12 flex justify-between items-center">
-          <Link href="/" className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight shrink-0">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-navy-900/80 backdrop-blur-md border-b border-navy-600 h-[72px]">
+        <div className="max-w-7xl mx-auto px-8 md:px-12 h-full flex justify-between items-center">
+          <Link href="/" className="flex items-center gap-2.5 text-[24px] font-bold tracking-tight shrink-0">
             <div className="relative w-8 h-8 shrink-0">
-              <Image 
-                src="/logo.svg" 
-                alt="TextileOps Logo" 
+              <Image
+                src="/logo.svg"
+                alt="TextileOps Logo"
                 fill
                 className="object-contain"
                 priority
@@ -51,23 +53,23 @@ export default function PricingPage() {
             </div>
             <div className="whitespace-nowrap">Textile<span className="text-brand-teal">Ops</span></div>
           </Link>
-          
-          <nav className="hidden lg:flex gap-8 items-center text-sm font-medium text-text-secondary">
+
+          <nav className="hidden lg:flex gap-8 items-center text-[15px] font-medium text-text-secondary">
             <Link href="/#product" className="hover:text-brand-teal transition-colors">Product</Link>
             <Link href="/#features" className="hover:text-brand-teal transition-colors">Features</Link>
             <Link href="/pricing" className="text-brand-teal transition-colors">Pricing</Link>
             <Link href="/#demo" className="hover:text-brand-teal transition-colors">Demo</Link>
           </nav>
-          
+
           <div className="flex items-center gap-4">
             <div className="hidden lg:flex items-center gap-6">
-              <Link href="/login" className="text-sm font-semibold hover:text-brand-teal transition-colors">Login</Link>
-              <Link href="/#demo" className="bg-brand-teal text-navy-900 px-5 py-2 rounded-lg font-bold text-sm hover:bg-brand-teal-hover transition-all transform hover:scale-105">
+              <Link href="/login" className="text-[15px] font-semibold hover:text-brand-teal transition-colors">Login</Link>
+              <Link href="/#demo" className="bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-5 py-2.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all transform hover:scale-105">
                 Book Demo
               </Link>
             </div>
-            
-            <button 
+
+            <button
               className="lg:hidden p-2 text-text-secondary hover:text-brand-teal transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
@@ -78,19 +80,19 @@ export default function PricingPage() {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="lg:hidden absolute top-full left-0 right-0 bg-navy-800 border-b border-white/10 py-6 px-6 space-y-6 shadow-2xl animate-in slide-in-from-top duration-300">
+          <div className="lg:hidden absolute top-full left-0 right-0 bg-navy-800 border-b border-navy-600 py-6 px-6 space-y-6 shadow-2xl animate-in slide-in-from-top duration-300">
             <nav className="flex flex-col gap-4 text-lg font-medium">
               <Link href="/#product" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Product</Link>
               <Link href="/#features" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Features</Link>
               <Link href="/pricing" onClick={() => setIsMenuOpen(false)} className="text-brand-teal">Pricing</Link>
               <Link href="/#demo" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Demo</Link>
-              <hr className="border-white/5" />
+              <hr className="border-navy-600" />
               <Link href="/login" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Login</Link>
             </nav>
-            <Link 
-              href="/#demo" 
+            <Link
+              href="/#demo"
               onClick={() => setIsMenuOpen(false)}
-              className="block w-full bg-brand-teal text-navy-900 text-center py-3 rounded-lg font-bold"
+              className="block w-full bg-gradient-to-r from-brand-teal to-[#2563EB] text-white text-center py-3 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8]"
             >
               Book Demo
             </Link>
@@ -108,10 +110,10 @@ export default function PricingPage() {
 
           <div className="grid md:grid-cols-3 gap-8 mb-20">
             {plans.map((plan, i) => (
-              <div key={i} className={`p-10 rounded-3xl border ${plan.featured ? 'border-brand-teal bg-brand-teal/5 shadow-[0_0_60px_rgba(0,209,193,0.15)] scale-105 z-10' : 'border-white/5 bg-navy-800'} relative flex flex-col transition-all duration-500 hover:translate-y-[-8px]`}>
-                {plan.featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-teal text-navy-900 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider">Most Popular</span>}
-                <h3 className="text-2xl font-bold mb-2">{plan.name}</h3>
-                <div className="text-5xl font-black mb-4">{plan.price}<span className="text-base text-text-muted font-normal">/mo</span></div>
+              <div key={i} className={`p-10 rounded-2xl border ${plan.featured ? 'border-brand-teal bg-brand-teal/5 scale-105 z-10' : 'border-navy-600 bg-navy-800'} relative flex flex-col transition-all duration-500 hover:translate-y-[-8px]`}>
+                {plan.featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-teal text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider">Most Popular</span>}
+                <h3 className="text-[20px] font-semibold mb-2">{plan.name}</h3>
+                <div className="text-5xl font-black mb-4">{plan.price}<span className="text-sm text-text-muted font-normal">/mo</span></div>
                 <p className="text-sm text-text-muted mb-10 leading-relaxed min-h-[48px]">{plan.desc}</p>
                 <ul className="space-y-5 mb-10 flex-1">
                   {plan.features.map((f, j) => (
@@ -121,7 +123,7 @@ export default function PricingPage() {
                     </li>
                   ))}
                 </ul>
-                <button className={`w-full py-4 rounded-xl font-bold text-base transition-all ${plan.featured ? 'bg-brand-teal text-navy-900 hover:bg-brand-teal-hover shadow-[0_4px_20px_rgba(0,209,193,0.3)]' : 'bg-white/5 hover:bg-white/10'}`}>
+                <button className={`w-full py-3.5 px-6 rounded-xl font-semibold text-[15px] transition-all ${plan.featured ? 'bg-gradient-to-r from-brand-teal to-[#2563EB] text-white hover:from-[#2563EB] hover:to-[#1D4ED8]' : 'border border-navy-600 bg-transparent text-text-primary hover:bg-navy-800'}`}>
                   Get Started Now
                 </button>
               </div>
@@ -145,11 +147,11 @@ export default function PricingPage() {
         <div className="max-w-7xl mx-auto px-8 md:px-12">
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-12 mb-20">
             <div className="col-span-2">
-              <Link href="/" className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight mb-8 shrink-0">
+              <Link href="/" className="flex items-center gap-2.5 text-[24px] font-bold tracking-tight mb-8 shrink-0">
                 <div className="relative w-8 h-8 shrink-0">
-                  <Image 
-                    src="/logo.svg" 
-                    alt="TextileOps Logo" 
+                  <Image
+                    src="/logo.svg"
+                    alt="TextileOps Logo"
                     fill
                     className="object-contain"
                   />
@@ -172,8 +174,15 @@ export default function PricingPage() {
             <div>
               <h4 className="font-bold text-base mb-8">Company</h4>
               <ul className="space-y-4 text-text-muted text-sm">
-                <li><Link href="#" className="hover:text-brand-teal">About</Link></li>
-                <li><Link href="#" className="hover:text-brand-teal">Contact</Link></li>
+                <li><Link href="/about" className="hover:text-brand-teal">About</Link></li>
+                <li><Link href="/contact" className="hover:text-brand-teal">Contact</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-bold text-base mb-8">Legal</h4>
+              <ul className="space-y-4 text-text-muted text-sm">
+                <li><Link href="/privacy" className="hover:text-brand-teal">Privacy</Link></li>
+                <li><Link href="/terms" className="hover:text-brand-teal">Terms</Link></li>
               </ul>
             </div>
           </div>

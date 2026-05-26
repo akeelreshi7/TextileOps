@@ -1,14 +1,26 @@
 import { VendorRepository } from '../repositories/vendor.repository';
 import { AuditService } from '../audit/audit.service';
+import { VendorHealthService } from './vendor-health.service';
 import type { Prisma } from '@prisma/client';
 
 export const VendorService = {
   async getVendors(companyId: string) {
-    return VendorRepository.findAll(companyId);
+    const vendors = await VendorRepository.findAll(companyId);
+    return Promise.all(
+      vendors.map(async (v) => ({
+        ...v,
+        health: await VendorHealthService.calculateHealth(v.id, companyId),
+      }))
+    );
   },
 
   async getVendorById(id: string, companyId: string) {
-    return VendorRepository.findById(id, companyId);
+    const vendor = await VendorRepository.findById(id, companyId);
+    if (!vendor) return null;
+    return {
+      ...vendor,
+      health: await VendorHealthService.calculateHealth(vendor.id, companyId),
+    };
   },
 
   async createVendor(

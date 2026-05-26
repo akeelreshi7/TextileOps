@@ -1,9 +1,6 @@
 import { Approval, ApprovalHistoryItem, ApprovalComment } from '@/types';
 
-let mockApprovalsStore: Approval[] = [];
-
-// Legacy compat mappings for the list view
-function toListFormat(a: Approval) {
+function toListFormat(a: any) {
   const statusMap: Record<string, string> = {
     draft: 'Draft',
     internal_review: 'In Review',
@@ -16,57 +13,72 @@ function toListFormat(a: Approval) {
   };
   return {
     ...a,
-    client: a.client_name,
-    sample: a.sample_name,
+    client_name: a.client?.name || a.client_name,
+    sample_name: a.sample?.name || a.sample_name,
     status: statusMap[a.status] || a.status,
-    date: new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-    comments: a.commentsList.length,
-    versions: a.current_step,
+    rawStatus: a.status,
+    blockedBy: a.blockedBy || null,
+    clientToken: a.clientToken || null,
+    created_at: a.createdAt?.toISOString?.() || a.createdAt,
+    updated_at: a.updatedAt?.toISOString?.() || a.updatedAt,
+    comments: a.comments?.length || 0,
+    versions: a.sample?.currentVersion || 1,
   };
 }
 
 export const approvalsService = {
-  async getAll() {
-    await new Promise(resolve => setTimeout(resolve, 400));
-    return mockApprovalsStore.map(toListFormat);
+  async getAll(): Promise<Approval[]> {
+    const res = await fetch('/api/approvals');
+    if (!res.ok) throw new Error('Failed to fetch approvals');
+    const data = await res.json();
+    return data.map(toListFormat);
   },
 
-  async getById(id: string) {
-    await new Promise(resolve => setTimeout(resolve, 400));
-    const found = mockApprovalsStore.find(a => a.id === id);
-    if (!found) return toListFormat(mockApprovalsStore[0]);
-    return toListFormat(found);
+  async getById(id: string): Promise<Approval> {
+    const res = await fetch(`/api/approvals/${id}`);
+    if (!res.ok) throw new Error('Failed to fetch approval');
+    const data = await res.json();
+    return toListFormat(data);
   },
 
-  async updateStatus(id: string, newStatus: string) {
-    await new Promise(resolve => setTimeout(resolve, 600));
-    const index = mockApprovalsStore.findIndex(a => a.id === id);
-    if (index !== -1) {
-      const statusMap: Record<string, string> = {
-        'Pending': 'client_reviewing',
-        'In Review': 'internal_review',
-        'Revision Requested': 'revision_requested',
-        'Approved': 'approved',
-      };
-      const internalStatus = statusMap[newStatus] || newStatus;
-      mockApprovalsStore[index] = {
-        ...mockApprovalsStore[index],
-        status: internalStatus as Approval['status'],
-        updated_at: new Date().toISOString(),
-        history: [
-          { date: 'Now', action: `Status changed to ${newStatus}`, user: 'Akeel Ashraf', note: 'Action performed from dashboard.' },
-          ...mockApprovalsStore[index].history,
-        ],
-      };
-    }
-    return toListFormat(mockApprovalsStore[index]);
+  async updateStatus(id: string, newStatus: string): Promise<Approval> {
+    const res = await fetch(`/api/approvals/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus }),
+    });
+    if (!res.ok) throw new Error('Failed to update status');
+    const data = await res.json();
+    return toListFormat(data);
   },
 
-  async addComment(id: string, comment: ApprovalComment) {
-    await new Promise(resolve => setTimeout(resolve, 400));
-    const index = mockApprovalsStore.findIndex(a => a.id === id);
-    if (index !== -1) {
-      mockApprovalsStore[index].commentsList.push(comment);
-    }
+  async updateBlocked(id: string, blockedBy: string | null): Promise<Approval> {
+    const res = await fetch(`/api/approvals/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ blockedBy }),
+    });
+    if (!res.ok) throw new Error('Failed to update blocked status');
+    const data = await res.json();
+    return toListFormat(data);
+  },
+
+  async sendReminder(id: string): Promise<{ success: boolean }> {
+    const res = await fetch(`/api/approvals/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reminder' }),
+    });
+    if (!res.ok) throw new Error('Failed to dispatch reminder');
+    return res.json();
+  },
+
+  async addComment(id: string, comment: Partial<ApprovalComment>): Promise<void> {
+    const res = await fetch(`/api/approvals/${id}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: comment.text, isInternal: comment.user !== 'client' }),
+    });
+    if (!res.ok) throw new Error('Failed to add comment');
   },
 };

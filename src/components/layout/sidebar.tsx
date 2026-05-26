@@ -55,25 +55,25 @@ const navGroups: NavGroup[] = [
     label: 'OPERATIONS',
     items: [
       { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, shortcut: '1' },
-      { name: 'Samples', href: '/samples', icon: Layers, shortcut: '2' },
-      { name: 'Approvals', href: '/approvals', icon: GitPullRequest, badge: 5, shortcut: '3' },
-      { name: 'Revisions', href: '/revisions', icon: GitBranch, shortcut: '4' },
-      { name: 'Projects', href: '/projects', icon: Briefcase, shortcut: '5' },
-      { name: 'Tasks', href: '/tasks', icon: ListTodo, badge: 3, shortcut: '6' },
+      { name: 'Fabric Specs', href: '/samples', icon: Layers, shortcut: '2' },
+      { name: 'Buyer Approvals', href: '/approvals', icon: GitPullRequest, badge: 5, shortcut: '3' },
+      { name: 'Fabric Revisions', href: '/revisions', icon: GitBranch, shortcut: '4' },
+      { name: 'Production Orders', href: '/projects', icon: Briefcase, shortcut: '5' },
+      { name: 'Actions', href: '/tasks', icon: ListTodo, badge: 3, shortcut: '6' },
     ],
   },
   {
     label: 'RELATIONSHIPS',
     items: [
-      { name: 'Clients', href: '/clients', icon: Users },
-      { name: 'Vendors', href: '/vendors', icon: Truck },
+      { name: 'Buyers / Clients', href: '/clients', icon: Users },
+      { name: 'Material Suppliers', href: '/vendors', icon: Truck },
       { name: 'Team', href: '/team', icon: UserCog },
     ],
   },
   {
-    label: 'DOCUMENTS & DATA',
+    label: 'TECH PACKS & DATA',
     items: [
-      { name: 'Documents', href: '/documents', icon: FileText },
+      { name: 'Tech Packs & Docs', href: '/documents', icon: FileText },
       { name: 'Analytics', href: '/analytics', icon: BarChart3 },
       { name: 'Reports', href: '/reports', icon: FileBarChart },
     ],
@@ -154,9 +154,9 @@ export function Sidebar() {
       <div className="px-5 py-4 border-b border-white/[0.04]">
         <Link href="/dashboard" className="flex items-center gap-2.5 text-lg font-bold">
           <div className="relative w-7 h-7 shrink-0">
-            <Image 
-              src="/logo.svg" 
-              alt="TextileOps Logo" 
+            <Image
+              src="/logo.svg"
+              alt="TextileOps Logo"
               fill
               className="object-contain"
               priority
@@ -232,7 +232,7 @@ export function Sidebar() {
                         key={item.name}
                         href={item.href}
                         className={cn(
-                          "flex items-center justify-between px-2.5 py-[7px] text-[13px] font-medium rounded-lg transition-all group/item",
+                          "flex items-center justify-between px-2.5 py-[7px] text-[14px] font-medium rounded-lg transition-all group/item",
                           isActive
                             ? "bg-brand-teal/10 text-brand-teal"
                             : "text-text-muted hover:text-white hover:bg-white/[0.03]"

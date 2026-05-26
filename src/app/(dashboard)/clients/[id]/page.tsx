@@ -1,229 +1,306 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { clientsService } from '@/services/clients';
 import { 
-  Building2, 
-  Mail, 
-  MapPin, 
-  Users, 
-  Briefcase, 
-  ExternalLink,
-  ChevronLeft,
-  Plus,
-  MoreVertical,
-  CheckCircle2,
-  Clock,
-  Edit3,
-  Save
+  Building2, Mail, MapPin, Users, Briefcase, ExternalLink,
+  ChevronLeft, Plus, CheckCircle2, Clock, ShieldCheck, 
+  FileText, Activity, MessageSquare, AlertTriangle, Eye, EyeOff
 } from 'lucide-react';
 import Link from 'next/link';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton, DetailSkeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/ui/page-header';
 
 export default function ClientDetailPage() {
   const { id } = useParams();
-  const queryClient = useQueryClient();
-  const [isEditing, setIsEditing] = React.useState(false);
-  const [isSaving, setIsSaving] = React.useState(false);
+  const [activeTab, setActiveTab] = useState<'overview' | 'projects' | 'approvals' | 'revisions'>('overview');
 
   const { data: client, isLoading } = useQuery({
     queryKey: ['client', id],
     queryFn: () => clientsService.getById(id as string),
   });
 
-  const handleSave = async () => {
-    setIsSaving(true);
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    setIsSaving(false);
-    setIsEditing(false);
-  };
-
   if (isLoading) {
-    return (
-      <div className="space-y-8 animate-in fade-in duration-500">
-        <Skeleton className="h-10 w-64" />
-        <div className="grid lg:grid-cols-3 gap-8">
-          <Skeleton className="lg:col-span-2 h-[600px] rounded-3xl" />
-          <Skeleton className="h-[600px] rounded-3xl" />
-        </div>
-      </div>
-    );
+    return <DetailSkeleton />;
   }
 
-  if (!client) return <div className="p-20 text-center">Client profile not found</div>;
+  if (!client) return <div className="p-20 text-center text-text-muted">Client profile not found</div>;
+
+  // Derive metrics
+  const activeProjects = (client.projects || []).filter((p: any) => p.status !== 'COMPLETED');
+  const pendingApprovals = (client.approvals || []).filter((a: any) => a.status === 'client_reviewing' || a.status === 'internal_review');
+  
+  let openRevisions = 0;
+  activeProjects.forEach((p: any) => openRevisions += (p.revisions?.length || 0));
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      {/* Header */}
+    <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-fade-in">
+      <title>Client Account Workspace | TextileOps</title>
+      <meta name="description" content="View client contact details, active fabric samples, approval logs, and key account statistics." />
+      
+      {/* HEADER */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div className="flex items-center gap-5">
-          <Link href="/clients" className="p-3 bg-white/5 hover:bg-white/10 rounded-xl transition-all group">
-            <ChevronLeft className="w-6 h-6 text-text-muted group-hover:text-white" />
+          <Link href="/clients" className="p-3 bg-navy-900 border border-white/5 hover:border-white/10 rounded-xl transition-all group">
+            <ChevronLeft className="w-5 h-5 text-text-muted group-hover:text-white" />
           </Link>
-          <div className="flex items-center gap-4">
-            <div className={`w-16 h-16 rounded-2xl ${client.avatarColor}/10 flex items-center justify-center text-white border border-white/5 font-bold text-2xl shadow-xl`}>
-              {client.name.charAt(0)}
-            </div>
-            <div>
-              <div className="flex items-center gap-3 mb-1">
-                <h1 className="text-3xl font-bold tracking-tight">{client.name}</h1>
-                <span className="px-3 py-1 bg-brand-teal/10 text-brand-teal rounded-full text-[10px] font-black uppercase tracking-widest">
-                  {client.status}
+          <div>
+            <div className="flex items-center gap-3 mb-1">
+              <h1 className="text-3xl font-black tracking-tight flex items-center gap-2">
+                {client.name}
+              </h1>
+              {client.isPriorityAccount && (
+                <span className="px-2 py-0.5 bg-amber-500/10 text-amber-500 border border-amber-500/20 rounded text-[10px] font-black uppercase tracking-widest">
+                  Priority Account
                 </span>
-              </div>
-              <p className="text-text-muted text-sm font-medium">{client.industry}</p>
+              )}
             </div>
+            <p className="text-text-muted text-sm font-bold flex items-center gap-2">
+              <Building2 className="w-4 h-4" /> {client.industry || 'Unknown Sector'} • {client.status}
+            </p>
           </div>
         </div>
         <div className="flex gap-3">
-          <button 
-            onClick={() => isEditing ? handleSave() : setIsEditing(true)}
-            disabled={isSaving}
-            className="bg-white/5 hover:bg-white/10 text-white px-6 py-3.5 rounded-xl font-bold transition-all flex items-center gap-2 border border-white/5 disabled:opacity-50"
-          >
-            {isSaving ? <Clock className="w-5 h-5 animate-spin" /> : isEditing ? <Save className="w-5 h-5 text-brand-teal" /> : <Edit3 className="w-5 h-5 text-text-muted" />}
-            {isEditing ? 'Save Changes' : 'Edit Profile'}
+          <button className="bg-navy-900 text-white px-6 py-3 rounded-xl font-bold transition-all border border-white/5 hover:bg-white/5 text-sm">
+            Edit Account
           </button>
-          <button className="bg-brand-teal text-navy-900 px-8 py-3.5 rounded-xl font-bold hover:bg-brand-teal-hover transition-all flex items-center gap-2 shadow-[0_4px_20px_rgba(0,209,193,0.3)]">
-            <Plus className="w-5 h-5" />
-            New Project
+          <button className="bg-brand-teal text-navy-950 px-6 py-3 rounded-xl font-black transition-all shadow-lg hover:shadow-brand-teal/20 text-sm flex items-center gap-2">
+            <Plus className="w-4 h-4" />
+            New Workflow
           </button>
         </div>
       </div>
 
-      {/* Main Content Grid */}
-      <div className="grid lg:grid-cols-3 gap-8">
-        {/* Left Column: Projects & Activity */}
-        <div className="lg:col-span-2 space-y-8">
-          {/* Active Projects */}
-          <div className="bg-navy-800 rounded-3xl border border-white/5 overflow-hidden">
-            <div className="p-8 border-b border-white/5 flex justify-between items-center">
-              <h2 className="text-xl font-bold flex items-center gap-3">
-                <Briefcase className="w-5 h-5 text-brand-teal" />
-                Active Projects
-              </h2>
-              <button className="text-text-muted hover:text-white text-sm font-bold">View All</button>
-            </div>
-            <div className="p-8">
-              {client.projects.length > 0 ? (
-                <div className="grid sm:grid-cols-2 gap-6">
-                  {client.projects.map((project: any) => (
-                    <div key={project.id} className="bg-navy-900/50 p-6 rounded-2xl border border-white/5 hover:border-brand-teal/20 transition-all group">
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="p-2.5 bg-brand-teal/10 rounded-lg text-brand-teal">
-                          <Briefcase className="w-5 h-5" />
+      <div className="grid lg:grid-cols-3 gap-6">
+        
+        {/* LEFT PANE: OPERATIONAL CONTEXT */}
+        <div className="lg:col-span-2 space-y-6">
+          
+          {/* TAB NAVIGATION */}
+          <div className="bg-navy-900 border border-white/5 rounded-2xl p-1 flex gap-1">
+            {[
+              { id: 'overview', label: 'Overview', icon: Activity },
+              { id: 'projects', label: 'Projects', icon: Briefcase, count: activeProjects.length },
+              { id: 'approvals', label: 'Approvals', icon: ShieldCheck, count: pendingApprovals.length },
+              { id: 'revisions', label: 'Revisions', icon: FileText, count: openRevisions },
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as any)}
+                className={cn(
+                  "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
+                  activeTab === tab.id 
+                    ? "bg-navy-950 text-white border border-white/5 shadow-inner" 
+                    : "text-text-muted hover:text-white hover:bg-white/5"
+                )}
+              >
+                <tab.icon className="w-4 h-4" />
+                {tab.label}
+                {tab.count !== undefined && tab.count > 0 && (
+                  <span className={cn("px-1.5 py-0.5 rounded text-[10px]", activeTab === tab.id ? "bg-brand-teal/20 text-brand-teal" : "bg-white/10")}>
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* TAB CONTENT: OVERVIEW */}
+          {activeTab === 'overview' && (
+            <div className="space-y-6 animate-fade-in">
+              <div className="grid sm:grid-cols-3 gap-6">
+                <div className="bg-navy-900 p-6 rounded-2xl border border-white/5">
+                  <Briefcase className="w-5 h-5 text-blue-400 mb-4" />
+                  <p className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-1">Active Projects</p>
+                  <p className="text-3xl font-black text-white">{activeProjects.length}</p>
+                </div>
+                <div className="bg-navy-900 p-6 rounded-2xl border border-white/5 relative overflow-hidden">
+                  <ShieldCheck className="w-5 h-5 text-amber-400 mb-4 relative z-10" />
+                  <p className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-1 relative z-10">Pending Approvals</p>
+                  <p className="text-3xl font-black text-white relative z-10">{pendingApprovals.length}</p>
+                  {pendingApprovals.length > 2 && <div className="absolute inset-0 bg-gradient-to-t from-amber-500/10 to-transparent" />}
+                </div>
+                <div className="bg-navy-900 p-6 rounded-2xl border border-white/5">
+                  <Clock className="w-5 h-5 text-brand-teal mb-4" />
+                  <p className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-1">Avg Response Time</p>
+                  <p className="text-3xl font-black text-white">1.2d</p>
+                </div>
+              </div>
+
+              {activeProjects.length > 0 && (
+                <div className="bg-navy-900 rounded-2xl border border-white/5 p-6">
+                  <h3 className="text-sm font-black uppercase tracking-widest text-white mb-6">Active Production</h3>
+                  <div className="space-y-3">
+                    {activeProjects.map((p: any) => (
+                      <div key={p.id} className="flex justify-between items-center p-4 bg-navy-950 rounded-xl border border-white/5">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-500">
+                            <Briefcase className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <p className="font-bold text-sm text-white">{p.name}</p>
+                            <p className="text-xs text-text-muted mt-0.5">Due {p.deadline}</p>
+                          </div>
                         </div>
-                        <button className="text-text-muted group-hover:text-white transition-colors">
-                          <MoreVertical className="w-5 h-5" />
-                        </button>
-                      </div>
-                      <h4 className="font-bold text-lg mb-1">{project.name}</h4>
-                      <p className="text-xs text-text-muted mb-6 flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5" />
-                        Due {project.deadline}
-                      </p>
-                      <div className="flex items-center justify-between">
-                        <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${
-                          project.status === 'Approved' ? 'bg-emerald-400/10 text-emerald-400' : 'bg-blue-400/10 text-blue-400'
-                        }`}>
-                          {project.status}
+                        <span className="px-2 py-1 rounded bg-white/5 text-[10px] font-bold uppercase tracking-widest text-text-muted">
+                          {p.status}
                         </span>
-                        <button className="text-brand-teal text-sm font-bold flex items-center gap-1 hover:underline">
-                          Open Details
-                          <ExternalLink className="w-3.5 h-3.5" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB CONTENT: APPROVALS */}
+          {activeTab === 'approvals' && (
+            <div className="bg-navy-900 rounded-2xl border border-white/5 p-6 animate-fade-in">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-sm font-black uppercase tracking-widest text-white">Pending Client Approvals</h3>
+                <span className="px-2 py-1 rounded bg-amber-500/10 text-amber-500 text-[10px] font-bold uppercase tracking-widest">
+                  Action Required
+                </span>
+              </div>
+              
+              {pendingApprovals.length > 0 ? (
+                <div className="space-y-3">
+                  {pendingApprovals.map((a: any) => (
+                    <div key={a.id} className="flex flex-col gap-3 p-4 bg-navy-950 rounded-xl border border-white/5">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <p className="font-bold text-sm text-white">{a.sample?.name || 'Unknown Sample'} Approval</p>
+                          <p className="text-xs text-text-muted mt-0.5">Sent 2 days ago</p>
+                        </div>
+                        <span className="flex items-center gap-1.5 px-2 py-1 rounded bg-rose-500/10 text-rose-400 text-[10px] font-black uppercase tracking-widest border border-rose-500/20">
+                          <AlertTriangle className="w-3 h-3" />
+                          Aging
+                        </span>
+                      </div>
+                      <div className="flex gap-2 mt-2">
+                        <button className="flex-1 bg-white/5 hover:bg-white/10 text-xs font-bold py-2 rounded text-white transition-colors">
+                          Send Reminder
+                        </button>
+                        <button className="flex-1 bg-brand-teal/10 hover:bg-brand-teal/20 text-brand-teal text-xs font-bold py-2 rounded transition-colors">
+                          View Details
                         </button>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12 bg-white/[0.01] rounded-2xl border border-dashed border-white/5">
-                  <Briefcase className="w-12 h-12 text-white/5 mx-auto mb-4" />
-                  <p className="text-text-muted">No active projects found for this client.</p>
-                </div>
+                <p className="text-sm text-text-muted text-center py-12">No pending approvals blocking production.</p>
               )}
             </div>
-          </div>
+          )}
 
-          {/* Quick Insights */}
-          <div className="grid sm:grid-cols-3 gap-6">
-            {[
-              { label: 'Total Samples', value: '42', icon: CheckCircle2, color: 'text-brand-teal' },
-              { label: 'Pending Approvals', value: '3', icon: Clock, color: 'text-amber-400' },
-              { label: 'Average Turnaround', value: '1.8d', icon: Briefcase, color: 'text-blue-400' },
-            ].map((insight, i) => (
-              <div key={i} className="bg-navy-800 p-6 rounded-2xl border border-white/5">
-                <insight.icon className={`w-5 h-5 ${insight.color} mb-4`} />
-                <p className="text-xs font-black text-text-muted uppercase tracking-widest mb-1">{insight.label}</p>
-                <p className="text-2xl font-bold text-white">{insight.value}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Right Column: Contact & Metadata */}
-        <div className="space-y-8">
-          <div className="bg-navy-800 p-8 rounded-3xl border border-white/5">
-            <h3 className="text-xl font-bold mb-8 flex items-center gap-3">
-              <Building2 className="w-5 h-5 text-brand-teal" />
-              Company Details
-            </h3>
-            <div className="space-y-6">
-              <div className="flex gap-4 items-start">
-                <div className="p-2.5 bg-white/5 rounded-xl text-text-muted">
-                  <Users className="w-5 h-5" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-black text-text-muted uppercase tracking-widest block mb-0.5">Primary Contact</label>
-                  <p className="font-bold text-white">{client.contact}</p>
-                </div>
-              </div>
-              <div className="flex gap-4 items-start">
-                <div className="p-2.5 bg-white/5 rounded-xl text-text-muted">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-black text-text-muted uppercase tracking-widest block mb-0.5">Email Address</label>
-                  <p className="font-bold text-white">{client.email || 'n/a'}</p>
-                </div>
-              </div>
-              <div className="flex gap-4 items-start">
-                <div className="p-2.5 bg-white/5 rounded-xl text-text-muted">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-black text-text-muted uppercase tracking-widest block mb-0.5">Location</label>
-                  <p className="font-bold text-white">{client.location || 'n/a'}</p>
-                </div>
-              </div>
-            </div>
-            
-            <hr className="my-8 border-white/5" />
-            
-            <div className="space-y-4">
-              <label className="text-[10px] font-black text-text-muted uppercase tracking-widest block mb-2">Internal Notes</label>
-              <textarea 
-                placeholder="Add private team notes about this client..." 
-                className="w-full bg-navy-900 border border-white/10 rounded-2xl p-4 text-sm focus:border-brand-teal outline-none min-h-[120px] resize-none"
-              />
-              <p className="text-[10px] text-text-muted flex items-center gap-1.5 italic">
-                <CheckCircle2 className="w-3 h-3" />
-                Internal only. Clients will never see these notes.
+          {/* Stubs for Projects/Revisions */}
+          {(activeTab === 'projects' || activeTab === 'revisions') && (
+            <div className="bg-navy-900 rounded-2xl border border-white/5 p-12 text-center animate-fade-in">
+              <p className="text-sm font-bold text-text-muted uppercase tracking-widest">
+                {activeTab} Workflow View coming soon
               </p>
             </div>
+          )}
+
+        </div>
+
+        {/* RIGHT SIDEBAR: COMMUNICATION CENTER */}
+        <div className="space-y-6">
+          
+          <div className="bg-navy-900 border border-white/5 rounded-2xl p-6">
+            <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 mb-6 text-white">
+              <MessageSquare className="w-4 h-4 text-brand-teal" />
+              Communication Center
+            </h3>
+
+            {/* Stubbed Activity Feed ensuring strict RBAC tags */}
+            <div className="relative space-y-6 before:absolute before:inset-0 before:ml-[15px] before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-white/10 before:to-transparent">
+              
+              {/* Event 1: Client Visible PDF */}
+              <div className="relative flex items-start gap-4">
+                <div className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center shrink-0 z-10 relative mt-1">
+                  <FileText className="w-3.5 h-3.5 text-blue-400" />
+                </div>
+                <div className="flex-1 bg-navy-950 p-4 rounded-xl border border-white/5">
+                  <div className="flex justify-between items-start mb-2">
+                    <p className="text-xs font-bold text-white">Approval PDF Shared</p>
+                    <span className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">
+                      <Eye className="w-3 h-3" /> Client Visible
+                    </span>
+                  </div>
+                  <p className="text-xs text-text-muted">Tech Pack v2 sent to Jane Doe for final signature.</p>
+                  <p className="text-[10px] text-text-muted/50 mt-3 uppercase font-bold tracking-widest">2 hours ago</p>
+                </div>
+              </div>
+
+              {/* Event 2: Internal Note */}
+              <div className="relative flex items-start gap-4">
+                <div className="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-500/30 flex items-center justify-center shrink-0 z-10 relative mt-1">
+                  <Users className="w-3.5 h-3.5 text-rose-400" />
+                </div>
+                <div className="flex-1 bg-navy-950 p-4 rounded-xl border border-white/5 border-l-2 border-l-rose-500">
+                  <div className="flex justify-between items-start mb-2">
+                    <p className="text-xs font-bold text-white">Internal Discussion</p>
+                    <span className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded">
+                      <EyeOff className="w-3 h-3" /> Internal Only
+                    </span>
+                  </div>
+                  <p className="text-xs text-text-muted">Client is delaying again. If they don't sign by EOD, production is pushed 3 weeks.</p>
+                  <p className="text-[10px] text-text-muted/50 mt-3 uppercase font-bold tracking-widest">Yesterday</p>
+                </div>
+              </div>
+
+              {/* Event 3: Client Revision Request */}
+              <div className="relative flex items-start gap-4">
+                <div className="w-8 h-8 rounded-full bg-brand-teal/20 border border-brand-teal/30 flex items-center justify-center shrink-0 z-10 relative mt-1">
+                  <Activity className="w-3.5 h-3.5 text-brand-teal" />
+                </div>
+                <div className="flex-1 bg-navy-950 p-4 rounded-xl border border-white/5">
+                  <div className="flex justify-between items-start mb-2">
+                    <p className="text-xs font-bold text-white">Revision Requested</p>
+                    <span className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">
+                      <Eye className="w-3 h-3" /> Client Visible
+                    </span>
+                  </div>
+                  <p className="text-xs text-text-muted">Client requested a color strike-off change (Pantone 123C).</p>
+                  <p className="text-[10px] text-text-muted/50 mt-3 uppercase font-bold tracking-widest">2 days ago</p>
+                </div>
+              </div>
+
+            </div>
           </div>
 
-          <div className="bg-gradient-to-br from-brand-teal/20 to-navy-800 p-8 rounded-3xl border border-brand-teal/10">
-            <h3 className="text-xl font-bold mb-3">Client Portal Link</h3>
-            <p className="text-sm text-text-secondary mb-6 leading-relaxed">Send this secure link to the client to give them access to their approval dashboard.</p>
-            <button className="w-full bg-white text-navy-900 py-3.5 rounded-xl font-bold text-sm hover:bg-brand-teal transition-all flex items-center justify-center gap-2">
-              Copy Portal Link
-              <ExternalLink className="w-4 h-4" />
-            </button>
+          <div className="bg-navy-900 border border-white/5 rounded-2xl p-6">
+            <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 mb-4 text-white">
+              <Building2 className="w-4 h-4 text-brand-teal" />
+              Account Context
+            </h3>
+            <div className="space-y-4">
+              <div>
+                <p className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-1">Primary Coordinator</p>
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded bg-white/5 border border-white/10 flex items-center justify-center text-[10px] font-bold text-white">
+                    {client.coordinator?.name ? client.coordinator.name.substring(0,2).toUpperCase() : 'UA'}
+                  </div>
+                  <span className="text-xs font-bold text-white">{client.coordinator?.name || 'Unassigned'}</span>
+                </div>
+              </div>
+              <hr className="border-white/5" />
+              <div>
+                <p className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-1">Location</p>
+                <p className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-text-muted" /> {client.location || 'Unknown'}
+                </p>
+              </div>
+            </div>
           </div>
+
         </div>
+
       </div>
     </div>
   );

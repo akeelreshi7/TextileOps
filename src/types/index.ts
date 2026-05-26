@@ -1,5 +1,24 @@
 export type UserRole = 'admin' | 'sales' | 'coordinator' | 'production' | 'qa' | 'client';
 
+export type SampleType = 
+  | 'proto'
+  | 'fit'
+  | 'pp'
+  | 'lab_dip'
+  | 'strike_off'
+  | 'salesman'
+  | 'top'
+  | 'size_set'
+  | 'production';
+
+export type ColorApprovalStatus =
+  | 'pending_lab_dip'
+  | 'lab_dip_submitted'
+  | 'under_review'
+  | 'shade_approved'
+  | 'shade_rejected'
+  | 'revision_requested';
+
 export type ApprovalStatus =
   | 'draft'
   | 'internal_review'
@@ -10,10 +29,19 @@ export type ApprovalStatus =
   | 'production_ready'
   | 'archived';
 
-export type SampleStatus = 'draft' | 'in_review' | 'approved' | 'rejected' | 'archived' | 'in_production';
+export type SampleStatus =
+  | 'draft'
+  | 'internal_review'
+  | 'qa_review'
+  | 'client_review'
+  | 'revision_requested'
+  | 'approved'
+  | 'production_ready'
+  | 'archived';
 export type TaskStatus = 'todo' | 'in_progress' | 'done' | 'blocked';
 export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 export type ProjectStatus = 'planning' | 'active' | 'on_hold' | 'completed' | 'cancelled';
+
 
 export interface Profile {
   id: string;
@@ -36,6 +64,32 @@ export interface Sample {
   finish?: string;
   status: SampleStatus;
   images: string[];
+  
+  // Real DB Columns
+  sku?: string;
+  priority?: string;
+  weaveType?: string;
+  finishType?: string;
+  pattern?: string;
+  deadline?: string;
+  clientVisible?: boolean;
+  
+  // Textile-Specific Fabric Specifications
+  sampleType?: SampleType;
+  knitType?: string;
+  yarnCount?: string;
+  yarnType?: string;
+  shrinkageWarp?: number;
+  shrinkageWeft?: number;
+  stretchPercent?: number;
+  fabricConstruction?: string;
+  dyeLot?: string;
+  pantoneRef?: string;
+  colorRef?: string;
+  washTreatment?: string;
+  supplierBatch?: string;
+  colorApprovalStatus?: ColorApprovalStatus;
+  
   vendor_id?: string;
   vendor_name?: string;
   project_id?: string;
@@ -43,29 +97,62 @@ export interface Sample {
   current_version: number;
   tags: string[];
   internal_notes?: string;
+  internalNotes?: string;
+  userId?: string;
+  user_id?: string;
   created_by?: string;
   created_at: string;
   updated_at: string;
+  
+  // Relations
+  vendor?: any;
+  project?: any;
+  user?: any;
+  revisions?: any[];
+  approvals?: any[];
+  documents?: any[];
+  tasks?: any[];
+  comments?: any[];
 }
 
 export interface SampleRevision {
   id: string;
-  sample_id: string;
-  version: string;
-  date: string;
-  user: string;
+  sampleId: string;
+  versionNumber: number;
+  reason?: string | null;
   note: string;
-  status: 'current' | 'archived';
-  changes?: Record<string, { old: string; new: string }>;
+  status: 'PENDING' | 'APPROVED' | 'PRODUCTION_READY' | 'ARCHIVED';
+  revisionType: 'CLIENT' | 'INTERNAL' | 'QA' | 'PRODUCTION' | 'VENDOR';
+  userId: string;
+  user?: any;
+  composition?: string | null;
+  gsm?: number | null;
+  color?: string | null;
+  weaveType?: string | null;
+  finishType?: string | null;
+  vendor?: string | null;
+  images: string[];
+  snapshot?: any;
+  isLocked: boolean;
+  basedOnRevisionId?: string | null;
+  basedOnRevision?: any;
+  derivedRevisions?: any[];
+  approvalId?: string | null;
+  approval?: any;
+  comments?: any[];
+  createdAt: string;
+  sample?: any;
 }
 
 export interface Approval {
   id: string;
   sample_id: string;
+  sampleId?: string;
   sample_name: string;
   client_id: string;
   client_name: string;
   status: ApprovalStatus;
+  rawStatus?: string;
   current_step: number;
   total_steps: number;
   deadline?: string;
@@ -73,10 +160,16 @@ export interface Approval {
   composition?: string;
   gsm?: number;
   color?: string;
+  blockedBy?: string;
+  clientToken?: string;
   created_at: string;
   updated_at: string;
   history: ApprovalHistoryItem[];
   commentsList: ApprovalComment[];
+  sample?: any;
+  client?: any;
+  comments?: number;
+  versions?: number;
 }
 
 export interface ApprovalHistoryItem {
@@ -90,21 +183,30 @@ export interface ApprovalComment {
   user: string;
   time: string;
   text: string;
+  isInternal?: boolean;
+  content?: string;
+  userId?: string;
 }
 
 export interface Client {
   id: string;
   name: string;
   industry: string;
-  contact: string;
-  email: string;
+  contact?: string;
+  email?: string;
   phone?: string;
-  location: string;
-  status: 'active' | 'inactive' | 'prospect';
-  projectsCount: number;
-  lastActivity: string;
-  avatarColor: string;
-  projects: ClientProject[];
+  location?: string;
+  status: string;
+  isPriorityAccount?: boolean;
+  coordinator?: any;
+  approvals?: any[];
+  projects?: any[];
+  health?: string;
+  
+  // Legacy stubs
+  projectsCount?: number;
+  lastActivity?: string;
+  avatarColor?: string;
   notes?: string;
 }
 
@@ -118,12 +220,23 @@ export interface ClientProject {
 export interface Vendor {
   id: string;
   name: string;
-  contact_person: string;
-  email: string;
+  contact_person?: string;
+  email?: string;
   phone?: string;
-  category: string;
-  location: string;
-  samples_count: number;
+  category?: string;
+  location?: string;
+  country?: string;
+  region?: string;
+  status: string;
+  materialTypes?: string[];
+  coordinator?: any;
+  health?: string;
+  samples?: any[];
+  tasks?: any[];
+  leadTimeDays?: number;
+  
+  // Legacy / UI helpers
+  samples_count?: number;
   lead_time?: string;
   notes?: string;
 }
@@ -149,16 +262,32 @@ export interface Task {
   id: string;
   title: string;
   description?: string;
-  assignee: string;
-  assignee_initials: string;
-  due_date: string;
-  priority: TaskPriority;
-  status: TaskStatus;
+  type?: string;
+  priority: string;
+  status: string;
+  dueDate?: string;
+  isClientVisible?: boolean;
+  blockedReason?: string;
+  
+  assignee?: any;
+  project?: any;
+  sample?: any;
+  approval?: any;
+  revision?: any;
+  vendor?: any;
+  dependencies?: any[];
+  dependentOnMe?: any[];
+  
+  createdAt?: string;
+
+  // Legacy fallback props
+  assignee_initials?: string;
+  due_date?: string;
   project_id?: string;
   project_name?: string;
   sample_id?: string;
   sample_name?: string;
-  created_at: string;
+  created_at?: string;
 }
 
 export interface Comment {
@@ -198,15 +327,43 @@ export interface ActivityEvent {
 export interface DocumentFile {
   id: string;
   name: string;
-  type: 'pdf' | 'spec_sheet' | 'approval_summary' | 'revision_report' | 'image' | 'cad' | 'other';
-  size: string;
+  type: 'SPEC_SHEET' | 'APPROVAL_EXPORT' | 'QA_REPORT' | 'VENDOR_DOCUMENT' | 'COMPLIANCE' | 'INVOICE' | 'SHIPPING' | 'REVISION_SNAPSHOT' | 'OTHER';
+  s3Key: string;
+  bucket: string;
+  mimeType: string;
+  sizeBytes: number;
+  version: number;
+  visibility: 'INTERNAL' | 'CLIENT_VISIBLE' | 'VENDOR_VISIBLE';
+  status: 'ACTIVE' | 'ARCHIVED' | 'LOCKED' | 'PENDING_APPROVAL';
+  checksum?: string | null;
+  hash?: string | null;
+  archivedAt?: string | null;
+  uploadedById?: string | null;
+  uploadedBy?: any;
+  sampleId?: string | null;
+  sample?: any;
+  projectId?: string | null;
+  project?: any;
+  approvalId?: string | null;
+  approval?: any;
+  revisionId?: string | null;
+  revision?: any;
+  vendorId?: string | null;
+  vendor?: any;
+  parentId?: string | null;
+  parent?: any;
+  versions?: any[];
+  createdAt: string;
+  updatedAt: string;
+
+  // Legacy/fallbacks
+  size?: string;
   sample_id?: string;
   sample_name?: string;
   project_id?: string;
   project_name?: string;
-  generated_at: string;
-  generated_by: string;
-  version: number;
+  generated_at?: string;
+  generated_by?: string;
   url?: string;
 }
 
@@ -215,10 +372,20 @@ export interface TeamMember {
   name: string;
   email: string;
   role: UserRole;
-  initials: string;
-  avatar_color: string;
-  status: 'online' | 'offline' | 'away';
-  last_active: string;
-  tasks_count: number;
-  approvals_count: number;
+  initials?: string;
+  avatar_color?: string;
+  availability: string;
+  isActive: boolean;
+  activeTasksCount: number;
+  overdueTasksCount: number;
+  pendingApprovalsCount: number;
+  projectsCount: number;
+  workload: 'INACTIVE' | 'BLOCKED' | 'BALANCED' | 'BUSY' | 'OVERLOADED';
+  lastActivity: string;
+  
+  // Legacy / fallbacks
+  status?: string;
+  last_active?: string;
+  tasks_count?: number;
+  approvals_count?: number;
 }

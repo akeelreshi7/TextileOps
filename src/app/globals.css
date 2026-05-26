@@ -1,18 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-teal: #00D1C1;
-  --color-brand-teal-hover: #00F2E0;
-  --color-brand-teal-deep: #008B81;
-  --color-brand-teal-muted: #00D1C120;
+  --font-sans: var(--font-sans), 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-heading), 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
 
-  --color-navy-900: #05070A;
-  --color-navy-800: #0A0F1A;
-  --color-navy-700: #101828;
-  --color-navy-600: #1A2332;
+  /* Typography scale overrides to make base/xs/sm match sidebar texts (14px) */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
 
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: #D1D5DB;
+  /* Theme Colors */
+  --color-brand-teal: #3B82F6;
+  --color-brand-teal-hover: #60A5FA;
+  --color-brand-teal-deep: #2563EB;
+  --color-brand-teal-muted: #3B82F620;
+
+  --color-brand-secondary: #14B8A6;
+  --color-brand-secondary-hover: #2DD4BF;
+  --color-brand-secondary-deep: #0F766E;
+  --color-brand-secondary-muted: #14B8A620;
+
+  --color-navy-950: #070A16;
+  --color-navy-900: #0B1020;
+  --color-navy-800: #121A2B;
+  --color-navy-700: #182235;
+  --color-navy-600: #243045;
+
+  --color-text-primary: #F3F4F6;
+  --color-text-secondary: #9CA3AF;
   --color-text-muted: #6B7280;
 
   --color-status-approved: #34D399;
@@ -24,31 +43,49 @@
   --color-status-archived: #6B7280;
   --color-status-urgent: #EF4444;
 
-  --color-surface-0: #05070A;
-  --color-surface-1: #0A0F1A;
-  --color-surface-2: #101828;
-  --color-surface-3: #1A2332;
+  --color-surface-0: #0B1020;
+  --color-surface-1: #121A2B;
+  --color-surface-2: #182235;
+  --color-surface-3: #243045;
 
-  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  /* Border Radius System */
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
 }
 
 :root {
-  --background: #05070A;
-  --foreground: #FFFFFF;
+  --background: #0B1020;
+  --foreground: #F3F4F6;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+}
+
 @layer base {
   * {
-    @apply border-white/10;
+    @apply border-navy-600;
+  }
+
+  table {
+    @apply text-sm font-medium;
   }
 }
 
@@ -57,52 +94,119 @@ body {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #ffffff15;
   border-radius: 999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #ffffff25;
 }
 
 /* ─── Animations ─── */
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes slide-down {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes scale-in {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
-}
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
-.animate-fade-in { animation: fade-in 0.3s ease-out; }
-.animate-slide-up { animation: slide-up 0.3s ease-out; }
-.animate-slide-down { animation: slide-down 0.3s ease-out; }
-.animate-scale-in { animation: scale-in 0.2s ease-out; }
-.animate-pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse-dot {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+.animate-slide-down {
+  animation: slide-down 0.3s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
 .animate-shimmer {
   background: linear-gradient(90deg, transparent, #ffffff08, transparent);
   background-size: 200% 100%;
@@ -113,7 +217,11 @@ body {
 .focus-ring {
   @apply outline-none ring-2 ring-brand-teal/40 ring-offset-2 ring-offset-navy-900;
 }
-input:focus, select:focus, textarea:focus, button:focus-visible {
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible {
   outline: none;
 }
 
@@ -122,6 +230,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 .table-compact td {
   @apply px-4 py-2.5 text-xs;
 }
+
 .table-dense th,
 .table-dense td {
   @apply px-3 py-2 text-[11px];
@@ -131,6 +240,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 .status-dot {
   @apply w-2 h-2 rounded-full inline-block;
 }
+
 .status-dot-lg {
   @apply w-2.5 h-2.5 rounded-full inline-block;
 }
@@ -141,19 +251,60 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 }
 
 /* ─── Stagger Children Animation ─── */
-.stagger-children > * {
+.stagger-children>* {
   animation: slide-up 0.3s ease-out backwards;
 }
-.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
-.stagger-children > *:nth-child(2) { animation-delay: 50ms; }
-.stagger-children > *:nth-child(3) { animation-delay: 100ms; }
-.stagger-children > *:nth-child(4) { animation-delay: 150ms; }
-.stagger-children > *:nth-child(5) { animation-delay: 200ms; }
-.stagger-children > *:nth-child(6) { animation-delay: 250ms; }
-.stagger-children > *:nth-child(7) { animation-delay: 300ms; }
-.stagger-children > *:nth-child(8) { animation-delay: 350ms; }
+
+.stagger-children>*:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.stagger-children>*:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.stagger-children>*:nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.stagger-children>*:nth-child(4) {
+  animation-delay: 150ms;
+}
+
+.stagger-children>*:nth-child(5) {
+  animation-delay: 200ms;
+}
+
+.stagger-children>*:nth-child(6) {
+  animation-delay: 250ms;
+}
+
+.stagger-children>*:nth-child(7) {
+  animation-delay: 300ms;
+}
+
+.stagger-children>*:nth-child(8) {
+  animation-delay: 350ms;
+}
 
 /* ─── Number Tabular ─── */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* ─── Explicit Typography Pixel Overrides to Match Sidebar Texts (14px) ─── */
+.text-\[9px\] {
+  font-size: 12px !important;
+}
+.text-\[10px\] {
+  font-size: 13px !important;
+}
+.text-\[11px\] {
+  font-size: 14px !important;
+}
+.text-\[12px\] {
+  font-size: 14px !important;
+}
+.text-\[13px\] {
+  font-size: 14.5px !important;
 }

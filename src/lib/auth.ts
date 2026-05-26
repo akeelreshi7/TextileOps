@@ -20,7 +20,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const demoEmail = process.env.NEXT_PUBLIC_DEMO_EMAIL;
         const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
-        const isDemoAttempt = demoEmail && demoPassword && credentials.email === demoEmail && credentials.password === demoPassword;
+        const isDemoAttempt = process.env.NODE_ENV === "development" && demoEmail && demoPassword && credentials.email === demoEmail && credentials.password === demoPassword;
 
         let user = await prisma.user.findUnique({
           where: { email: credentials.email as string },

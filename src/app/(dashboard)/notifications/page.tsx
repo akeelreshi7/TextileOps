@@ -17,6 +17,7 @@ import { Notification } from '@/types';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { formatDistanceToNow } from 'date-fns';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -88,6 +89,8 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
+      <title>Notifications Center | TextileOps</title>
+      <meta name="description" content="Stay updated on approval decisions, revision requests, task assignments, and deadline warnings." />
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2">Notifications Center</h1>
@@ -144,9 +147,24 @@ export default function NotificationsPage() {
       {/* Notifications List */}
       <div className="bg-navy-800 rounded-3xl border border-white/5 overflow-hidden">
         {isLoading ? (
-          <div className="p-20 text-center">
-            <div className="w-10 h-10 border-4 border-brand-teal border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-text-muted">Loading notifications...</p>
+          <div className="divide-y divide-white/5 animate-pulse">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="p-6 flex items-start gap-4">
+                <Skeleton className="w-12 h-12 rounded-2xl bg-white/[0.05] shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-4.5 w-48 bg-white/[0.06]" />
+                    {i < 2 && <div className="w-2 h-2 bg-brand-teal rounded-full animate-pulse" />}
+                  </div>
+                  <Skeleton className="h-3.5 w-5/6 bg-white/[0.03]" />
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-3 w-24 bg-white/[0.02]" />
+                    <span className="w-1 h-1 bg-white/10 rounded-full" />
+                    <Skeleton className="h-3 w-16 bg-white/[0.02]" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         ) : filteredNotifications.length === 0 ? (
           <div className="p-20 text-center">

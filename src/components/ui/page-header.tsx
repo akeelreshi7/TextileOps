@@ -23,7 +23,7 @@ export function PageHeader({ title, description, icon: Icon, badge, actions, chi
         )}
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+            <h1 className="text-[28px] font-bold tracking-tight">{title}</h1>
             {badge !== undefined && (
               <span className="px-2.5 py-0.5 bg-white/5 text-text-muted text-xs font-bold rounded-full tabular-nums">
                 {badge}

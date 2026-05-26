@@ -1,14 +1,22 @@
 import { ClientRepository } from '../repositories/client.repository';
 import { AuditService } from '../audit/audit.service';
+import { ClientHealthService } from './client-health.service';
 import type { Prisma } from '@prisma/client';
 
 export const ClientService = {
   async getClients(companyId: string) {
-    return ClientRepository.findAll(companyId);
+    const clients = await ClientRepository.findAll(companyId);
+    return Promise.all(clients.map(async (client) => {
+      const health = await ClientHealthService.calculateHealth(client.id, companyId);
+      return { ...client, health };
+    }));
   },
 
   async getClientById(id: string, companyId: string) {
-    return ClientRepository.findById(id, companyId);
+    const client = await ClientRepository.findById(id, companyId);
+    if (!client) return null;
+    const health = await ClientHealthService.calculateHealth(client.id, companyId);
+    return { ...client, health };
   },
 
   async createClient(

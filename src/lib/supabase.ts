@@ -1,6 +1,18 @@
-// This file has been deprecated.
-// The Supabase client has been removed in favor of Prisma + Auth.js.
-// All services now use in-memory mock data for the demo.
-// When connecting to a real database, use src/lib/prisma.ts instead.
+import { createClient } from '@supabase/supabase-js';
 
-export {};
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+// Client for client-side usage (Anon Key)
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+// Admin client for server-side usage (Service Role Key)
+export const getSupabaseAdmin = () => {
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+  return createClient(supabaseUrl, serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+};

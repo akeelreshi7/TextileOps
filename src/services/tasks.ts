@@ -1,42 +1,42 @@
 import { Task } from '@/types';
 
-let mockTasks: Task[] = [];
-
 export const tasksService = {
   async getAll(): Promise<Task[]> {
-    await new Promise(resolve => setTimeout(resolve, 400));
-    return [...mockTasks];
+    const res = await fetch('/api/tasks');
+    if (!res.ok) throw new Error('Failed to fetch tasks');
+    return res.json();
   },
 
-  async getByStatus(status: Task['status']): Promise<Task[]> {
-    await new Promise(resolve => setTimeout(resolve, 300));
-    return mockTasks.filter(t => t.status === status);
+  async getById(id: string): Promise<Task> {
+    const res = await fetch(`/api/tasks/${id}`);
+    if (!res.ok) throw new Error('Failed to fetch task');
+    return res.json();
   },
 
   async create(task: Partial<Task>): Promise<Task> {
-    await new Promise(resolve => setTimeout(resolve, 800));
-    const newTask: Task = {
-      id: `TSK-${String(mockTasks.length + 1).padStart(3, '0')}`,
-      title: task.title || 'New Task',
-      assignee: task.assignee || 'Akeel Ashraf',
-      assignee_initials: task.assignee_initials || 'AA',
-      due_date: task.due_date || '',
-      priority: task.priority || 'medium',
-      status: 'todo',
-      created_at: new Date().toISOString(),
-      ...task,
-    } as Task;
-    mockTasks.unshift(newTask);
-    return newTask;
+    const res = await fetch('/api/tasks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(task),
+    });
+    if (!res.ok) throw new Error('Failed to create task');
+    return res.json();
   },
 
-  async updateStatus(id: string, status: Task['status']): Promise<Task | undefined> {
-    await new Promise(resolve => setTimeout(resolve, 400));
-    const index = mockTasks.findIndex(t => t.id === id);
-    if (index !== -1) {
-      mockTasks[index] = { ...mockTasks[index], status };
-      return mockTasks[index];
-    }
-    return undefined;
+  async update(id: string, updates: Partial<Task>): Promise<Task> {
+    const res = await fetch(`/api/tasks/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    });
+    if (!res.ok) throw new Error('Failed to update task');
+    return res.json();
+  },
+
+  async delete(id: string): Promise<void> {
+    const res = await fetch(`/api/tasks/${id}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) throw new Error('Failed to delete task');
   },
 };

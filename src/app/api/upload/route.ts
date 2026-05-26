@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import s3Client from "@/server/storage/s3";
+import { getSupabaseAdmin } from "@/lib/supabase";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -10,20 +8,26 @@ export async function POST(req: Request) {
 
   try {
     const { filename, contentType } = await req.json();
-    const key = `uploads/${session.user.companyId}/${Date.now()}-${filename}`;
+    const supabase = getSupabaseAdmin();
     
-    const command = new PutObjectCommand({
-      Bucket: process.env.DO_SPACES_BUCKET || "textileops-storage",
-      Key: key,
-      ContentType: contentType,
-      ACL: 'private',
+    // Create a unique path
+    const path = `uploads/${session.user.companyId}/${Date.now()}-${filename}`;
+    const bucket = process.env.SUPABASE_BUCKET || "textileops-storage";
+
+    // Generate a signed URL for uploading
+    const { data, error } = await supabase.storage
+      .from(bucket)
+      .createSignedUploadUrl(path);
+
+    if (error) throw error;
+
+    return NextResponse.json({ 
+      url: data.signedUrl, 
+      path: path,
+      token: data.token // Some Supabase versions return a token for the upload header
     });
-
-    const presignedUrl = await getSignedUrl(s3Client, command, { expiresIn: 3600 });
-
-    return NextResponse.json({ url: presignedUrl, key });
   } catch (error) {
-    console.error("Presigned URL error:", error);
+    console.error("Supabase Storage error:", error);
     return NextResponse.json({ error: "Failed to generate upload URL" }, { status: 500 });
   }
 }

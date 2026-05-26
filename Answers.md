@@ -323,20 +323,20 @@ Through the background job orchestrator's dashboard (e.g., Trigger.dev logs).
 Separated from the application database, stored in cloud-native log aggregators.
 
 ## BILLING & SUBSCRIPTIONS
-**104. How is Stripe integrated?**
-Via Stripe Checkout and Stripe Webhooks to sync subscription status to the `Company` table.
+**104. How is Paddle integrated?**
+Via Paddle Checkout and Paddle Webhooks to sync subscription status to the `Company` table.
 
 **105. How are subscription limits enforced?**
 Middleware and API checks validate the current `Company` plan limits (e.g., max users) before allowing creation.
 
 **106. How are invoices handled?**
-Managed entirely by the Stripe Customer Portal, which is linked from the Billing settings.
+Managed entirely by the Paddle Customer Portal, which is linked from the Billing settings.
 
 **107. What happens after failed payments?**
-Stripe webhooks trigger an email warning and eventually downgrade the `Company` to a restricted read-only state.
+Paddle webhooks trigger an email warning and eventually downgrade the `Company` to a restricted read-only state.
 
 **108. How are plan upgrades managed?**
-Instant proration via Stripe Checkout.
+Instant proration via Paddle Checkout.
 
 ## ONBOARDING & PRODUCT EXPERIENCE
 **109. How does onboarding work?**
@@ -405,4 +405,4 @@ A steep learning curve or inability to map their unique Excel schemas to our dat
 Currently, database persistence is utilizing in-memory services/mocks on the frontend. Prisma is set up but needs to be fully wired to the UI.
 
 **130. What must be completed before real customers use it?**
-1. Wire all UI components to real Prisma database queries. 2. Finalize cloud file upload pipeline (S3). 3. Ensure Auth is rock solid. 4. Implement actual Stripe billing.
+1. Wire all UI components to real Prisma database queries. 2. Finalize cloud file upload pipeline (S3). 3. Ensure Auth is rock solid. 4. Implement actual Paddle billing.

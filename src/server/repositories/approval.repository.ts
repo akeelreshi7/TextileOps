@@ -3,28 +3,46 @@ import type { Prisma } from '@prisma/client';
 
 export const ApprovalRepository = {
   async findAll(companyId: string) {
-    return prisma.approval.findMany({
+    return (prisma.approval.findMany as any)({
       where: { companyId },
       include: {
-        sample: true,
+        sample: {
+          include: {
+            user: true,
+          }
+        },
         client: true,
         steps: true,
-        comments: true,
+        comments: {
+          include: {
+            user: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        },
       },
       orderBy: { updatedAt: 'desc' },
     });
   },
 
   async findById(id: string, companyId: string) {
-    return prisma.approval.findFirst({
+    return (prisma.approval.findFirst as any)({
       where: { id, companyId },
       include: {
-        sample: true,
+        sample: {
+          include: {
+            user: true,
+            project: true,
+            revisions: {
+              orderBy: { createdAt: 'desc' },
+            },
+          }
+        },
         client: true,
         steps: {
           orderBy: { stepOrder: 'asc' },
         },
         comments: {
+          include: { user: true },
           orderBy: { createdAt: 'desc' },
         },
       },
@@ -44,13 +62,14 @@ export const ApprovalRepository = {
     });
   },
 
-  async addComment(approvalId: string, content: string, isInternal: boolean) {
+  async addComment(approvalId: string, userId: string, content: string, isInternal: boolean) {
     return prisma.comment.create({
       data: {
         approvalId,
         content,
         isInternal,
-      },
+        userId,
+      } as any,
     });
   },
 

@@ -6,10 +6,18 @@ export const ClientRepository = {
     return prisma.client.findMany({
       where: { companyId },
       include: {
-        projects: true,
-        approvals: true,
+        coordinator: true,
+        projects: {
+          include: { samples: { include: { revisions: true } } }
+        },
+        approvals: {
+          include: { sample: true, revisions: true }
+        },
       },
-      orderBy: { updatedAt: 'desc' },
+      orderBy: [
+        { isPriorityAccount: 'desc' },
+        { updatedAt: 'desc' }
+      ],
     });
   },
 
@@ -17,9 +25,12 @@ export const ClientRepository = {
     return prisma.client.findFirst({
       where: { id, companyId },
       include: {
-        projects: true,
+        coordinator: true,
+        projects: {
+          include: { samples: { include: { revisions: true } }, tasks: true }
+        },
         approvals: {
-          include: { sample: true },
+          include: { sample: true, revisions: true, tasks: true }
         },
       },
     });

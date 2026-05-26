@@ -1,45 +1,53 @@
 import { Client } from '@/types';
 
-let mockClientsStore: Client[] = [];
+function mapPrismaToUIClient(prismaClient: any): Client {
+  return {
+    ...prismaClient,
+    projectsCount: prismaClient._count?.projects || 0,
+    lastActivity: 'Active', // Simple placeholder for now
+    avatarColor: 'bg-sky-500', // Default color
+    contact: prismaClient.contactName || '',
+    projects: prismaClient.projects || [],
+  };
+}
 
 export const clientsService = {
   async getAll(): Promise<Client[]> {
-    await new Promise(resolve => setTimeout(resolve, 400));
-    return [...mockClientsStore];
+    const res = await fetch('/api/clients');
+    if (!res.ok) throw new Error('Failed to fetch clients');
+    const data = await res.json();
+    return data.map(mapPrismaToUIClient);
   },
 
   async getById(id: string): Promise<Client | undefined> {
-    await new Promise(resolve => setTimeout(resolve, 400));
-    return mockClientsStore.find(c => c.id === id) || mockClientsStore[0];
+    const res = await fetch(`/api/clients/${id}`);
+    if (!res.ok) {
+      if (res.status === 404) return undefined;
+      throw new Error('Failed to fetch client');
+    }
+    const data = await res.json();
+    return mapPrismaToUIClient(data);
   },
 
   async create(client: Partial<Client>): Promise<Client> {
-    await new Promise(resolve => setTimeout(resolve, 800));
-    const newClient: Client = {
-      id: String(mockClientsStore.length + 1),
-      name: client.name || 'New Client',
-      industry: client.industry || 'General',
-      contact: client.contact || '',
-      email: client.email || '',
-      location: client.location || '',
-      status: 'prospect',
-      projectsCount: 0,
-      lastActivity: 'Just now',
-      avatarColor: 'bg-sky-500',
-      projects: [],
-      ...client,
-    } as Client;
-    mockClientsStore.unshift(newClient);
-    return newClient;
+    const res = await fetch('/api/clients', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(client),
+    });
+    if (!res.ok) throw new Error('Failed to create client');
+    const data = await res.json();
+    return mapPrismaToUIClient(data);
   },
 
   async updateProfile(id: string, updates: Partial<Client>): Promise<Client | undefined> {
-    await new Promise(resolve => setTimeout(resolve, 800));
-    const index = mockClientsStore.findIndex(c => c.id === id);
-    if (index !== -1) {
-      mockClientsStore[index] = { ...mockClientsStore[index], ...updates };
-      return mockClientsStore[index];
-    }
-    return undefined;
+    const res = await fetch(`/api/clients/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    });
+    if (!res.ok) throw new Error('Failed to update client');
+    const data = await res.json();
+    return mapPrismaToUIClient(data);
   },
 };

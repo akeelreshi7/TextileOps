@@ -6,19 +6,33 @@ export const VendorRepository = {
     return prisma.vendor.findMany({
       where: { companyId },
       include: {
-        samples: true,
+        coordinator: true,
+        tasks: true,
+        samples: {
+          include: {
+            project: true
+          }
+        }
       },
       orderBy: { updatedAt: 'desc' },
-    });
+    } as any);
   },
 
   async findById(id: string, companyId: string) {
     return prisma.vendor.findFirst({
       where: { id, companyId },
       include: {
-        samples: true,
+        coordinator: true,
+        tasks: true,
+        samples: {
+          include: {
+            project: true,
+            revisions: true,
+            approvals: true
+          }
+        }
       },
-    });
+    } as any);
   },
 
   async create(data: Prisma.VendorUncheckedCreateInput) {

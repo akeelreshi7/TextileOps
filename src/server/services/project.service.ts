@@ -1,24 +1,43 @@
 import { ProjectRepository } from '../repositories/project.repository';
 import { AuditService } from '../audit/audit.service';
-import type { Prisma } from '@prisma/client';
+import { ProjectHealthService } from './project-health.service';
+import { prisma } from '../db/prisma';
 
 export const ProjectService = {
   async getProjects(companyId: string) {
-    return ProjectRepository.findAll(companyId);
+    const projects = await ProjectRepository.findAll(companyId);
+    return projects.map((p: any) => ({
+      ...p,
+      health: ProjectHealthService.calculateHealth(p)
+    }));
   },
 
   async getProjectById(id: string, companyId: string) {
-    return ProjectRepository.findById(id, companyId);
+    const project = await ProjectRepository.findById(id, companyId);
+    if (!project) return null;
+    return {
+      ...project,
+      health: ProjectHealthService.calculateHealth(project)
+    };
   },
 
   async createProject(
     userId: string,
     companyId: string,
-    data: Omit<Prisma.ProjectUncheckedCreateInput, 'companyId'>
+    data: any
   ) {
     const project = await ProjectRepository.create({
       ...data,
       companyId,
+    });
+
+    // Create initial timeline event
+    await (prisma.projectTimelineEvent.create as any)({
+      data: {
+        projectId: project.id,
+        stage: project.stage || 'PLANNING',
+        userId,
+      }
     });
 
     await AuditService.log({
@@ -36,16 +55,34 @@ export const ProjectService = {
     id: string,
     userId: string,
     companyId: string,
-    data: Prisma.ProjectUpdateInput
+    data: any
   ) {
+    const oldProject = await ProjectRepository.findById(id, companyId);
     const project = await ProjectRepository.update(id, companyId, data);
+
+    // If stage changed, log timeline event
+    if (oldProject && data.stage && oldProject.stage !== data.stage) {
+      // 1. Close old timeline event (optional duration tracking logic here later)
+      await (prisma.projectTimelineEvent.updateMany as any)({
+        where: { projectId: id, exitedAt: null },
+        data: { exitedAt: new Date() }
+      });
+      // 2. Spawn new timeline node
+      await (prisma.projectTimelineEvent.create as any)({
+        data: {
+          projectId: id,
+          stage: data.stage,
+          userId,
+        }
+      });
+    }
 
     await AuditService.log({
       action: 'PROJECT_UPDATED',
       entityType: 'Project',
       entityId: project.id,
       userId,
-      details: { name: project.name },
+      details: { name: project.name, stage: data.stage },
     });
 
     return project;

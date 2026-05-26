@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ------------------------------------------------------
@@ -16,6 +17,10 @@ model Company {
   name      String
   domain    String?  @unique
   plan      String   @default("trial")
+  logoUrl   String?
+  brandColor String  @default("#00D1C1")
+  footerText String?
+  settings   Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -23,12 +28,15 @@ model Company {
   users     User[]
   clients   Client[]
   vendors   Vendor[]
+  webhookSubscriptions WebhookSubscription[]
+  integrationLogs      IntegrationLog[]
   projects  Project[]
   samples   Sample[]
   approvals Approval[]
   tasks     Task[]
   documents Document[]
   apiKeys   ApiKey[]
+  reports   Report[]
 }
 
 model ApiKey {
@@ -41,6 +49,7 @@ model ApiKey {
   lastUsedAt  DateTime?
   expiresAt   DateTime?
   isActive    Boolean  @default(true)
+  scopes      String[] @default(["READ_ONLY"])
   
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -62,19 +71,33 @@ model User {
   
   // RBAC
   role          String    @default("coordinator") // admin, coordinator, sales, production, qa, client
+  availability  String    @default("AVAILABLE") // AVAILABLE, AWAY, ON_LEAVE, OFFLINE
+  isActive      Boolean   @default(true)
 
   // Multi-tenant relation
   companyId     String?
   company       Company?  @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
+  // Back relations
+  notifications Notification[]
+  samples       Sample[]
+  auditLogs     AuditLog[]
+  comments      Comment[]
+  
   // Auth.js relations
   accounts      Account[]
   sessions      Session[]
 
   // Domain relations
-  tasks         Task[]           @relation("TaskAssignee")
-  revisions     SampleRevision[]
-  auditLogs     AuditLog[]
+  tasks               Task[]                 @relation("TaskAssignee")
+  uploadedDocuments   Document[]             @relation("UploadedDocuments")
+  revisions           SampleRevision[]
+  coordinatedProjects Project[]              @relation("ProjectCoordinator")
+  coordinatedClients  Client[]               @relation("ClientCoordinator")
+  coordinatedVendors  Vendor[]               @relation("VendorCoordinator")
+  timelineEvents      ProjectTimelineEvent[]
+  generatedReports    Report[]               @relation("GeneratedReports")
+  reportAudits        ReportAuditLog[]
 }
 
 model Account {
@@ -116,24 +139,42 @@ model VerificationToken {
 // OPERATIONAL ENTITIES
 // ------------------------------------------------------
 
-model Client {
-  id            String    @id @default(cuid())
-  companyId     String
-  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  
-  name          String
-  industry      String?
-  contactName   String?
-  email         String?
-  phone         String?
-  location      String?
-  status        String    @default("active")
+enum ClientStatus {
+  ACTIVE
+  INACTIVE
+  PENDING_ONBOARDING
+}
 
-  projects      Project[]
-  approvals     Approval[]
+model Client {
+  id                String       @id @default(cuid())
+  companyId         String
+  company           Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
   
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  name              String
+  industry          String?
+  contactName       String?
+  email             String?
+  phone             String?
+  location          String?
+  status            ClientStatus @default(ACTIVE)
+  
+  isPriorityAccount Boolean      @default(false)
+  coordinatorId     String?
+  coordinator       User?        @relation("ClientCoordinator", fields: [coordinatorId], references: [id], onDelete: SetNull)
+
+  projects          Project[]
+  approvals         Approval[]
+  reports           Report[]
+  
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+enum VendorStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  BLACKLISTED
 }
 
 model Vendor {
@@ -147,33 +188,55 @@ model Vendor {
   email         String?
   phone         String?
   location      String?
+  country       String?
+  region        String?
   leadTimeDays  Int?
+  
+  status        VendorStatus @default(ACTIVE)
+  materialTypes String[]
+  
+  coordinatorId String?
+  coordinator   User?        @relation("VendorCoordinator", fields: [coordinatorId], references: [id], onDelete: SetNull)
 
   samples       Sample[]
-
+  tasks         Task[]
+  documents     Document[]
+  reports       Report[]
+  
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 }
 
 model Project {
-  id            String    @id @default(cuid())
-  companyId     String
-  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  id              String          @id @default(cuid())
+  companyId       String
+  company         Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   
-  name          String
-  description   String?
-  status        String    @default("planning")
-  deadline      DateTime?
+  name            String
+  description     String?
+  status          ProjectStatus   @default(ACTIVE)
+  stage           ProjectStage    @default(PLANNING)
+  priority        ProjectPriority @default(MEDIUM)
+  isClientVisible Boolean         @default(false)
+  blockedReason   String?
+  deadline        DateTime?
   
-  clientId      String
-  client        Client    @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  coordinatorId   String?
+  coordinator     User?           @relation("ProjectCoordinator", fields: [coordinatorId], references: [id], onDelete: SetNull)
+  
+  clientId        String
+  client          Client          @relation(fields: [clientId], references: [id], onDelete: Restrict)
 
-  samples       Sample[]
-  tasks         Task[]
-  documents     Document[]
-
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  samples            Sample[]
+  tasks              Task[]
+  documents          Document[]
+  timelineEvents     ProjectTimelineEvent[]
+  reports            Report[]
+  productionBlockers ProductionBlocker[]
+  tnaMilestones      TNAMilestone[]
+  
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 }
 
 model Sample {
@@ -190,7 +253,31 @@ model Sample {
   finish         String?
   status         String    @default("draft")
   
+  sku            String?
+  priority       String?
+  weaveType      String?
+  finishType     String?
+  pattern        String?
+  deadline       DateTime?
+  clientVisible  Boolean   @default(false)
+  
   internalNotes  String?
+
+  // ── Textile-Specific Fabric Specifications ──────────────
+  sampleType          String    @default("proto")    // proto, fit, pp, lab_dip, strike_off, salesman, top, size_set, production
+  knitType            String?                        // Jersey, Rib, Interlock, Pique, Fleece
+  yarnCount           String?                        // e.g., "30s/1", "40s/2", "Ne 20"
+  yarnType            String?                        // Ring Spun, Open End, Carded, Combed
+  shrinkageWarp       Float?                         // Shrinkage % in warp direction
+  shrinkageWeft       Float?                         // Shrinkage % in weft direction
+  stretchPercent      Float?                         // Stretch %
+  fabricConstruction  String?                        // e.g., "144 x 76" (ends x picks per inch)
+  dyeLot              String?                        // Dye lot reference number
+  pantoneRef          String?                        // Pantone color reference (e.g., "19-4052 TCX")
+  colorRef            String?                        // Buyer's color reference
+  washTreatment       String?                        // e.g., "Enzyme wash", "Stone wash", "Garment dye"
+  supplierBatch       String?                        // Vendor batch/lot ID
+  colorApprovalStatus String?                        // pending_lab_dip, lab_dip_submitted, shade_approved, shade_rejected
 
   projectId      String?
   project        Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
@@ -200,26 +287,60 @@ model Sample {
 
   revisions      SampleRevision[]
   approvals      Approval[]
+  colorApprovals ColorApproval[]
   tasks          Task[]
   documents      Document[]
+  comments       Comment[]
 
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+  
+  userId         String?
+  user           User?     @relation(fields: [userId], references: [id])
 }
 
 model SampleRevision {
-  id        String   @id @default(cuid())
-  sampleId  String
-  sample    Sample   @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+  id           String         @id @default(cuid())
+  sampleId     String
+  sample       Sample         @relation(fields: [sampleId], references: [id], onDelete: Cascade)
   
-  version   String
-  note      String
-  status    String   @default("current") // current, archived
+  versionNumber Int
+  reason        String?       // Why was it changed?
+  note          String        // Summary of changes
+  status        RevisionStatus @default(PENDING)
+  revisionType  RevisionType   @default(INTERNAL)
 
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  userId       String
+  user         User           @relation(fields: [userId], references: [id])
   
-  createdAt DateTime @default(now())
+  // Fabric Parameter Snapshots (Immutable Auditability)
+  composition  String?
+  gsm          Int?
+  color        String?
+  weaveType    String?
+  finishType   String?
+  vendor       String?
+  images       String[]       // Exact images/files snapshot
+
+  // Complete specs snapshot (Long term flexibility)
+  snapshot     Json?
+  
+  // Immutability
+  isLocked     Boolean        @default(false)
+  
+  // Lineage tracing
+  basedOnRevisionId String?
+  basedOnRevision   SampleRevision? @relation("Lineage", fields: [basedOnRevisionId], references: [id], onDelete: SetNull)
+  derivedRevisions  SampleRevision[] @relation("Lineage")
+
+  // Tracing Back Relations
+  approvalId   String?
+  approval     Approval?      @relation(fields: [approvalId], references: [id], onDelete: SetNull)
+
+  comments     Comment[]      // Comments specifically on this revision
+  tasks        Task[]
+  documents    Document[]
+  createdAt    DateTime       @default(now())
 }
 
 model Approval {
@@ -235,9 +356,14 @@ model Approval {
   
   status       String    @default("internal_review")
   deadline     DateTime?
+  blockedBy    String?
+  clientToken  String?
 
   steps        ApprovalStep[]
   comments     Comment[]
+  revisions    SampleRevision[]
+  tasks        Task[]
+  documents    Document[]
 
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
@@ -257,59 +383,115 @@ model ApprovalStep {
 }
 
 model Task {
-  id          String    @id @default(cuid())
-  companyId   String
-  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  id              String         @id @default(cuid())
+  companyId       String
+  company         Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
   
-  title       String
-  description String?
-  priority    String    @default("medium")
-  status      String    @default("todo")
-  dueDate     DateTime?
+  title           String
+  description     String?
+  type            TaskType       @default(PRODUCTION)
+  priority        TaskPriority   @default(MEDIUM)
+  status          TaskStatus     @default(OPEN)
+  dueDate         DateTime?
+  
+  isClientVisible Boolean        @default(false)
+  blockedReason   String?
 
-  assigneeId  String?
-  assignee    User?     @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  estimatedMinutes Int?
+  actualMinutes    Int?
+  
+  createdFromType String?        // e.g. "APPROVAL", "REVISION", "VENDOR_REQUEST"
+  createdFromId   String?
 
-  projectId   String?
-  project     Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assigneeId      String?
+  assignee        User?          @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  projectId       String?
+  project         Project?       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  sampleId        String?
+  sample          Sample?        @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+
+  approvalId      String?
+  approval        Approval?      @relation(fields: [approvalId], references: [id], onDelete: Cascade)
+
+  revisionId      String?
+  revision        SampleRevision? @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+
+  vendorId        String?
+  vendor          Vendor?        @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  dependencies    TaskDependency[] @relation("TaskDependent")
+  dependentOnMe   TaskDependency[] @relation("TaskDependsOn")
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model Document {
+  id           String             @id @default(cuid())
+  companyId    String
+  company      Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  name         String
+  type         DocumentType
+  s3Key        String
+  bucket       String
+  mimeType     String
+  sizeBytes    Int
+  
+  version      Int                @default(1)
+  visibility   DocumentVisibility @default(INTERNAL)
+  status       DocumentStatus     @default(ACTIVE)
+  
+  checksum     String?
+  hash         String?
+  archivedAt   DateTime?
+  
+  uploadedById String?
+  uploadedBy   User?              @relation("UploadedDocuments", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  sampleId     String?
+  sample       Sample?            @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+
+  projectId    String?
+  project      Project?           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  approvalId   String?
+  approval     Approval?          @relation(fields: [approvalId], references: [id], onDelete: Cascade)
+  
+  revisionId   String?
+  revision     SampleRevision?    @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  
+  vendorId     String?
+  vendor       Vendor?            @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  
+  parentId     String?
+  parent       Document?          @relation("DocumentVersions", fields: [parentId], references: [id], onDelete: SetNull)
+  versions     Document[]         @relation("DocumentVersions")
+
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+}
+
+model Comment {
+  id          String    @id @default(cuid())
+  content     String
+  isInternal  Boolean   @default(true)
+  
+  approvalId  String?
+  approval    Approval? @relation(fields: [approvalId], references: [id], onDelete: Cascade)
 
   sampleId    String?
   sample      Sample?   @relation(fields: [sampleId], references: [id], onDelete: Cascade)
 
+  sampleRevisionId String?
+  sampleRevision   SampleRevision? @relation(fields: [sampleRevisionId], references: [id], onDelete: Cascade)
+
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-}
-
-model Document {
-  id          String   @id @default(cuid())
-  companyId   String
-  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  
-  name        String
-  type        String   // spec_sheet, approval_summary, image, cad
-  s3Key       String
-  bucket      String
-  mimeType    String
-  sizeBytes   Int
-
-  sampleId    String?
-  sample      Sample?  @relation(fields: [sampleId], references: [id], onDelete: Cascade)
-
-  projectId   String?
-  project     Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
-
-  createdAt   DateTime @default(now())
-}
-
-model Comment {
-  id          String   @id @default(cuid())
-  content     String
-  isInternal  Boolean  @default(true)
-  
-  approvalId  String
-  approval    Approval @relation(fields: [approvalId], references: [id], onDelete: Cascade)
-
-  createdAt   DateTime @default(now())
 }
 
 model AuditLog {
@@ -322,6 +504,287 @@ model AuditLog {
   user        User     @relation(fields: [userId], references: [id])
   
   details     String?  // JSON stringified payload
+  severity    String   @default("INFO") // INFO, WARNING, HIGH_RISK, CRITICAL
+  ipAddress   String?
+  userAgent   String?
+  sessionToken String?
   
   createdAt   DateTime @default(now())
 }
+
+model Notification {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type        String   // approval_request, revision_request, etc.
+  title       String
+  message     String
+  read        Boolean  @default(false)
+  
+  entityId    String?
+  entityType  String?
+  
+  createdAt   DateTime @default(now())
+}
+
+enum RevisionStatus {
+  PENDING
+  APPROVED
+  PRODUCTION_READY
+  ARCHIVED
+}
+
+enum RevisionType {
+  CLIENT
+  INTERNAL
+  QA
+  PRODUCTION
+  VENDOR
+}
+
+enum ProjectPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+  ARCHIVED
+}
+
+enum ProjectStage {
+  PLANNING
+  SAMPLING
+  INTERNAL_REVIEW
+  CLIENT_APPROVAL
+  PRODUCTION_READY
+  MANUFACTURING
+  DELIVERED
+}
+
+model ProjectTimelineEvent {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stage       ProjectStage
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  enteredAt   DateTime @default(now())
+  exitedAt    DateTime?
+  duration    Int?     // Duration in minutes
+}
+
+enum TaskType {
+  APPROVAL
+  QA
+  VENDOR
+  REVISION
+  PRODUCTION
+  CLIENT
+  DOCUMENTATION
+}
+
+enum TaskStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  WAITING
+  BLOCKED
+  COMPLETED
+  ARCHIVED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model TaskDependency {
+  id              String   @id @default(cuid())
+  taskId          String
+  dependsOnTaskId String
+  
+  task            Task     @relation("TaskDependent", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOnTask   Task     @relation("TaskDependsOn", fields: [dependsOnTaskId], references: [id], onDelete: Cascade)
+  
+  createdAt       DateTime @default(now())
+
+  @@unique([taskId, dependsOnTaskId])
+}
+
+enum DocumentType {
+  SPEC_SHEET
+  APPROVAL_EXPORT
+  QA_REPORT
+  VENDOR_DOCUMENT
+  COMPLIANCE
+  INVOICE
+  SHIPPING
+  REVISION_SNAPSHOT
+  OTHER
+}
+
+enum DocumentVisibility {
+  INTERNAL
+  CLIENT_VISIBLE
+  VENDOR_VISIBLE
+}
+
+enum DocumentStatus {
+  ACTIVE
+  ARCHIVED
+  LOCKED
+  PENDING_APPROVAL
+}
+
+enum ReportType {
+  EXECUTIVE_SUMMARY
+  PROJECT_REPORT
+  APPROVAL_REPORT
+  REVISION_REPORT
+  VENDOR_PERFORMANCE
+  QA_REPORT
+  TEAM_WORKLOAD
+  COMPLIANCE_REPORT
+}
+
+enum ReportVisibility {
+  INTERNAL
+  CLIENT_VISIBLE
+  EXECUTIVE_ONLY
+  VENDOR_VISIBLE
+}
+
+model Report {
+  id               String           @id @default(cuid())
+  companyId        String
+  company          Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  name             String
+  type             ReportType
+  status           String           @default("READY")
+  visibility       ReportVisibility @default(INTERNAL)
+  payload          Json
+  generatedFilters Json?
+  reportVersion    Int              @default(1)
+  schemaVersion    Int              @default(1)
+  
+  generatedById    String?
+  generatedBy      User?            @relation("GeneratedReports", fields: [generatedById], references: [id], onDelete: SetNull)
+
+  projectId        String?
+  project          Project?         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  clientId         String?
+  client           Client?          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  
+  vendorId         String?
+  vendor           Vendor?          @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  auditLogs        ReportAuditLog[]
+
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model ReportAuditLog {
+  id          String   @id @default(cuid())
+  reportId    String
+  report      Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  eventType   String
+  details     String?
+  
+  createdAt   DateTime @default(now())
+}
+
+model WebhookSubscription {
+  id        String   @id @default(cuid())
+  url       String
+  events    String[]
+  isActive  Boolean  @default(true)
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model IntegrationLog {
+  id           String   @id @default(cuid())
+  integration  String   // "resend" | "slack" | "s3" | "webhook"
+  action       String   // e.g., "email.send", "webhook.delivery"
+  status       String   // "healthy" | "failed" | "degraded"
+  latency      Int      // in ms
+  errorMessage String?
+  payload      String?  // JSON string
+  response     String?  // JSON string
+  companyId    String
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+}
+
+model ColorApproval {
+  id              String   @id @default(cuid())
+  sampleId        String
+  sample          Sample   @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+  
+  pantoneRef      String?
+  labDipRef       String?
+  shadeRef        String?
+  buyerColorRef   String?
+  
+  status          String   @default("pending_lab_dip") // pending_lab_dip, lab_dip_submitted, under_review, shade_approved, shade_rejected, revision_requested
+  revisionCount   Int      @default(0)
+  
+  buyerComment    String?
+  internalNote    String?
+  approvedBy      String?
+  approvedAt      DateTime?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model ProductionBlocker {
+  id           String   @id @default(cuid())
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  blockerType  String   // pending_buyer_approval, vendor_qa_delay, missing_fabric_spec, revision_conflict, material_shortage, pending_lab_dip, pending_trim_approval
+  description  String
+  severity     String   @default("warning") // info, warning, critical
+  isResolved   Boolean  @default(false)
+  resolvedAt   DateTime?
+  resolvedBy   String?
+  
+  createdAt    DateTime @default(now())
+}
+
+model TNAMilestone {
+  id            String    @id @default(cuid())
+  projectId     String
+  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  name          String    // e.g., "Yarn Booking", "Knitting", "Dyeing", "Washing", "QA", "Cutting", "Stitching", "Finishing", "Shipment"
+  plannedDate   DateTime
+  actualDate    DateTime?
+  status        String    @default("upcoming") // upcoming, in_progress, completed, delayed, skipped
+  delayDays     Int?
+  delayReason   String?
+  sortOrder     Int       @default(0)
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+

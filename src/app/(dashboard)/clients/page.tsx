@@ -1,176 +1,206 @@
 "use client";
 
-import { 
-  Users, 
-  Search, 
-  Plus, 
-  MoreHorizontal, 
-  ExternalLink,
-  MessageSquare,
-  Briefcase,
-  Building2,
-  Clock
-} from 'lucide-react';
-import Link from 'next/link';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { clientsService } from '@/services/clients';
+import { 
+  Search, Plus, Briefcase, ShieldCheck, FileText, Activity, Users, Building2, Filter, AlertCircle, Star
+} from 'lucide-react';
+import { Skeleton, TableSkeleton } from '@/components/ui/skeleton';
 import { Modal } from '@/components/ui/modal';
-import { Skeleton } from '@/components/ui/skeleton';
-import React from 'react';
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/ui/page-header';
+import { ClientOnboardingWizard } from '@/components/clients/client-onboarding-wizard';
+
+const healthConfig: Record<string, { color: string; label: string; bg: string }> = {
+  'HEALTHY': { color: 'text-emerald-400', label: 'Healthy', bg: 'bg-emerald-400/10 border-emerald-400/20' },
+  'WAITING_RESPONSE': { color: 'text-amber-400', label: 'Waiting Response', bg: 'bg-amber-400/10 border-amber-400/20' },
+  'APPROVAL_DELAYED': { color: 'text-rose-400', label: 'Approval Delayed', bg: 'bg-rose-400/10 border-rose-400/20' },
+  'HIGH_REVISION_LOAD': { color: 'text-indigo-400', label: 'High Revision Load', bg: 'bg-indigo-400/10 border-indigo-400/20' },
+  'AT_RISK': { color: 'text-red-500', label: 'At Risk', bg: 'bg-red-500/10 border-red-500/20' },
+};
 
 export default function ClientsPage() {
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [search, setSearch] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data: clients, isLoading } = useQuery({
     queryKey: ['clients'],
     queryFn: () => clientsService.getAll(),
   });
 
-  const handleAddClient = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsModalOpen(false);
-    }, 1500);
-  };
-
   if (isLoading) {
-    return (
-      <div className="space-y-8">
-        <Skeleton className="h-10 w-64" />
-        <div className="grid md:grid-cols-2 gap-6">
-          <Skeleton className="h-[300px] rounded-2xl" />
-          <Skeleton className="h-[300px] rounded-2xl" />
-        </div>
-      </div>
-    );
+    return <TableSkeleton />;
   }
 
+  const filtered = (clients || []).filter((c: any) =>
+    !search || c.name.toLowerCase().includes(search.toLowerCase()) || (c.company?.name && c.company.name.toLowerCase().includes(search.toLowerCase()))
+  );
+
   return (
-    <div className="space-y-8">
-      <div className="flex justify-between items-end">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight mb-2">Client Directory</h1>
-          <p className="text-text-muted">Maintain relationships and track interactions with your global clients.</p>
-        </div>
-        <button 
-          onClick={() => setIsModalOpen(true)}
-          className="bg-brand-teal text-navy-900 px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-brand-teal-hover transition-all"
-        >
-          <Plus className="w-5 h-5" />
-          Add New Client
-        </button>
-      </div>
-
-      {/* Modal */}
-      <Modal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-        title="Register New Client"
-      >
-        <form onSubmit={handleAddClient} className="space-y-5">
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Company Name</label>
-              <div className="relative">
-                <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                <input required placeholder="e.g. Zara Home" className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none" />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Primary Contact</label>
-              <div className="relative">
-                <Users className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                <input required placeholder="Contact Name" className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none" />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Industry / Sector</label>
-              <input required placeholder="e.g. Fashion, Interior Decor" className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 px-4 text-sm focus:border-brand-teal outline-none" />
-            </div>
+    <div className="space-y-6 p-6 max-w-[1600px] mx-auto animate-fade-in">
+      <title>Relationship Operations Directory | TextileOps</title>
+      <meta name="description" content="List of active buyer client partner accounts, overall account health status, and active project counts." />
+      
+      {/* HEADER */}
+      <PageHeader
+        title="Relationship Operations"
+        icon={Users}
+        description="Global client coordination, operational blocking, and account health visibility."
+        badge={clients?.length || 0}
+        actions={
+          <div className="flex gap-3">
+            <button className="bg-navy-900 text-text-muted px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 border border-white/5 hover:text-white transition-all">
+              <Filter className="w-4 h-4" />
+              Status Filter
+            </button>
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="bg-brand-teal text-navy-950 px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-brand-teal/90 transition-all shadow-lg hover:shadow-brand-teal/20"
+            >
+              <Plus className="w-4 h-4" />
+              Onboard Client
+            </button>
           </div>
+        }
+      />
 
-          <button 
-            type="submit" 
-            disabled={isSubmitting}
-            className="w-full bg-brand-teal text-navy-900 py-4 rounded-xl font-bold hover:bg-brand-teal-hover transition-all disabled:opacity-50"
-          >
-            {isSubmitting ? 'Registering...' : 'Create Client Profile'}
-          </button>
-        </form>
-      </Modal>
-
-      <div className="bg-navy-800 p-4 rounded-2xl border border-white/5 flex gap-4">
+      {/* TOOLBAR */}
+      <div className="bg-navy-900 border border-white/5 p-2 rounded-2xl flex items-center gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" />
-          <input 
-            placeholder="Search clients by name, contact or industry..." 
-            className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none"
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search operational stakeholders..."
+            className="w-full bg-navy-950 border border-white/5 rounded-xl py-3 pl-11 pr-4 text-sm text-white focus:outline-none focus:border-brand-teal/50 transition-all placeholder:text-text-muted/50"
           />
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {clients?.map((client: any) => (
-          <div key={client.id} className="bg-navy-800 p-8 rounded-2xl border border-white/5 hover:border-white/10 transition-all group">
-            <div className="flex justify-between items-start mb-6">
-              <div className="flex gap-4">
-                <div className={`w-14 h-14 rounded-2xl ${client.avatarColor}/10 flex items-center justify-center text-white border border-white/5 font-bold text-xl`}>
-                  {client.name.charAt(0)}
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold">{client.name}</h3>
-                  <span className="text-xs font-bold text-brand-teal uppercase tracking-widest">{client.industry}</span>
-                </div>
-              </div>
-              <button className="text-text-muted hover:text-white transition-colors">
-                <MoreHorizontal className="w-6 h-6" />
-              </button>
-            </div>
+      {/* HIGH-DENSITY OPERATIONAL TABLE */}
+      <div className="bg-navy-900 border border-white/5 rounded-2xl overflow-hidden shadow-2xl">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm whitespace-nowrap">
+            <thead>
+              <tr className="bg-navy-950/50 border-b border-white/5">
+                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Stakeholder</th>
+                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Coordinator</th>
+                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Client Health</th>
+                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Active Projects</th>
+                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Pending Approvals</th>
+                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Open Revisions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {filtered.map((client: any) => {
+                const health = client.health || 'HEALTHY';
+                const hc = healthConfig[health] || healthConfig['HEALTHY'];
+                
+                // Aggregations
+                const activeProjects = (client.projects || []).filter((p: any) => p.status !== 'COMPLETED' && p.status !== 'ARCHIVED');
+                const pendingApprovals = (client.approvals || []).filter((a: any) => a.status === 'client_reviewing' || a.status === 'internal_review');
+                
+                let openRevisions = 0;
+                activeProjects.forEach((p: any) => openRevisions += (p.revisions?.length || 0));
+                pendingApprovals.forEach((a: any) => openRevisions += (a.revisions?.length || 0));
 
-            <div className="grid grid-cols-2 gap-4 mb-8">
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-sm text-text-muted">
-                  <Users className="w-4 h-4" />
-                  {client.contact}
-                </div>
-                <div className="flex items-center gap-2 text-sm text-text-muted">
-                  <Clock className="w-4 h-4" />
-                  Last: {client.lastActivity}
-                </div>
-              </div>
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-sm text-text-muted">
-                  <Briefcase className="w-4 h-4" />
-                  {client.projectsCount} Active Projects
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <div className={`w-2 h-2 rounded-full ${client.status === 'Active' ? 'bg-brand-teal' : 'bg-amber-400'}`} />
-                  <span className="text-text-secondary font-bold text-xs uppercase tracking-tighter">{client.status}</span>
-                </div>
-              </div>
-            </div>
+                return (
+                  <tr key={client.id} className={cn("hover:bg-white/[0.02] transition-colors group", client.isPriorityAccount && "bg-amber-500/[0.02]")}>
+                    
+                    {/* Stakeholder Info */}
+                    <td className="px-6 py-4">
+                      <Link href={`/clients/${client.id}`} className="block">
+                        <span className="font-extrabold flex items-center gap-2 text-white group-hover:text-brand-teal transition-colors">
+                          {client.isPriorityAccount && <Star className="w-4 h-4 text-amber-400 fill-amber-400" />}
+                          {client.name}
+                        </span>
+                        <span className="text-[10px] font-bold text-text-muted flex items-center gap-1.5 mt-1 uppercase tracking-widest">
+                          <Building2 className="w-3 h-3" />
+                          {client.industry || 'Unknown Sector'} • {client.status.replace('_', ' ')}
+                        </span>
+                      </Link>
+                    </td>
 
-            <div className="flex gap-3">
-              <Link 
-                href={`/clients/${client.id}`}
-                className="flex-1 bg-white/5 text-sm font-bold py-3 rounded-xl hover:bg-white/10 transition-all flex items-center justify-center gap-2 text-white"
-              >
-                Open Portal
-              </Link>
-              <Link 
-                href={`/clients/${client.id}`}
-                className="flex-1 bg-white/5 text-sm font-bold py-3 rounded-xl hover:bg-white/10 transition-all flex items-center justify-center gap-2 text-white"
-              >
-                <ExternalLink className="w-4 h-4" />
-                Project Details
-              </Link>
-            </div>
-          </div>
-        ))}
+                    {/* Coordinator */}
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded bg-white/5 border border-white/10 flex items-center justify-center text-[10px] font-bold text-white">
+                          {client.coordinator?.name ? client.coordinator.name.substring(0,2).toUpperCase() : 'UA'}
+                        </div>
+                        <span className="text-xs text-text-muted">{client.coordinator?.name || 'Unassigned'}</span>
+                      </div>
+                    </td>
+
+                    {/* Client Health */}
+                    <td className="px-6 py-4">
+                      <span className={cn(
+                        "inline-flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-black uppercase tracking-widest border",
+                        hc.bg, hc.color
+                      )}>
+                        {health === 'AT_RISK' || health === 'APPROVAL_DELAYED' ? <AlertCircle className="w-3.5 h-3.5" /> : <Activity className="w-3.5 h-3.5" />}
+                        {hc.label}
+                      </span>
+                    </td>
+
+                    {/* Active Projects */}
+                    <td className="px-6 py-4">
+                      {activeProjects.length > 0 ? (
+                        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-blue-400/10 text-blue-400 border border-blue-400/20 text-xs font-bold">
+                          <Briefcase className="w-3.5 h-3.5" /> {activeProjects.length}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-text-muted">—</span>
+                      )}
+                    </td>
+
+                    {/* Pending Approvals */}
+                    <td className="px-6 py-4">
+                      {pendingApprovals.length > 0 ? (
+                        <span className={cn("inline-flex items-center gap-1.5 px-2 py-1 rounded border text-xs font-bold", 
+                          health === 'APPROVAL_DELAYED' ? "bg-rose-500/10 text-rose-400 border-rose-500/20 animate-pulse" : "bg-amber-400/10 text-amber-400 border-amber-400/20"
+                        )}>
+                          <ShieldCheck className="w-3.5 h-3.5" /> {pendingApprovals.length}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-text-muted">—</span>
+                      )}
+                    </td>
+
+                    {/* Open Revisions */}
+                    <td className="px-6 py-4">
+                      {openRevisions > 0 ? (
+                        <span className={cn("inline-flex items-center gap-1.5 px-2 py-1 rounded border text-xs font-bold",
+                          health === 'HIGH_REVISION_LOAD' ? "bg-indigo-400/10 text-indigo-400 border-indigo-400/20" : "bg-white/5 text-text-muted border-white/10"
+                        )}>
+                          <FileText className="w-3.5 h-3.5" /> {openRevisions}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-text-muted">—</span>
+                      )}
+                    </td>
+
+                  </tr>
+                );
+              })}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-6 py-12 text-center text-text-muted text-sm">
+                    No operational clients found matching your criteria.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
+      
+      {/* Modal Stub */}
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Onboard New Operational Client" size="2xl">
+         <ClientOnboardingWizard onClose={() => setIsModalOpen(false)} />
+      </Modal>
+
     </div>
   );
 }
