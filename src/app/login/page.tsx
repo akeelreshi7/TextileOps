@@ -2,12 +2,14 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
-import { ArrowRight, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
+import { ArrowRight, Mail, Lock, AlertCircle, Loader2, CheckCircle } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const justRegistered = searchParams.get('registered') === 'true';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -80,6 +82,12 @@ export default function LoginPage() {
         </div>
 
         <div className="bg-navy-800 p-8 rounded-3xl border border-white/5 shadow-2xl">
+          {justRegistered && (
+            <div className="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm flex items-center gap-3">
+              <CheckCircle className="w-5 h-5 shrink-0" />
+              Account created successfully! Please sign in.
+            </div>
+          )}
           {error && (
             <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-3">
               <AlertCircle className="w-5 h-5 shrink-0" />

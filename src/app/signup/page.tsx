@@ -3,22 +3,37 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Mail, Lock, User, Building, Loader2 } from 'lucide-react';
+import { ArrowRight, Mail, Lock, User, Building, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
+import { registerUser } from '@/app/actions/auth';
 
 export default function SignupPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError('');
 
-    // Simulate signup API call
-    setTimeout(() => {
+    try {
+      const result = await registerUser(firstName, lastName, companyName, email, password);
+
+      if (!result.success) {
+        setError(result.error || 'Signup failed. Please try again.');
+      } else {
+        router.push('/login?registered=true');
+      }
+    } catch (err) {
+      setError('An unexpected error occurred. Please try again.');
+    } finally {
       setIsLoading(false);
-      // For demo, redirect directly to login
-      router.push('/login?registered=true');
-    }, 1500);
+    }
   };
 
   return (
@@ -35,6 +50,13 @@ export default function SignupPage() {
         </div>
 
         <div className="bg-navy-800 p-8 rounded-3xl border border-white/5 shadow-2xl">
+          {error && (
+            <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-3">
+              <AlertCircle className="w-5 h-5 shrink-0" />
+              {error}
+            </div>
+          )}
+
           <form onSubmit={handleSignup} className="space-y-5">
             <div className="grid md:grid-cols-2 gap-5">
               <div>
@@ -46,6 +68,9 @@ export default function SignupPage() {
                   <input
                     type="text"
                     required
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="Akeel"
                     className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none transition-colors"
                   />
                 </div>
@@ -59,6 +84,9 @@ export default function SignupPage() {
                   <input
                     type="text"
                     required
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Ashraf"
                     className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none transition-colors"
                   />
                 </div>
@@ -74,6 +102,9 @@ export default function SignupPage() {
                 <input
                   type="text"
                   required
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="Your Textile Co."
                   className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none transition-colors"
                 />
               </div>
@@ -88,6 +119,9 @@ export default function SignupPage() {
                 <input
                   type="email"
                   required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@company.com"
                   className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none transition-colors"
                 />
               </div>
@@ -103,6 +137,9 @@ export default function SignupPage() {
                   type="password"
                   required
                   minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
                   className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none transition-colors"
                 />
               </div>
