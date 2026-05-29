@@ -169,7 +169,7 @@ export default function AuditLogsPage() {
           log.action,
           log.entityType,
           log.entityId,
-          log.ipAddress || "127.0.0.1",
+          log.ipAddress || "Unknown",
           `"${(log.userAgent || "unknown").replace(/"/g, '""')}"`,
           log.sessionToken || "—",
           `"${detailsText.replace(/"/g, '""')}"`
@@ -446,7 +446,7 @@ export default function AuditLogsPage() {
                       )}
                     </td>
                     <td className="px-4 py-3.5 font-mono text-[10px] text-text-muted">
-                      {log.ipAddress || "127.0.0.1"}
+                      {log.ipAddress || "Unknown"}
                     </td>
                     <td className="px-5 py-3.5 text-right font-mono text-[10px] text-text-muted whitespace-nowrap">
                       {new Date(log.createdAt).toLocaleString('en-US', {
@@ -609,9 +609,8 @@ export default function AuditLogsPage() {
                   <span className="block text-[9px] uppercase tracking-wider text-text-muted font-bold">Client IP Address</span>
                   <div className="flex items-center gap-2">
                     <Compass className="w-4 h-4 text-brand-teal" />
-                    <span className="font-mono text-white text-[11px] font-bold">{selectedLog.ipAddress || "127.0.0.1"}</span>
+                    <span className="font-mono text-white text-[11px] font-bold">{selectedLog.ipAddress || "Unknown"}</span>
                   </div>
-                  <span className="block text-[9px] text-text-muted font-normal mt-0.5">Location: San Francisco, US (demo)</span>
                 </div>
 
                 {/* Browser context */}

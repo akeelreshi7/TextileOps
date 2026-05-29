@@ -692,7 +692,7 @@ export default function HelpCenterPage() {
               required
               value={supportForm.subject}
               onChange={(e) => setSupportForm({ ...supportForm, subject: e.target.value })}
-              placeholder="e.g. Revision Locking fails during vendor QC review"
+              placeholder=""
               className="w-full bg-navy-900 border border-white/5 rounded-xl py-2 px-3 text-xs text-white focus:outline-none focus:border-brand-teal/50"
             />
           </div>

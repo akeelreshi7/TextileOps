@@ -33,7 +33,7 @@ export default function VendorUploadsPage() {
         projectId: projectId || undefined,
         vendorId: session?.user?.vendorId || undefined,
         mimeType: 'application/pdf',
-        sizeBytes: 150 * 1024 // Mock 150KB
+        sizeBytes: 0
       };
 
       const res = await fetch('/api/documents', {
@@ -89,7 +89,7 @@ export default function VendorUploadsPage() {
               required
               value={docName}
               onChange={(e) => setDocName(e.target.value)}
-              placeholder="e.g. Batch 490 Dye Lot Test Certificate"
+              placeholder=""
               className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 px-4 text-sm focus:border-orange-400 outline-none transition-colors"
             />
           </div>
@@ -136,7 +136,7 @@ export default function VendorUploadsPage() {
                   type="text"
                   value={sampleId}
                   onChange={(e) => setSampleId(e.target.value)}
-                  placeholder="e.g. cl01xyz"
+                  placeholder=""
                   className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 px-4 text-sm focus:border-orange-400 outline-none transition-colors"
                 />
               </div>
@@ -148,7 +148,7 @@ export default function VendorUploadsPage() {
                   type="text"
                   value={projectId}
                   onChange={(e) => setProjectId(e.target.value)}
-                  placeholder="e.g. cl02abc"
+                  placeholder=""
                   className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 px-4 text-sm focus:border-orange-400 outline-none transition-colors"
                 />
               </div>

@@ -18,34 +18,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const demoEmail = process.env.NEXT_PUBLIC_DEMO_EMAIL;
-        const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
-        const isDemoAttempt = process.env.NODE_ENV === "development" && demoEmail && demoPassword && credentials.email === demoEmail && credentials.password === demoPassword;
-
         let user = await prisma.user.findUnique({
           where: { email: credentials.email as string },
           include: { company: true }
         });
-
-        // Auto-provision demo account to ensure database relations don't crash
-        if (!user && isDemoAttempt) {
-          const hashedPassword = await bcrypt.hash(demoPassword, 10);
-          user = await prisma.user.create({
-            data: {
-              email: demoEmail,
-              password: hashedPassword,
-              name: "Akeel Ashraf",
-              role: "admin",
-              company: {
-                create: {
-                  name: "TextileOps Demo HQ",
-                  plan: "enterprise"
-                }
-              }
-            },
-            include: { company: true }
-          });
-        }
 
         if (!user || !user.password) {
           return null;

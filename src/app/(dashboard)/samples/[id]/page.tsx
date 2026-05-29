@@ -456,7 +456,7 @@ export default function SampleDetailPage() {
                     </div>
                     <div>
                       <label className="block text-[9px] text-text-muted uppercase font-bold mb-1">Yarn Count</label>
-                      <input type="text" value={editForm.yarnCount} onChange={(e) => setEditForm({ ...editForm, yarnCount: e.target.value })} placeholder="e.g., 30s/1, Ne 20" className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-1.5 text-white placeholder:text-white/15" />
+                      <input type="text" value={editForm.yarnCount} onChange={(e) => setEditForm({ ...editForm, yarnCount: e.target.value })} placeholder="" className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-1.5 text-white placeholder:text-white/15" />
                     </div>
                     <div>
                       <label className="block text-[9px] text-text-muted uppercase font-bold mb-1">Yarn Type</label>
@@ -472,7 +472,7 @@ export default function SampleDetailPage() {
                     </div>
                     <div>
                       <label className="block text-[9px] text-text-muted uppercase font-bold mb-1">Fabric Construction</label>
-                      <input type="text" value={editForm.fabricConstruction} onChange={(e) => setEditForm({ ...editForm, fabricConstruction: e.target.value })} placeholder="e.g., 144 x 76" className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-1.5 text-white placeholder:text-white/15" />
+                      <input type="text" value={editForm.fabricConstruction} onChange={(e) => setEditForm({ ...editForm, fabricConstruction: e.target.value })} placeholder="" className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-1.5 text-white placeholder:text-white/15" />
                     </div>
                     <div>
                       <label className="block text-[9px] text-text-muted uppercase font-bold mb-1">Stretch %</label>
@@ -491,7 +491,7 @@ export default function SampleDetailPage() {
                     </div>
                     <div>
                       <label className="block text-[9px] text-text-muted uppercase font-bold mb-1">Pantone Reference</label>
-                      <input type="text" value={editForm.pantoneRef} onChange={(e) => setEditForm({ ...editForm, pantoneRef: e.target.value })} placeholder="e.g., 19-4052 TCX" className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-1.5 text-white placeholder:text-white/15" />
+                      <input type="text" value={editForm.pantoneRef} onChange={(e) => setEditForm({ ...editForm, pantoneRef: e.target.value })} placeholder="" className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-1.5 text-white placeholder:text-white/15" />
                     </div>
                     <div>
                       <label className="block text-[9px] text-text-muted uppercase font-bold mb-1">Buyer Color Ref</label>

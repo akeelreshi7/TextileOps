@@ -463,7 +463,7 @@ export default function RevisionsPage() {
                   <label className="text-xs font-bold uppercase tracking-wider text-text-muted">Color Spec</label>
                   <input
                     type="text"
-                    placeholder="e.g. Natural Beige"
+                    placeholder=""
                     value={color}
                     onChange={(e) => setColor(e.target.value)}
                     className="w-full px-4 py-3 bg-navy-950 border border-white/5 rounded-xl text-sm text-white focus:border-brand-teal/50 focus:outline-none"
@@ -480,7 +480,7 @@ export default function RevisionsPage() {
                     <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Fiber Composition</label>
                     <input
                       type="text"
-                      placeholder="e.g. 100% Organic Cotton"
+                      placeholder=""
                       value={composition}
                       onChange={(e) => setComposition(e.target.value)}
                       className="w-full px-3 py-2.5 bg-navy-950 border border-white/5 rounded-lg text-xs text-white focus:border-brand-teal/50 focus:outline-none"
@@ -491,7 +491,7 @@ export default function RevisionsPage() {
                     <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">GSM (Weight)</label>
                     <input
                       type="number"
-                      placeholder="e.g. 240"
+                      placeholder=""
                       value={gsm}
                       onChange={(e) => setGsm(e.target.value)}
                       className="w-full px-3 py-2.5 bg-navy-950 border border-white/5 rounded-lg text-xs text-white focus:border-brand-teal/50 focus:outline-none"
@@ -504,7 +504,7 @@ export default function RevisionsPage() {
                     <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Weave Pattern</label>
                     <input
                       type="text"
-                      placeholder="e.g. Twill weave"
+                      placeholder=""
                       value={weaveType}
                       onChange={(e) => setWeaveType(e.target.value)}
                       className="w-full px-3 py-2.5 bg-navy-950 border border-white/5 rounded-lg text-xs text-white focus:border-brand-teal/50 focus:outline-none"
@@ -515,7 +515,7 @@ export default function RevisionsPage() {
                     <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Finish Treatment</label>
                     <input
                       type="text"
-                      placeholder="e.g. Mercerized softened"
+                      placeholder=""
                       value={finishType}
                       onChange={(e) => setFinishType(e.target.value)}
                       className="w-full px-3 py-2.5 bg-navy-950 border border-white/5 rounded-lg text-xs text-white focus:border-brand-teal/50 focus:outline-none"
@@ -530,7 +530,7 @@ export default function RevisionsPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Composition updated to 100% Organic, adjusted density."
+                  placeholder=""
                   value={newNote}
                   onChange={(e) => setNewNote(e.target.value)}
                   className="w-full px-4 py-3 bg-navy-950 border border-white/5 rounded-xl text-sm text-white focus:border-brand-teal/50 focus:outline-none"
@@ -542,7 +542,7 @@ export default function RevisionsPage() {
                 <label className="text-xs font-bold uppercase tracking-wider text-text-muted">Operational Reason</label>
                 <textarea
                   rows={3}
-                  placeholder="e.g. Client feedback on thickness requested organic certifications."
+                  placeholder=""
                   value={newReason}
                   onChange={(e) => setNewReason(e.target.value)}
                   className="w-full px-4 py-3 bg-navy-950 border border-white/5 rounded-xl text-sm text-white focus:border-brand-teal/50 focus:outline-none"

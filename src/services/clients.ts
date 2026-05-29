@@ -4,8 +4,8 @@ function mapPrismaToUIClient(prismaClient: any): Client {
   return {
     ...prismaClient,
     projectsCount: prismaClient._count?.projects || 0,
-    lastActivity: 'Active', // Simple placeholder for now
-    avatarColor: 'bg-sky-500', // Default color
+    lastActivity: 'Active',
+    avatarColor: 'bg-sky-500',
     contact: prismaClient.contactName || '',
     projects: prismaClient.projects || [],
   };

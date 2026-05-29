@@ -628,7 +628,7 @@ export default function SettingsPage() {
                     <label className="block text-xs font-black uppercase text-text-secondary tracking-wider mb-2">Full Name</label>
                     <input 
                       type="text" 
-                      placeholder="e.g. John Doe"
+                      placeholder=""
                       value={inviteForm.name}
                       onChange={(e) => setInviteForm({ ...inviteForm, name: e.target.value })}
                       className="w-full bg-navy-900 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white focus:border-brand-teal outline-none transition-colors font-medium"
@@ -638,7 +638,7 @@ export default function SettingsPage() {
                     <label className="block text-xs font-black uppercase text-text-secondary tracking-wider mb-2">Email Address</label>
                     <input 
                       type="email" 
-                      placeholder="e.g. john@textileops.com"
+                      placeholder=""
                       value={inviteForm.email}
                       onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })}
                       className="w-full bg-navy-900 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white focus:border-brand-teal outline-none transition-colors font-medium"
@@ -1979,7 +1979,7 @@ export default function SettingsPage() {
                     <label className="block text-xs font-black uppercase text-text-secondary tracking-wider mb-2">Key Description / Name</label>
                     <input 
                       type="text" 
-                      placeholder="e.g. ERP Manufacturing Sync Client"
+                      placeholder=""
                       value={newKeyName}
                       onChange={(e) => setNewKeyName(e.target.value)}
                       className="w-full bg-navy-900 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white focus:border-brand-teal outline-none transition-colors font-medium"

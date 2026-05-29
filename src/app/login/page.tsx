@@ -40,33 +40,7 @@ export default function LoginPage() {
     }
   };
 
-  const handleDemoLogin = async () => {
-    setEmail('admin@textileops.com');
-    setPassword('password123');
-    // The form submission will handle the rest if they click submit,
-    // or we can auto-submit here:
-    setIsLoading(true);
-    setError('');
-    
-    try {
-      const res = await signIn('credentials', {
-        redirect: false,
-        email: 'admin@textileops.com',
-        password: 'password123',
-      });
 
-      if (res?.error) {
-        setError('Demo login failed. Make sure demo credentials are in .env.local');
-      } else {
-        router.push('/dashboard');
-        router.refresh();
-      }
-    } catch (err) {
-      setError('An error occurred. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-navy-900 p-4">
@@ -106,7 +80,7 @@ export default function LoginPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@company.com"
+                  placeholder="Email Address"
                   required
                   className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none transition-colors"
                 />
@@ -123,7 +97,7 @@ export default function LoginPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="Password"
                   required
                   className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none transition-colors"
                 />
@@ -154,15 +128,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-8">
-            <button
-              onClick={handleDemoLogin}
-              type="button"
-              className="w-full bg-white/5 hover:bg-white/10 text-white py-3 rounded-xl font-bold transition-all text-sm"
-            >
-              Log in with Demo Account
-            </button>
-          </div>
+
         </div>
 
         <p className="text-center mt-8 text-sm text-text-muted">

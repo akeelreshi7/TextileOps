@@ -295,7 +295,7 @@ export default function ReportsPage() {
                 <input
                   required
                   type="text"
-                  placeholder="e.g. Q2 Operations Bottlenecks Digest"
+                  placeholder=""
                   value={reportName}
                   onChange={(e) => setReportName(e.target.value)}
                   className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"

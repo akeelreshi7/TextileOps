@@ -1,5 +1,7 @@
 import { TeamRepository } from "../repositories/team.repository";
 import { TeamWorkloadService } from "./team-workload.service";
+import { sendInvitationEmail } from "@/lib/email";
+import { prisma } from "../db/prisma";
 
 export const TeamService = {
   async getTeamList(companyId: string) {
@@ -55,7 +57,17 @@ export const TeamService = {
   },
 
   async inviteMember(email: string, role: string, companyId: string) {
-    return TeamRepository.invite(email, role, companyId);
+    const user = await TeamRepository.invite(email, role, companyId);
+    
+    try {
+      const company = await prisma.company.findUnique({ where: { id: companyId }, select: { name: true } });
+      const companyName = company?.name || 'your organization';
+      await sendInvitationEmail(email, role, companyName);
+    } catch (error) {
+      console.error("Failed to send invitation email:", error);
+    }
+
+    return user;
   },
 
   async updateMember(id: string, companyId: string, data: { role?: string; availability?: string; isActive?: boolean }) {

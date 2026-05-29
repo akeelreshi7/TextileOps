@@ -214,7 +214,7 @@ export function ClientOnboardingWizard({ onClose }: ClientOnboardingWizardProps)
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  placeholder="e.g. Acme Apparel Corp"
+                  placeholder="Enter company name"
                   className={cn(
                     "w-full bg-navy-950 border rounded-xl py-3 px-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50",
                     errors.name ? "border-rose-500/50 focus:border-rose-500/50" : "border-white/5"
@@ -257,7 +257,7 @@ export function ClientOnboardingWizard({ onClose }: ClientOnboardingWizardProps)
                       name="location"
                       value={formData.location}
                       onChange={handleChange}
-                      placeholder="e.g. New York, USA"
+                      placeholder="Enter location"
                       className={cn(
                         "w-full bg-navy-950 border rounded-xl py-3 pl-10 pr-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50",
                         errors.location ? "border-rose-500/50 focus:border-rose-500/50" : "border-white/5"
@@ -330,7 +330,7 @@ export function ClientOnboardingWizard({ onClose }: ClientOnboardingWizardProps)
                     name="contactName"
                     value={formData.contactName}
                     onChange={handleChange}
-                    placeholder="e.g. Sarah Jenkins"
+                    placeholder="Enter contact name"
                     className={cn(
                       "w-full bg-navy-950 border rounded-xl py-3 pl-10 pr-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50",
                       errors.contactName ? "border-rose-500/50 focus:border-rose-500/50" : "border-white/5"
@@ -356,7 +356,7 @@ export function ClientOnboardingWizard({ onClose }: ClientOnboardingWizardProps)
                       name="email"
                       value={formData.email}
                       onChange={handleChange}
-                      placeholder="e.g. sarah@acme.com"
+                      placeholder="Enter email address"
                       className={cn(
                         "w-full bg-navy-950 border rounded-xl py-3 pl-10 pr-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50",
                         errors.email ? "border-rose-500/50 focus:border-rose-500/50" : "border-white/5"
@@ -379,7 +379,7 @@ export function ClientOnboardingWizard({ onClose }: ClientOnboardingWizardProps)
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="e.g. +1 (555) 123-4567"
+                      placeholder="Enter phone number"
                       className="w-full bg-navy-950 border border-white/5 rounded-xl py-3 pl-10 pr-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50"
                     />
                   </div>
@@ -461,7 +461,7 @@ export function ClientOnboardingWizard({ onClose }: ClientOnboardingWizardProps)
                   value={formData.notes}
                   onChange={handleChange}
                   rows={2}
-                  placeholder="e.g. Prefers email updates over phone. Specific fabric standards required..."
+                  placeholder="Add internal operations notes here..."
                   className="w-full bg-navy-950 border border-white/5 rounded-xl py-3 px-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50 resize-none"
                 />
               </div>

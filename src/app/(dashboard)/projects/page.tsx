@@ -145,7 +145,7 @@ export default function ProjectsPage() {
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. Summer Denim Collection 2026" 
+              placeholder="" 
               className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
             />
           </div>

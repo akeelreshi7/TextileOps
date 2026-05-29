@@ -12,6 +12,7 @@ import {
 } from "@/types/settings";
 import crypto from "crypto";
 import { PlanService } from "@/server/services/plan.service";
+import { sendInvitationEmail } from "@/lib/email";
 
 /**
  * Utility to verify user has admin permissions
@@ -174,6 +175,14 @@ export async function inviteUser(email: string, name: string, role: string) {
     newUser.id,
     { email, name, role }
   );
+
+  try {
+    const company = await prisma.company.findUnique({ where: { id: companyId }, select: { name: true } });
+    const companyName = company?.name || 'your organization';
+    await sendInvitationEmail(email, role, companyName);
+  } catch (error) {
+    console.error("Failed to send invitation email from settings:", error);
+  }
 
   revalidatePath("/settings");
   return newUser;

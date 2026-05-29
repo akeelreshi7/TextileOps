@@ -21,84 +21,6 @@ async function verifyAdmin() {
   return session;
 }
 
-/**
- * Seed historical logs if none exist for a company, to populate the UI with rich data
- */
-async function ensureSeedLogs(companyId: string) {
-  const count = await prisma.integrationLog.count({
-    where: { companyId }
-  });
-
-  if (count > 0) return;
-
-  // Let's seed 10 realistic historical logs
-  const logs = [
-    {
-      integration: "resend",
-      action: "email.send",
-      status: "healthy",
-      latency: 145,
-      errorMessage: null,
-      payload: JSON.stringify({ to: "client@brandapparel.com", subject: "Approval Request: SAMPLE-042" }),
-      response: JSON.stringify({ id: "re_M123456789", message: "Email queued successfully" }),
-    },
-    {
-      integration: "slack",
-      action: "webhook.delivery",
-      status: "healthy",
-      latency: 89,
-      errorMessage: null,
-      payload: JSON.stringify({ text: "⚡ *TextileOps Action required*: New sample submission waiting QA review." }),
-      response: "ok",
-    },
-    {
-      integration: "webhook",
-      action: "webhook.delivery",
-      status: "failed",
-      latency: 3500,
-      errorMessage: "ETIMEDOUT: Connection timed out after 3500ms",
-      payload: JSON.stringify({ event: "sample.created", id: "s_928aa", name: "Heavy Fleece Hoodie" }),
-      response: null,
-    },
-    {
-      integration: "s3",
-      action: "s3.upload",
-      status: "healthy",
-      latency: 280,
-      errorMessage: null,
-      payload: JSON.stringify({ bucket: "my-textileops-bucket", key: "techpacks/hoodie_v2.pdf", size: 48902 }),
-      response: JSON.stringify({ ETag: "\"c32a7629b35b2e987113110292\"", location: "https://my-textileops-bucket.s3.amazonaws.com/techpacks/hoodie_v2.pdf" }),
-    },
-    {
-      integration: "resend",
-      action: "email.send",
-      status: "degraded",
-      latency: 1200,
-      errorMessage: "SMTP Latency threshold exceeded",
-      payload: JSON.stringify({ to: "qa-director@textileops.com", subject: "QA Escalation warning" }),
-      response: JSON.stringify({ id: "re_T987654321" }),
-    },
-    {
-      integration: "webhook",
-      action: "webhook.delivery",
-      status: "healthy",
-      latency: 112,
-      errorMessage: null,
-      payload: JSON.stringify({ event: "approval.completed", id: "app_38aa82" }),
-      response: JSON.stringify({ status: 200, received: true }),
-    }
-  ];
-
-  for (const log of logs) {
-    await prisma.integrationLog.create({
-      data: {
-        ...log,
-        companyId,
-        createdAt: new Date(Date.now() - Math.random() * 86400000 * 3) // past 3 days
-      }
-    });
-  }
-}
 
 /**
  * Fetch connected integrations list with real status, category, health, and activity metrics
@@ -110,8 +32,6 @@ export async function getIntegrationsList() {
   }
   const companyId = session.user.companyId;
 
-  // Make sure we have seed data to demonstrate high density UI
-  await ensureSeedLogs(companyId);
 
   // Fetch settings
   const settings = await getCompanySettings();

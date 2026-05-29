@@ -250,7 +250,7 @@ export default function TeamPage() {
               <input
                 required
                 type="email"
-                placeholder="name@company.com"
+                placeholder="Email Address"
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none text-white font-medium"

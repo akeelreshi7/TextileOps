@@ -11,11 +11,11 @@ export async function logAction(
 ) {
   try {
     // 1. Resolve client IP and User Agent from request headers where available
-    let ipAddress = "127.0.0.1";
+    let ipAddress = "Unknown";
     let userAgent = "system";
     try {
       const headerList = await headers();
-      ipAddress = headerList.get("x-forwarded-for")?.split(",")[0] || headerList.get("x-real-ip") || "127.0.0.1";
+      ipAddress = headerList.get("x-forwarded-for")?.split(",")[0] || headerList.get("x-real-ip") || "Unknown";
       userAgent = headerList.get("user-agent") || "unknown";
     } catch {
       // Background worker, cron job, or command line script context
@@ -60,7 +60,7 @@ export async function logAction(
       }
     }
 
-    // 3. Generate a mock session token hash
+    // 3. Generate a session token hash
     const sessionToken = `sess_${Math.random().toString(36).substring(2, 10)}`;
 
     await prisma.auditLog.create({

@@ -45,7 +45,7 @@ export function VendorOnboardingWizard({ onClose }: VendorOnboardingWizardProps)
     location: '',
     country: '',
     region: '',
-    leadTimeDays: 30,
+    leadTimeDays: 0,
     contactName: '',
     email: '',
     phone: '',
@@ -240,7 +240,7 @@ export function VendorOnboardingWizard({ onClose }: VendorOnboardingWizardProps)
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  placeholder="e.g. Apex Spinning & Weaving Ltd"
+                  placeholder="Enter supplier name"
                   className={cn(
                     "w-full bg-navy-955 border rounded-xl py-3 px-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50",
                     errors.name ? "border-rose-500/50 focus:border-rose-500/50" : "border-white/5"
@@ -283,7 +283,7 @@ export function VendorOnboardingWizard({ onClose }: VendorOnboardingWizardProps)
                       name="leadTimeDays"
                       value={formData.leadTimeDays}
                       onChange={handleChange}
-                      placeholder="30"
+                      placeholder="Enter days"
                       min="1"
                       className={cn(
                         "w-full bg-navy-955 border rounded-xl py-3 pl-10 pr-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50",
@@ -311,7 +311,7 @@ export function VendorOnboardingWizard({ onClose }: VendorOnboardingWizardProps)
                       name="location"
                       value={formData.location}
                       onChange={handleChange}
-                      placeholder="e.g. Dhaka"
+                      placeholder="Enter city"
                       className={cn(
                         "w-full bg-navy-955 border rounded-xl py-3 pl-10 pr-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50",
                         errors.location ? "border-rose-500/50 focus:border-rose-500/50" : "border-white/5"
@@ -332,7 +332,7 @@ export function VendorOnboardingWizard({ onClose }: VendorOnboardingWizardProps)
                     name="region"
                     value={formData.region}
                     onChange={handleChange}
-                    placeholder="e.g. Dhaka Division"
+                    placeholder="Enter state/region"
                     className="w-full bg-navy-955 border border-white/5 rounded-xl py-3 px-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50"
                   />
                 </div>
@@ -346,7 +346,7 @@ export function VendorOnboardingWizard({ onClose }: VendorOnboardingWizardProps)
                     name="country"
                     value={formData.country}
                     onChange={handleChange}
-                    placeholder="e.g. Bangladesh"
+                    placeholder="Enter country"
                     className={cn(
                       "w-full bg-navy-955 border rounded-xl py-3 px-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50",
                       errors.country ? "border-rose-500/50 focus:border-rose-500/50" : "border-white/5"
@@ -412,7 +412,7 @@ export function VendorOnboardingWizard({ onClose }: VendorOnboardingWizardProps)
                     name="contactName"
                     value={formData.contactName}
                     onChange={handleChange}
-                    placeholder="e.g. Tanveer Ahmed"
+                    placeholder="Enter contact name"
                     className={cn(
                       "w-full bg-navy-955 border rounded-xl py-3 pl-10 pr-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50",
                       errors.contactName ? "border-rose-500/50 focus:border-rose-500/50" : "border-white/5"
@@ -438,7 +438,7 @@ export function VendorOnboardingWizard({ onClose }: VendorOnboardingWizardProps)
                       name="email"
                       value={formData.email}
                       onChange={handleChange}
-                      placeholder="e.g. sales@apexspinning.com"
+                      placeholder="Enter email address"
                       className={cn(
                         "w-full bg-navy-955 border rounded-xl py-3 pl-10 pr-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50",
                         errors.email ? "border-rose-500/50 focus:border-rose-500/50" : "border-white/5"
@@ -461,7 +461,7 @@ export function VendorOnboardingWizard({ onClose }: VendorOnboardingWizardProps)
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="e.g. +880 2-9876543"
+                      placeholder="Enter phone number"
                       className="w-full bg-navy-955 border border-white/5 rounded-xl py-3 pl-10 pr-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50"
                     />
                   </div>
@@ -544,7 +544,7 @@ export function VendorOnboardingWizard({ onClose }: VendorOnboardingWizardProps)
                   value={formData.notes}
                   onChange={handleChange}
                   rows={2}
-                  placeholder="e.g. Specialist in combed organic cotton. Prefers LC payment terms..."
+                  placeholder="Add internal sourcing notes here..."
                   className="w-full bg-navy-955 border border-white/5 rounded-xl py-3 px-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50 resize-none"
                 />
               </div>

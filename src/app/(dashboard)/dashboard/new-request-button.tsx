@@ -47,7 +47,7 @@ export function NewRequestButton() {
               <label className="block text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Request Subject</label>
               <div className="relative">
                 <FileText className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                <input required placeholder="e.g. Autumn 2026 Collection" className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none" />
+                <input required placeholder="" className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none" />
               </div>
             </div>
             <div>

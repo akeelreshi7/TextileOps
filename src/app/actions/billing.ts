@@ -114,33 +114,8 @@ export async function getBillingOverview() {
 
   const activeTier = planTiers[currentPlanId] || planTiers.trial;
 
-  // Mock invoice history matching updated costs
-  const invoices = [
-    {
-      id: "INV-2026-004",
-      period: "May 1, 2026 - May 31, 2026",
-      amount: `$${activeTier.monthlyCost}.00`,
-      status: "Paid",
-      date: "May 1, 2026",
-      pdfUrl: `/api/billing/invoice/INV-2026-004`
-    },
-    {
-      id: "INV-2026-003",
-      period: "Apr 1, 2026 - Apr 30, 2026",
-      amount: `$${activeTier.monthlyCost}.00`,
-      status: "Paid",
-      date: "Apr 1, 2026",
-      pdfUrl: `/api/billing/invoice/INV-2026-003`
-    },
-    {
-      id: "INV-2026-002",
-      period: "Mar 1, 2026 - Mar 31, 2026",
-      amount: `$${activeTier.monthlyCost}.00`,
-      status: "Paid",
-      date: "Mar 1, 2026",
-      pdfUrl: `/api/billing/invoice/INV-2026-002`
-    }
-  ];
+  // Removed test invoice history
+  const invoices: any[] = [];
 
   // Dynamic storage calculation (sum sizeBytes of non-archived files in DB, representing everything in R2)
   const aggregate = await prisma.document.aggregate({
@@ -157,7 +132,7 @@ export async function getBillingOverview() {
   const resendEmailsCount = await prisma.integrationLog.count({
     where: { companyId, integration: "resend" }
   });
-  const emailsUsed = 120 + resendEmailsCount; // Small mock base to avoid showing 0 initial alerts
+  const emailsUsed = resendEmailsCount;
 
   return {
     planId: currentPlanId,

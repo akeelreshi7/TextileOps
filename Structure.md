@@ -6,7 +6,6 @@ TextileOS/
 ├── .env.local
 ├── .gitignore
 ├── Answers.md
-├── Application_Preview_26001000050.pdf
 ├── dev.db
 ├── eslint.config.mjs
 ├── legacy-v1
@@ -54,8 +53,6 @@ TextileOS/
 │   │   │   ├── documents
 │   │   │   │   └── page.tsx
 │   │   │   ├── help
-│   │   │   │   └── page.tsx
-│   │   │   ├── integrations
 │   │   │   │   └── page.tsx
 │   │   │   ├── layout.tsx
 │   │   │   ├── notifications

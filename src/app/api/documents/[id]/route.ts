@@ -56,9 +56,9 @@ export async function POST(req: Request, { params }: { params: any }) {
         s3Key: body.s3Key || `uploads/${Date.now()}-${body.name}`,
         bucket: body.bucket || 'textileops-docs',
         mimeType: body.mimeType || 'application/pdf',
-        sizeBytes: body.sizeBytes || 1024 * 102,
-        checksum: body.checksum || 'sha256-mock-checksum',
-        hash: body.hash || 'mock-hash-123',
+        sizeBytes: body.sizeBytes || 0,
+        checksum: body.checksum || '',
+        hash: body.hash || '',
       }
     );
 

@@ -440,7 +440,7 @@ export default function NewSamplePage() {
                   name="name" 
                   value={formData.name} 
                   onChange={handleChange}
-                  placeholder="e.g. Linen Blend Brushed SL-240" 
+                  placeholder="" 
                   className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                 />
               </div>
@@ -485,7 +485,7 @@ export default function NewSamplePage() {
                         name="sku" 
                         value={formData.sku} 
                         onChange={handleChange}
-                        placeholder="e.g. SL-240-NAT-01" 
+                        placeholder="" 
                         className="w-full bg-navy-850 border border-white/15 rounded-lg py-2 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white font-mono"
                       />
                     </div>
@@ -602,7 +602,7 @@ export default function NewSamplePage() {
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}
                   onKeyDown={handleAddTag}
-                  placeholder="e.g. Spring 2026, Linen"
+                  placeholder=""
                   className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                 />
                 <div className="flex flex-wrap gap-1.5 mt-2">
@@ -636,7 +636,7 @@ export default function NewSamplePage() {
                     name="composition" 
                     value={formData.composition} 
                     onChange={handleChange}
-                    placeholder="e.g. 60% Linen, 40% Cotton Blend" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -649,7 +649,7 @@ export default function NewSamplePage() {
                     name="gsm" 
                     value={formData.gsm} 
                     onChange={handleChange}
-                    placeholder="e.g. 240" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -696,7 +696,7 @@ export default function NewSamplePage() {
                     name="yarnCount" 
                     value={formData.yarnCount} 
                     onChange={handleChange}
-                    placeholder="e.g. 30s/1, 40s/2, Ne 20" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -724,7 +724,7 @@ export default function NewSamplePage() {
                     name="fabricConstruction" 
                     value={formData.fabricConstruction} 
                     onChange={handleChange}
-                    placeholder="e.g. 144 x 76" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -736,7 +736,7 @@ export default function NewSamplePage() {
                     name="pattern" 
                     value={formData.pattern} 
                     onChange={handleChange}
-                    placeholder="e.g. Solid, Striped, Melange" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white"
                   />
                 </div>
@@ -772,7 +772,7 @@ export default function NewSamplePage() {
                     name="color" 
                     value={formData.color} 
                     onChange={handleChange}
-                    placeholder="e.g. Natural Beige" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white"
                   />
                 </div>
@@ -784,7 +784,7 @@ export default function NewSamplePage() {
                     name="pantoneRef" 
                     value={formData.pantoneRef} 
                     onChange={handleChange}
-                    placeholder="e.g. 19-4052 TCX" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -796,7 +796,7 @@ export default function NewSamplePage() {
                     name="colorRef" 
                     value={formData.colorRef} 
                     onChange={handleChange}
-                    placeholder="e.g. BUY-COLOR-782" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -808,7 +808,7 @@ export default function NewSamplePage() {
                     name="washTreatment" 
                     value={formData.washTreatment} 
                     onChange={handleChange}
-                    placeholder="e.g. Enzyme wash, Stone wash" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -820,7 +820,7 @@ export default function NewSamplePage() {
                     name="dyeLot" 
                     value={formData.dyeLot} 
                     onChange={handleChange}
-                    placeholder="e.g. DL-2026-X9" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -853,7 +853,7 @@ export default function NewSamplePage() {
                     name="width" 
                     value={formData.width} 
                     onChange={handleChange}
-                    placeholder="e.g. 58 inches" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -866,7 +866,7 @@ export default function NewSamplePage() {
                     name="shrinkageWarp" 
                     value={formData.shrinkageWarp} 
                     onChange={handleChange}
-                    placeholder="e.g. 2.5" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -879,7 +879,7 @@ export default function NewSamplePage() {
                     name="shrinkageWeft" 
                     value={formData.shrinkageWeft} 
                     onChange={handleChange}
-                    placeholder="e.g. 1.5" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -892,7 +892,7 @@ export default function NewSamplePage() {
                     name="stretchPercent" 
                     value={formData.stretchPercent} 
                     onChange={handleChange}
-                    placeholder="e.g. 5.0" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -925,7 +925,7 @@ export default function NewSamplePage() {
                     name="supplierBatch" 
                     value={formData.supplierBatch} 
                     onChange={handleChange}
-                    placeholder="e.g. BATCH-TEX-4402" 
+                    placeholder="" 
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
@@ -1089,7 +1089,7 @@ export default function NewSamplePage() {
                   value={formData.internalNotes} 
                   onChange={handleChange}
                   rows={4}
-                  placeholder="e.g. Note vendor capacity limits or loom setup specifications..."
+                  placeholder=""
                   className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white placeholder-white/20 font-sans"
                 />
               </div>
@@ -1110,7 +1110,7 @@ export default function NewSamplePage() {
                 name="initialComment" 
                 value={formData.initialComment} 
                 onChange={handleChange}
-                placeholder="e.g. Initial sample created for Spring Collection" 
+                placeholder="" 
                 className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
               />
             </div>

@@ -300,7 +300,7 @@ export default function TasksPage() {
               required
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              placeholder="e.g. Yarn booking verification" 
+              placeholder="" 
               className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
             />
           </div>
@@ -422,7 +422,7 @@ export default function TasksPage() {
                 required
                 value={formData.blockedReason}
                 onChange={(e) => setFormData({ ...formData, blockedReason: e.target.value })}
-                placeholder="e.g. Waiting for yarn lab dip approval" 
+                placeholder="" 
                 className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
               />
             </div>

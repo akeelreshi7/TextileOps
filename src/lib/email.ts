@@ -97,3 +97,14 @@ export async function sendTaskEmail(toEmail: string, taskTitle: string, id: stri
     'notifications'
   );
 }
+
+export async function sendInvitationEmail(toEmail: string, role: string, companyName: string) {
+  const inviteUrl = `${process.env.NEXTAUTH_URL}/login`;
+  return sendNotificationEmail(
+    toEmail,
+    `You've been invited to join ${companyName} on TextileOps`,
+    `You have been invited to join the ${companyName} workspace on TextileOps as a ${role}. Click the link below to sign in or create your account.`,
+    inviteUrl,
+    'team'
+  );
+}

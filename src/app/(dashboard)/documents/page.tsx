@@ -379,7 +379,7 @@ export default function DocumentsPage() {
                   required
                   value={docName}
                   onChange={(e) => setDocName(e.target.value)}
-                  placeholder="e.g. Linen Blend SL-240 Spec Sheet" 
+                  placeholder="" 
                   className="w-full bg-navy-955 border border-white/10 rounded-xl py-2 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
                 />
               </div>
@@ -420,7 +420,7 @@ export default function DocumentsPage() {
                   <input 
                     value={sampleId}
                     onChange={(e) => setSampleId(e.target.value)}
-                    placeholder="e.g. cl01xyz" 
+                    placeholder="" 
                     className="w-full bg-navy-955 border border-white/10 rounded-xl py-2 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
                   />
                 </div>
@@ -429,7 +429,7 @@ export default function DocumentsPage() {
                   <input 
                     value={projectId}
                     onChange={(e) => setProjectId(e.target.value)}
-                    placeholder="e.g. cl02abc" 
+                    placeholder="" 
                     className="w-full bg-navy-955 border border-white/10 rounded-xl py-2 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
                   />
                 </div>
@@ -441,7 +441,7 @@ export default function DocumentsPage() {
                   <input 
                     value={vendorId}
                     onChange={(e) => setVendorId(e.target.value)}
-                    placeholder="e.g. cl03vendor" 
+                    placeholder="" 
                     className="w-full bg-navy-955 border border-white/10 rounded-xl py-2 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
                   />
                 </div>
@@ -450,7 +450,7 @@ export default function DocumentsPage() {
                   <input 
                     value={approvalId}
                     onChange={(e) => setApprovalId(e.target.value)}
-                    placeholder="e.g. cl04approval" 
+                    placeholder="" 
                     className="w-full bg-navy-955 border border-white/10 rounded-xl py-2 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
                   />
                 </div>

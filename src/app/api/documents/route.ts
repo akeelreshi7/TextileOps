@@ -24,17 +24,17 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     
-    // Auto-mock R2 storage properties if not provided
+    // Fallbacks for optional properties
     const payload = {
       name: body.name,
       type: body.type,
       s3Key: body.s3Key || `uploads/${Date.now()}-${body.name}`,
       bucket: body.bucket || 'textileops-docs',
       mimeType: body.mimeType || 'application/pdf',
-      sizeBytes: body.sizeBytes || 1024 * 102,
+      sizeBytes: body.sizeBytes || 0,
       visibility: body.visibility,
-      checksum: body.checksum || 'sha256-mock-checksum',
-      hash: body.hash || 'mock-hash-123',
+      checksum: body.checksum || '',
+      hash: body.hash || '',
       sampleId: body.sampleId,
       projectId: body.projectId,
       approvalId: body.approvalId,

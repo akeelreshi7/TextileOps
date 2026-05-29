@@ -105,7 +105,7 @@ export const AnalyticsService = {
 
     // Average Approval Turnaround Speed
     const completedTasks = tasks.filter((t: any) => t.type === 'APPROVAL' && t.status === 'COMPLETED' && t.updatedAt);
-    let avgApprovalTimeDays = 2.4; // standard manufacturing fallback baseline
+    let avgApprovalTimeDays = 0; // fallback baseline
     if (completedTasks.length > 0) {
       const totalTime = completedTasks.reduce((sum: number, t: any) => {
         const diffTime = Math.abs(new Date(t.updatedAt).getTime() - new Date(t.createdAt).getTime());
@@ -123,7 +123,7 @@ export const AnalyticsService = {
         totalRevisionsCount += s.revisions.length;
       });
     });
-    const avgRevisionRate = totalSamples > 0 ? Number((totalRevisionsCount / totalSamples).toFixed(1)) : 1.2;
+    const avgRevisionRate = totalSamples > 0 ? Number((totalRevisionsCount / totalSamples).toFixed(1)) : 0;
 
     // 2. Bottleneck Detection Engine
     const blockedByApprovalsList: any[] = [];

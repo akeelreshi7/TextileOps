@@ -83,7 +83,6 @@ const navGroups: NavGroup[] = [
     items: [
       { name: 'Settings', href: '/settings', icon: Settings },
       { name: 'Billing', href: '/billing', icon: CreditCard },
-      { name: 'Integrations', href: '/integrations', icon: Plug },
       { name: 'Audit Logs', href: '/audit-logs', icon: Shield },
       { name: 'Help Center', href: '/help', icon: HelpCircle },
     ],
