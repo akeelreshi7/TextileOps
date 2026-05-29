@@ -16,8 +16,9 @@ export const SampleService = {
     companyId: string,
     data: Omit<Prisma.SampleUncheckedCreateInput, 'companyId'>
   ) {
+    const { tags, images, ...prismaData } = data as any;
     const sample = await SampleRepository.create({
-      ...data,
+      ...prismaData,
       companyId,
     });
 
@@ -38,14 +39,15 @@ export const SampleService = {
     companyId: string,
     data: Prisma.SampleUpdateInput
   ) {
-    const sample = await SampleRepository.update(id, companyId, data);
+    const { tags, images, ...prismaData } = data as any;
+    const sample = await SampleRepository.update(id, companyId, prismaData);
 
     await AuditService.log({
       action: 'SAMPLE_UPDATED',
       entityType: 'Sample',
       entityId: sample.id,
       userId,
-      details: { updatedFields: Object.keys(data) },
+      details: { updatedFields: Object.keys(prismaData) },
     });
 
     return sample;
