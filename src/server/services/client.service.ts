@@ -24,8 +24,9 @@ export const ClientService = {
     companyId: string,
     data: Omit<Prisma.ClientUncheckedCreateInput, 'companyId'>
   ) {
+    const { health, notes, ...prismaData } = data as any;
     const client = await ClientRepository.create({
-      ...data,
+      ...prismaData,
       companyId,
     });
 
@@ -46,7 +47,8 @@ export const ClientService = {
     companyId: string,
     data: Prisma.ClientUpdateInput
   ) {
-    const client = await ClientRepository.update(id, companyId, data);
+    const { health, notes, ...prismaData } = data as any;
+    const client = await ClientRepository.update(id, companyId, prismaData);
 
     await AuditService.log({
       action: 'CLIENT_UPDATED',
