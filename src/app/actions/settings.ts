@@ -11,6 +11,7 @@ import {
   DEFAULT_COMPANY_SETTINGS
 } from "@/types/settings";
 import crypto from "crypto";
+import { PlanService } from "@/server/services/plan.service";
 
 /**
  * Utility to verify user has admin permissions
@@ -143,6 +144,9 @@ export async function inviteUser(email: string, name: string, role: string) {
   const session = await verifyAdmin();
   const companyId = session.user.companyId!;
 
+  // Check seat limit limit check
+  await PlanService.checkSeatLimit(companyId);
+
   const existing = await prisma.user.findUnique({
     where: { email }
   });
@@ -273,6 +277,12 @@ export async function getCompanyApiKeys() {
 export async function generateApiKey(name: string, scopes: string[]) {
   const session = await verifyAdmin();
   const companyId = session.user.companyId!;
+
+  // Check API Key generation feature limit check
+  const hasApiAccess = await PlanService.checkFeatureAccess(companyId, "apiAccess");
+  if (!hasApiAccess) {
+    throw new Error("API Key generation is only available on the Enterprise plan. Please upgrade your plan.");
+  }
 
   // Generate unique prefix and random entropy
   const rawKey = `top_live_${crypto.randomBytes(24).toString("hex")}`;

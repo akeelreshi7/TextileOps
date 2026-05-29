@@ -12,6 +12,7 @@ import {
   ChevronRight, 
   Download, 
   Check, 
+  X,
   AlertTriangle,
   ArrowUpRight,
   Plus,
@@ -55,6 +56,7 @@ export default function BillingPage() {
   
   // Tab navigation
   const [activeTab, setActiveTab] = useState('overview');
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
   
   // Data loading
   const [loading, setLoading] = useState(true);
@@ -288,9 +290,10 @@ export default function BillingPage() {
                 </div>
               </div>
 
-              {/* Grid of Metric Cards */}
+              {/* Grid of Metric Cards (Dynamic Dashboard Limits Matrix) */}
               <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
                 
+                {/* 1. Seats Occupied */}
                 <div className="bg-navy-800 p-5 rounded-2xl border border-white/5 space-y-4">
                   <div className="flex justify-between items-center text-text-muted">
                     <span className="text-[10px] font-black uppercase tracking-wider">Seats Occupied</span>
@@ -303,28 +306,91 @@ export default function BillingPage() {
                   <SimpleProgress value={overview.seatsUsed} max={overview.seatsLimit} size="xs" />
                 </div>
 
+                {/* 2. R2 Storage space */}
                 <div className="bg-navy-800 p-5 rounded-2xl border border-white/5 space-y-4">
                   <div className="flex justify-between items-center text-text-muted">
                     <span className="text-[10px] font-black uppercase tracking-wider">Storage space</span>
                     <HardDrive className="w-4 h-4 text-brand-teal" />
                   </div>
                   <div>
-                    <p className="text-2xl font-black text-white font-mono">{overview.storageUsedGB} GB / {overview.storageLimitGB} GB</p>
-                    <p className="text-[10px] text-text-muted mt-1">Documents, tech packs & assets</p>
+                    <p className="text-2xl font-black text-white font-mono">{overview.storageUsedGB.toFixed(3)} GB / {overview.storageLimitGB} GB</p>
+                    <p className="text-[10px] text-text-muted mt-1">Everything in R2: docs, images, attachments</p>
                   </div>
                   <SimpleProgress value={overview.storageUsedGB} max={overview.storageLimitGB} size="xs" />
                 </div>
 
+                {/* 3. Projects Count */}
                 <div className="bg-navy-800 p-5 rounded-2xl border border-white/5 space-y-4">
                   <div className="flex justify-between items-center text-text-muted">
-                    <span className="text-[10px] font-black uppercase tracking-wider">API requests</span>
-                    <Zap className="w-4 h-4 text-brand-teal" />
+                    <span className="text-[10px] font-black uppercase tracking-wider">Active Projects</span>
+                    <FileText className="w-4 h-4 text-brand-teal" />
                   </div>
                   <div>
-                    <p className="text-2xl font-black text-white font-mono">{overview.apiCallsUsed.toLocaleString()} / {overview.apiCallsLimit.toLocaleString()}</p>
-                    <p className="text-[10px] text-text-muted mt-1">Integrations & automation triggers</p>
+                    <p className="text-2xl font-black text-white font-mono">{overview.projectsCount} / {overview.projectsLimit}</p>
+                    <p className="text-[10px] text-text-muted mt-1">Operational workflows boards</p>
                   </div>
-                  <SimpleProgress value={overview.apiCallsUsed} max={overview.apiCallsLimit} size="xs" />
+                  <SimpleProgress value={overview.projectsCount} max={overview.projectsLimit} size="xs" />
+                </div>
+
+                {/* 4. Active Samples */}
+                <div className="bg-navy-800 p-5 rounded-2xl border border-white/5 space-y-4">
+                  <div className="flex justify-between items-center text-text-muted">
+                    <span className="text-[10px] font-black uppercase tracking-wider">Active Samples</span>
+                    <Activity className="w-4 h-4 text-brand-teal" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-black text-white font-mono">{overview.samplesCount} / {overview.samplesLimit}</p>
+                    <p className="text-[10px] text-text-muted mt-1">Fabric specifications created</p>
+                  </div>
+                  <SimpleProgress value={overview.samplesCount} max={overview.samplesLimit} size="xs" />
+                </div>
+
+                {/* 5. Transactional Emails */}
+                <div className="bg-navy-800 p-5 rounded-2xl border border-white/5 space-y-4">
+                  <div className="flex justify-between items-center text-text-muted">
+                    <span className="text-[10px] font-black uppercase tracking-wider">Resend Emails</span>
+                    <Mail className="w-4 h-4 text-brand-teal" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-black text-white font-mono">{overview.emailsUsed.toLocaleString()} / {overview.emailsLimit.toLocaleString()}</p>
+                    <p className="text-[10px] text-text-muted mt-1">Invites & status notifications sent</p>
+                  </div>
+                  <SimpleProgress value={overview.emailsUsed} max={overview.emailsLimit} size="xs" />
+                </div>
+
+                {/* 6. API Access Gateway */}
+                <div className={cn(
+                  "p-5 rounded-2xl border space-y-4 transition-all",
+                  overview.planId === "enterprise" 
+                    ? "bg-navy-800 border-white/5" 
+                    : "bg-navy-950/20 border-white/5 opacity-80"
+                )}>
+                  <div className="flex justify-between items-center text-text-muted">
+                    <span className="text-[10px] font-black uppercase tracking-wider">API requests</span>
+                    {overview.planId === "enterprise" ? (
+                      <Zap className="w-4 h-4 text-brand-teal" />
+                    ) : (
+                      <Lock className="w-4 h-4 text-red-400" />
+                    )}
+                  </div>
+                  <div>
+                    {overview.planId === "enterprise" ? (
+                      <>
+                        <p className="text-2xl font-black text-white font-mono">{overview.apiCallsUsed.toLocaleString()} / {overview.apiCallsLimit.toLocaleString()}</p>
+                        <p className="text-[10px] text-text-muted mt-1">Integrations & automation triggers</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-2xl font-black text-red-400">Disabled</p>
+                        <p className="text-[10px] text-text-muted mt-1">Available only on Enterprise plan</p>
+                      </>
+                    )}
+                  </div>
+                  {overview.planId === "enterprise" ? (
+                    <SimpleProgress value={overview.apiCallsUsed} max={overview.apiCallsLimit} size="xs" />
+                  ) : (
+                    <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden" />
+                  )}
                 </div>
 
               </div>
@@ -352,42 +418,85 @@ export default function BillingPage() {
           {/* TAB 2: PLANS & USAGE */}
           {activeTab === 'plans' && overview && (
             <div className="space-y-6 animate-in fade-in duration-200">
-              <h3 className="text-sm font-bold text-white">Compare platform configurations</h3>
+              
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h3 className="text-sm font-bold text-white">Compare platform configurations</h3>
+                  <p className="text-xs text-text-muted mt-0.5">Scale resources, seats, and security boundaries as your operations grow.</p>
+                </div>
+                
+                {/* Monthly/Annual toggle */}
+                <div className="flex items-center gap-2 bg-navy-900 p-1 rounded-xl border border-white/5 select-none self-end sm:self-auto">
+                  <button
+                    onClick={() => setBillingCycle('monthly')}
+                    className={cn(
+                      "px-3.5 py-1.5 rounded-lg text-xs font-black transition-all",
+                      billingCycle === 'monthly' ? "bg-brand-teal text-navy-900 shadow" : "text-text-muted hover:text-white"
+                    )}
+                  >
+                    Monthly
+                  </button>
+                  <button
+                    onClick={() => setBillingCycle('annual')}
+                    className={cn(
+                      "px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5",
+                      billingCycle === 'annual' ? "bg-brand-teal text-navy-900 shadow" : "text-text-muted hover:text-white"
+                    )}
+                  >
+                    Annual
+                    <span className="px-1.5 py-0.5 bg-emerald-400/10 border border-emerald-400/25 text-emerald-400 text-[8px] font-black rounded uppercase tracking-wider">
+                      Save 15%
+                    </span>
+                  </button>
+                </div>
+              </div>
               
               <div className="grid md:grid-cols-3 gap-4">
                 {[
                   {
                     id: "starter",
                     name: "Starter Pro",
-                    cost: "$49",
+                    cost: billingCycle === 'monthly' ? "$99" : "$85",
                     period: "/mo",
-                    desc: "For small coordinator teams managing core templates.",
-                    seats: 5,
-                    storage: "10 GB",
-                    api: "2,000 reqs/mo",
-                    features: ["Core project sheets", "S3 Storage sync", "Immediate notifications"]
+                    yearlyBillingText: billingCycle === 'annual' ? "$1,020 billed annually" : "Standard monthly invoicing",
+                    desc: "For small coordinator teams managing core templates and styles.",
+                    seats: 10,
+                    projects: 5,
+                    storage: "50 GB",
+                    samples: 100,
+                    emails: "5,000 / mo",
+                    api: "Disabled",
+                    features: ["Samples, Approvals, Revisions", "Projects & Tasks", "Clients & Vendors", "Documents & Team", "Limited PDF Exports"]
                   },
                   {
                     id: "growth",
                     name: "Professional Growth",
-                    cost: "$149",
+                    cost: billingCycle === 'monthly' ? "$299" : "$255",
                     period: "/mo",
-                    desc: "Ideal for mid-sized manufacturers expanding workflows.",
-                    seats: 20,
-                    storage: "100 GB",
-                    api: "10,000 reqs/mo",
-                    features: ["Automation rule engines", "Vendor & Client Portals", "Slack webhook actions", "SSO Authentication"]
+                    yearlyBillingText: billingCycle === 'annual' ? "$3,060 billed annually" : "Standard monthly invoicing",
+                    desc: "Ideal for mid-sized manufacturers and agencies expanding workflows.",
+                    seats: 50,
+                    projects: 20,
+                    storage: "200 GB",
+                    samples: 500,
+                    emails: "20,000 / mo",
+                    api: "Disabled",
+                    features: ["All Starter features", "Client & Vendor Portals", "Analytics & Reports", "Audit Logs & Integrations", "Full PDF Exports"]
                   },
                   {
                     id: "enterprise",
                     name: "Enterprise Core",
-                    cost: "$499",
+                    cost: billingCycle === 'monthly' ? "$799" : "$680",
                     period: "/mo",
-                    desc: "Full operational interoperability & dedicated pipelines.",
-                    seats: "Customizable",
-                    storage: "500+ GB",
-                    api: "Unlimited",
-                    features: ["Custom portals branding", "Escalation SLA rules", "Audit Trail exports", "Dedicated server priority"]
+                    yearlyBillingText: billingCycle === 'annual' ? "$8,160 billed annually" : "Standard monthly invoicing",
+                    desc: "Full operational interoperability, enterprise security & dedicated pipelines.",
+                    seats: 200,
+                    projects: 100,
+                    storage: "500 GB",
+                    samples: 2000,
+                    emails: "100,000 / mo",
+                    api: "Enabled",
+                    features: ["All Growth features", "API Access (API Keys)", "Custom Branding & SSO", "Priority 24/7 Support"]
                   }
                 ].map(plan => {
                   const current = overview.planId === plan.id;
@@ -414,15 +523,26 @@ export default function BillingPage() {
                         <div>
                           <span className="text-3xl font-black text-white font-mono">{plan.cost}</span>
                           <span className="text-text-muted text-xs font-mono">{plan.period}</span>
-                          <p className="text-[10px] text-text-muted mt-1 leading-relaxed">{plan.desc}</p>
+                          <p className="text-[9px] text-brand-teal font-mono mt-0.5 font-bold">{plan.yearlyBillingText}</p>
+                          <p className="text-[10px] text-text-muted mt-2 leading-relaxed">{plan.desc}</p>
                         </div>
 
                         <div className="h-px bg-white/5" />
 
                         <ul className="space-y-2 text-[10px] font-bold text-text-secondary">
-                          <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-brand-teal shrink-0" />{plan.seats} users quota</li>
-                          <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-brand-teal shrink-0" />{plan.storage} disk storage</li>
-                          <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-brand-teal shrink-0" />{plan.api}</li>
+                          <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-brand-teal shrink-0" />{plan.seats} seats quota</li>
+                          <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-brand-teal shrink-0" />{plan.projects} active projects</li>
+                          <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-brand-teal shrink-0" />{plan.storage} storage</li>
+                          <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-brand-teal shrink-0" />{plan.samples} sample sheets limit</li>
+                          <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-brand-teal shrink-0" />{plan.emails} Resend notifications</li>
+                          <li className="flex items-center gap-2">
+                            {plan.api === "Enabled" ? (
+                              <Check className="w-3.5 h-3.5 text-brand-teal shrink-0" />
+                            ) : (
+                              <X className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                            )}
+                            API Access: {plan.api}
+                          </li>
                           {plan.features.map(f => (
                             <li key={f} className="flex items-center gap-2 text-text-muted">
                               <Check className="w-3.5 h-3.5 text-text-muted shrink-0" />{f}
@@ -441,7 +561,7 @@ export default function BillingPage() {
                             {actionLoading === `plan_${plan.id}` ? "Updating..." : `Switch to ${plan.name}`}
                           </button>
                         ) : (
-                          <div className="w-full py-2 text-center text-[10px] font-black uppercase tracking-wider text-brand-teal">
+                          <div className="w-full py-2 text-center text-[10px] font-black uppercase tracking-wider text-brand-teal font-black">
                             Active tier
                           </div>
                         )}

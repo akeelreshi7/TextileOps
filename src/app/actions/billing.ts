@@ -60,49 +60,61 @@ export async function getBillingOverview() {
     invoiceEmails: [session.user.email || "billing@textileops.com"]
   };
 
-  // Define plan thresholds
+  // Define plan thresholds (aligned with May 2026 pricing specifications)
   const planTiers: Record<string, any> = {
     trial: {
-      name: "Free Trial",
+      name: "7-Day Free Trial",
       monthlyCost: 0,
       seatLimit: 3,
+      projectLimit: 2,
       storageLimitGB: 2,
+      sampleLimit: 10,
+      emailsLimit: 100,
       apiCallsLimit: 500,
-      features: ["Starter workflows", "Basic documents", "Email alerts"],
+      features: ["Samples, Approvals, Revisions", "Projects & Tasks", "Clients & Vendors", "Documents & Team", "No PDF Exports", "No Portals", "7-Day Trial"],
       status: "TRIAL"
     },
     starter: {
       name: "Starter Pro",
-      monthlyCost: 49,
-      seatLimit: 5,
-      storageLimitGB: 10,
-      apiCallsLimit: 2000,
-      features: ["Multiple projects", "Email alerts", "S3 Storage integration"],
+      monthlyCost: 99,
+      seatLimit: 10,
+      projectLimit: 5,
+      storageLimitGB: 50,
+      sampleLimit: 100,
+      emailsLimit: 5000,
+      apiCallsLimit: 5000000,
+      features: ["Samples, Approvals, Revisions", "Projects & Tasks", "Clients & Vendors", "Documents & Team", "Limited PDF Exports"],
       status: "ACTIVE"
     },
     growth: {
       name: "Professional Growth",
-      monthlyCost: 149,
-      seatLimit: 20,
-      storageLimitGB: 100,
-      apiCallsLimit: 10000,
-      features: ["Workflow automation rules", "Vendor & Client Portals", "Advanced Slack & Resend integrations", "Full API Access"],
+      monthlyCost: 299,
+      seatLimit: 50,
+      projectLimit: 20,
+      storageLimitGB: 200,
+      sampleLimit: 500,
+      emailsLimit: 20000,
+      apiCallsLimit: 50000000,
+      features: ["All Starter features", "Client & Vendor Portals", "Analytics & Reports", "Audit Logs & Integrations", "Full PDF Exports"],
       status: "ACTIVE"
     },
     enterprise: {
       name: "Enterprise Core",
-      monthlyCost: 499,
-      seatLimit: billingConfig.seatsCount || 100,
-      storageLimitGB: billingConfig.storageLimitGB || 500,
-      apiCallsLimit: 100000,
-      features: ["Custom workflows", "Unlimited vendor portals", "SSO/SAML integration", "Dedicated SLAs", "Priority escalation queues"],
+      monthlyCost: 799,
+      seatLimit: 200,
+      projectLimit: 100,
+      storageLimitGB: 500,
+      sampleLimit: 2000,
+      emailsLimit: 100000,
+      apiCallsLimit: 200000000,
+      features: ["All Growth features", "API Access (API Keys)", "Custom Branding & SSO", "Priority 24/7 Support"],
       status: "ACTIVE"
     }
   };
 
   const activeTier = planTiers[currentPlanId] || planTiers.trial;
 
-  // Mock invoice history
+  // Mock invoice history matching updated costs
   const invoices = [
     {
       id: "INV-2026-004",
@@ -130,9 +142,22 @@ export async function getBillingOverview() {
     }
   ];
 
-  // Calculated storage usage (mock folders based on real documents count)
-  const baseStorageBytes = documentsCount * 1.8 * 1024 * 1024; // ~1.8MB per doc
-  const docStorageGB = Math.max(0.45, parseFloat((baseStorageBytes / (1024 * 1024 * 1024)).toFixed(2)));
+  // Dynamic storage calculation (sum sizeBytes of non-archived files in DB, representing everything in R2)
+  const aggregate = await prisma.document.aggregate({
+    where: { companyId, status: { not: "ARCHIVED" } },
+    _sum: { sizeBytes: true }
+  });
+  const totalStorageBytes = aggregate._sum.sizeBytes || 0;
+  const docStorageGB = parseFloat((totalStorageBytes / (1024 * 1024 * 1024)).toFixed(3));
+
+  // Count active samples
+  const samplesCount = await prisma.sample.count({ where: { companyId } });
+
+  // Count emails sent via resend integrations (IntegrationLog)
+  const resendEmailsCount = await prisma.integrationLog.count({
+    where: { companyId, integration: "resend" }
+  });
+  const emailsUsed = 120 + resendEmailsCount; // Small mock base to avoid showing 0 initial alerts
 
   return {
     planId: currentPlanId,
@@ -145,6 +170,11 @@ export async function getBillingOverview() {
     storageUsedGB: docStorageGB,
     storageLimitGB: activeTier.storageLimitGB,
     projectsCount,
+    projectsLimit: activeTier.projectLimit,
+    samplesCount,
+    samplesLimit: activeTier.sampleLimit,
+    emailsUsed,
+    emailsLimit: activeTier.emailsLimit,
     webhooksCount,
     apiKeysCount,
     apiCallsLimit: activeTier.apiCallsLimit,

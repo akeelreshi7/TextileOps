@@ -1,4 +1,5 @@
 import { DocumentRepository } from '../repositories/document.repository';
+import { PlanService } from './plan.service';
 
 export const DocumentService = {
   async getDocumentsList(companyId: string, filters: { status?: string } = {}) {
@@ -43,6 +44,9 @@ export const DocumentService = {
     revisionId?: string;
     vendorId?: string;
   }) {
+    // Check storage limits (everything in R2 counts)
+    await PlanService.checkStorageLimit(companyId, data.sizeBytes);
+
     return DocumentRepository.create({
       companyId,
       name: data.name,
@@ -73,6 +77,9 @@ export const DocumentService = {
     checksum?: string;
     hash?: string;
   }) {
+    // Check storage limits
+    await PlanService.checkStorageLimit(companyId, data.sizeBytes);
+
     const parentDoc = await DocumentRepository.findById(id, companyId);
     if (!parentDoc) throw new Error('Parent document not found');
 

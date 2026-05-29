@@ -140,7 +140,7 @@ export const IntegrationsSettingsSchema = z.object({
 });
 
 export const BillingSettingsSchema = z.object({
-  plan: z.enum(["trial", "growth", "enterprise"]).default("enterprise"),
+  plan: z.enum(["trial", "starter", "growth", "enterprise"]).default("trial"),
   seatsCount: z.number().int().default(3),
   storageLimitGB: z.number().int().default(50),
   invoiceEmails: z.array(z.string()).default([]),

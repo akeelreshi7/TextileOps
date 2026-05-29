@@ -7,14 +7,14 @@ export const ApiKeyService = {
    * Only allowed for companies on the 'pro' plan
    */
   async createKey(companyId: string, name: string) {
-    // 1. Verify company is on pro plan
+    // 1. Verify company is on enterprise plan
     const company = await prisma.company.findUnique({
       where: { id: companyId },
       select: { plan: true }
     });
 
-    if (company?.plan !== 'pro') {
-      throw new Error("API access is only available on the Pro plan.");
+    if (company?.plan !== 'enterprise') {
+      throw new Error("API access is only available on the Enterprise plan. Please upgrade your plan.");
     }
 
     // 2. Generate a secure random key
@@ -53,7 +53,7 @@ export const ApiKeyService = {
     });
 
     if (!apiKey) return null;
-    if (apiKey.company.plan !== 'pro') return null;
+    if (apiKey.company.plan !== 'enterprise') return null;
     if (apiKey.expiresAt && apiKey.expiresAt < new Date()) return null;
 
     // Update last used at
