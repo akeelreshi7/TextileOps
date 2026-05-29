@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getUploadUrl } from "@/server/storage/r2";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -8,26 +8,19 @@ export async function POST(req: Request) {
 
   try {
     const { filename, contentType } = await req.json();
-    const supabase = getSupabaseAdmin();
     
     // Create a unique path
     const path = `uploads/${session.user.companyId}/${Date.now()}-${filename}`;
-    const bucket = process.env.SUPABASE_BUCKET || "textileops-storage";
 
-    // Generate a signed URL for uploading
-    const { data, error } = await supabase.storage
-      .from(bucket)
-      .createSignedUploadUrl(path);
-
-    if (error) throw error;
+    // Generate a signed URL for uploading to Cloudflare R2
+    const uploadUrl = await getUploadUrl(path, contentType);
 
     return NextResponse.json({ 
-      url: data.signedUrl, 
-      path: path,
-      token: data.token // Some Supabase versions return a token for the upload header
+      url: uploadUrl, 
+      path: path
     });
   } catch (error) {
-    console.error("Supabase Storage error:", error);
+    console.error("R2 Storage error:", error);
     return NextResponse.json({ error: "Failed to generate upload URL" }, { status: 500 });
   }
 }
