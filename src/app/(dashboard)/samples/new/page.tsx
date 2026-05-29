@@ -26,19 +26,13 @@ import { samplesService } from '@/services/samples';
 import { clientsService } from '@/services/clients';
 import { projectsService } from '@/services/projects';
 import { vendorsService } from '@/services/vendors';
+import { teamService } from '@/services/team';
 import { useToast } from '@/hooks/use-toast';
 
 // Types
 import { SampleStatus } from '@/types';
 
-// Mock Team (matching team page)
-const teamMembers = [
-  { id: '1', name: 'Akeel Ashraf', role: 'admin', initials: 'AA' },
-  { id: '2', name: 'Sarah Jenkins', role: 'coordinator', initials: 'SJ' },
-  { id: '3', name: 'Marcus Chen', role: 'production', initials: 'MC' },
-  { id: '4', name: 'Elena Rodriguez', role: 'qa', initials: 'ER' },
-  { id: '5', name: 'Anders Holm', role: 'sales', initials: 'AH' },
-];
+
 
 export default function NewSamplePage() {
   const router = useRouter();
@@ -48,6 +42,7 @@ export default function NewSamplePage() {
   const { data: clients } = useQuery({ queryKey: ['clients'], queryFn: () => clientsService.getAll() });
   const { data: projects } = useQuery({ queryKey: ['projects'], queryFn: () => projectsService.getAll() });
   const { data: vendors } = useQuery({ queryKey: ['vendors'], queryFn: () => vendorsService.getAll() });
+  const { data: teamMembers = [] } = useQuery({ queryKey: ['teamMembers'], queryFn: () => teamService.getAll() });
 
   // Section Tracking Ref
   const sectionsRef = {
@@ -1039,7 +1034,7 @@ export default function NewSamplePage() {
                 >
                   <option value="">-- Unassigned --</option>
                   {teamMembers.map(member => (
-                    <option key={member.id} value={member.id}>{member.name} ({member.role.toUpperCase()})</option>
+                    <option key={member.id} value={member.id}>{member.name} ({(member.role || 'coordinator').toUpperCase()})</option>
                   ))}
                 </select>
               </div>

@@ -39,10 +39,7 @@ export default function DocumentDetailPage() {
   const queryClient = useQueryClient();
   const { addToast } = useToast();
   const [commentText, setCommentText] = useState('');
-  const [comments, setComments] = useState<Array<{ id: string; user: string; text: string; date: string }>>([
-    { id: '1', user: 'Marcus Chen', text: 'QA verification matches requested specs. Ready for client export.', date: 'Just now' },
-    { id: '2', user: 'Elena Rodriguez', text: 'Checked GSM weight values. Matches v2 specifications.', date: '2 hours ago' }
-  ]);
+  const [comments, setComments] = useState<Array<{ id: string; user: string; text: string; date: string }>>([]);
   const [showVersionModal, setShowVersionModal] = useState(false);
   const [newVersionName, setNewVersionName] = useState('');
 

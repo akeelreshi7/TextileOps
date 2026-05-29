@@ -32,6 +32,7 @@ import { samplesService } from '@/services/samples';
 import { clientsService } from '@/services/clients';
 import { projectsService } from '@/services/projects';
 import { vendorsService } from '@/services/vendors';
+import { teamService } from '@/services/team';
 import { useToast } from '@/hooks/use-toast';
 
 const statusColors: Record<string, string> = {
@@ -69,18 +70,24 @@ const sampleTypeConfig: Record<string, { label: string; color: string; icon: str
   production: { label: 'Production', color: 'bg-teal-500/10 text-teal-400 border-teal-500/20', icon: '🧵' },
 };
 
-// Team List for Assigned Filters
-const teamMembers = [
-  { id: '1', name: 'Akeel Ashraf', initials: 'AA' },
-  { id: '2', name: 'Sarah Jenkins', initials: 'SJ' },
-  { id: '3', name: 'Marcus Chen', initials: 'MC' },
-  { id: '4', name: 'Elena Rodriguez', initials: 'ER' },
-  { id: '5', name: 'Elena Rodriguez', initials: 'AH' },
-];
+// Helper to compute initials from user name
+const getInitials = (name?: string | null) => {
+  if (!name) return 'UA';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return name.substring(0, 2).toUpperCase();
+};
 
 export default function SamplesPage() {
   const queryClient = useQueryClient();
   const { addToast } = useToast();
+  
+  const { data: teamMembers = [] } = useQuery({
+    queryKey: ['teamMembers'],
+    queryFn: () => teamService.getAll()
+  });
   
   const [view, setView] = useState<'grid' | 'table'>('table');
   const [search, setSearch] = useState('');
@@ -683,7 +690,7 @@ export default function SamplesPage() {
                           {assignee ? (
                             <div className="flex items-center gap-1.5">
                               <div className="w-5 h-5 rounded-full bg-brand-teal/20 text-brand-teal flex items-center justify-center font-bold text-[9px]">
-                                {assignee.initials}
+                                {getInitials(assignee.name)}
                               </div>
                               <span className="text-[10px] font-bold text-text-secondary">{assignee.name.split(' ')[0]}</span>
                             </div>
