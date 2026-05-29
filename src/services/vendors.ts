@@ -24,4 +24,15 @@ export const vendorsService = {
     const found = data.find((v: any) => v.id === id);
     return found ? mapPrismaToUIVendor(found) : undefined;
   },
+
+  async create(vendor: Partial<Vendor>): Promise<Vendor> {
+    const res = await fetch('/api/vendors', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(vendor),
+    });
+    if (!res.ok) throw new Error('Failed to create supplier');
+    const data = await res.json();
+    return mapPrismaToUIVendor(data);
+  },
 };

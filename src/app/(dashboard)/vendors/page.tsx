@@ -11,6 +11,7 @@ import { Modal } from '@/components/ui/modal';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/ui/page-header';
+import { VendorOnboardingWizard } from '@/components/vendors/vendor-onboarding-wizard';
 
 const healthConfig: Record<string, { color: string; label: string; bg: string }> = {
   'HEALTHY': { color: 'text-emerald-400', label: 'Healthy', bg: 'bg-emerald-400/10 border-emerald-400/20' },
@@ -218,8 +219,8 @@ export default function VendorsPage() {
       </div>
       
       {/* Modal Stub */}
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Onboard New Material Supplier">
-         <div className="p-4 text-center text-text-muted text-sm">UI stub for supplier onboarding...</div>
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Onboard New Material Supplier" size="2xl">
+         <VendorOnboardingWizard onClose={() => setIsModalOpen(false)} />
       </Modal>
 
     </div>

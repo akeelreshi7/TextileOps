@@ -28,8 +28,9 @@ export const VendorService = {
     companyId: string,
     data: Omit<Prisma.VendorUncheckedCreateInput, 'companyId'>
   ) {
+    const { health, notes, ...prismaData } = data as any;
     const vendor = await VendorRepository.create({
-      ...data,
+      ...prismaData,
       companyId,
     });
 
@@ -50,7 +51,8 @@ export const VendorService = {
     companyId: string,
     data: Prisma.VendorUpdateInput
   ) {
-    const vendor = await VendorRepository.update(id, companyId, data);
+    const { health, notes, ...prismaData } = data as any;
+    const vendor = await VendorRepository.update(id, companyId, prismaData);
 
     await AuditService.log({
       action: 'VENDOR_UPDATED',
