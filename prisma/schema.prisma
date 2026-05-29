@@ -78,6 +78,12 @@ model User {
   companyId     String?
   company       Company?  @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
+  // Portal relations
+  clientId      String?
+  client        Client?   @relation("ClientUsers", fields: [clientId], references: [id], onDelete: SetNull)
+  vendorId      String?
+  vendor        Vendor?   @relation("VendorUsers", fields: [vendorId], references: [id], onDelete: SetNull)
+
   // Back relations
   notifications Notification[]
   samples       Sample[]
@@ -165,6 +171,7 @@ model Client {
   projects          Project[]
   approvals         Approval[]
   reports           Report[]
+  users             User[]       @relation("ClientUsers")
   
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
@@ -202,6 +209,7 @@ model Vendor {
   tasks         Task[]
   documents     Document[]
   reports       Report[]
+  users         User[]    @relation("VendorUsers")
   
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt

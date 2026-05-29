@@ -67,12 +67,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           role: user.role,
           companyId: user.companyId || "",
           companyName: user.company?.name || "TextileOps", // Inject company name
+          clientId: user.clientId,
+          vendorId: user.vendorId,
         };
       }
     })
   ],
   session: {
     strategy: "jwt",
+  },
+  cookies: {
+    sessionToken: {
+      name: `next-auth.session-token`,
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: process.env.NODE_ENV === "production",
+        domain: process.env.NODE_ENV === "production" ? ".textileops.com" : ".localhost",
+      },
+    },
   },
   callbacks: {
     async jwt({ token, user }) {
@@ -81,6 +95,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.id = user.id;
         token.companyId = user.companyId;
         token.companyName = user.companyName;
+        token.clientId = user.clientId;
+        token.vendorId = user.vendorId;
       }
       return token;
     },
@@ -90,6 +106,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.id = token.id as string;
         session.user.companyId = token.companyId as string;
         session.user.companyName = token.companyName as string;
+        session.user.clientId = token.clientId as string;
+        session.user.vendorId = token.vendorId as string;
       }
       return session;
     }

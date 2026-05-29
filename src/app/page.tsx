@@ -237,26 +237,26 @@ export default function LandingPage() {
               {[
                 {
                   name: "Starter",
-                  price: "$799",
+                  price: "$99",
                   desc: "For small manufacturers starting to centralize workflows.",
-                  features: ["5 users", "Sample library", "Approval workflows", "Client portal", "PDF generation", "Email notifications"]
+                  features: ["10 user seats", "5 active projects", "50 GB storage", "5,000 emails/mo", "5M API calls/mo", "Limited PDF exports"]
                 },
                 {
                   name: "Growth",
-                  price: "$1,500",
+                  price: "$299",
                   desc: "For mid-sized teams. Our most popular and recommended plan.",
-                  features: ["15 users", "Advanced revisions", "Analytics", "Vendor management", "Activity logs", "Priority support"],
+                  features: ["50 user seats", "20 active projects", "200 GB storage", "20,000 emails/mo", "50M API calls/mo", "Client & vendor portals", "Analytics & reports", "Full PDF exports"],
                   featured: true
                 },
                 {
-                  name: "Pro",
-                  price: "$3,000",
+                  name: "Enterprise",
+                  price: "$799",
                   desc: "For larger manufacturers with multi-location operations.",
-                  features: ["Unlimited users", "Multi-location support", "Advanced permissions", "Onboarding assistance", "API access", "Dedicated support"]
+                  features: ["200 user seats", "100 active projects", "500 GB storage", "100,000 emails/mo", "200M API calls/mo", "API access (API keys)", "Custom branding & SSO", "Priority 24/7 support"]
                 }
               ].map((plan, i) => (
                 <div key={i} className={`p-8 rounded-2xl border ${plan.featured ? 'border-brand-teal bg-brand-teal/5' : 'border-navy-600 bg-navy-800'} relative flex flex-col`}>
-                  {plan.featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-teal text-white px-3 py-1 rounded-full text-[10px] font-black uppercase">Most Popular</span>}
+                  {plan.featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-teal text-navy-900 px-3 py-1 rounded-full text-[10px] font-black uppercase">Most Popular</span>}
                   <h3 className="text-xl font-bold mb-2">{plan.name}</h3>
                   <div className="text-4xl font-black mb-4">{plan.price}<span className="text-sm text-text-muted font-normal">/mo</span></div>
                   <p className="text-sm text-text-muted mb-8 leading-relaxed">{plan.desc}</p>

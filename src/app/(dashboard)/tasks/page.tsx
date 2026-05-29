@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { tasksService } from '@/services/tasks';
+import { teamService } from '@/services/team';
+import { projectsService } from '@/services/projects';
+import { useToast } from '@/hooks/use-toast';
 import {
   ListTodo, Plus, Calendar, AlertCircle, CheckCircle2, Clock, 
   Layers, ArrowUpCircle, ArrowRightCircle, ArrowDownCircle, Flame,
@@ -42,13 +45,81 @@ const typeIconMap: Record<string, React.ElementType> = {
 };
 
 export default function TasksPage() {
+  const queryClient = useQueryClient();
+  const { addToast } = useToast();
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    type: 'PRODUCTION',
+    priority: 'MEDIUM',
+    status: 'OPEN',
+    dueDate: '',
+    isClientVisible: false,
+    assigneeId: '',
+    projectId: '',
+    blockedReason: ''
+  });
 
   const { data: tasks, isLoading } = useQuery({
     queryKey: ['tasks'],
     queryFn: () => tasksService.getAll(),
   });
+
+  const { data: teamMembers = [] } = useQuery({
+    queryKey: ['teamMembers'],
+    queryFn: () => teamService.getAll()
+  });
+
+  const { data: projects = [] } = useQuery({
+    queryKey: ['projects'],
+    queryFn: () => projectsService.getAll()
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data: any) => tasksService.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      addToast('Task initialized successfully.', 'success');
+      setIsModalOpen(false);
+      setFormData({
+        title: '',
+        description: '',
+        type: 'PRODUCTION',
+        priority: 'MEDIUM',
+        status: 'OPEN',
+        dueDate: '',
+        isClientVisible: false,
+        assigneeId: '',
+        projectId: '',
+        blockedReason: ''
+      });
+    },
+    onError: (err: any) => {
+      addToast(err.message || 'Failed to initialize task', 'error');
+    }
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.title) {
+      addToast('Task Title is required.', 'error');
+      return;
+    }
+    createMutation.mutate({
+      title: formData.title,
+      description: formData.description || null,
+      type: formData.type,
+      priority: formData.priority,
+      status: formData.status,
+      dueDate: formData.dueDate ? new Date(formData.dueDate).toISOString() : null,
+      isClientVisible: formData.isClientVisible,
+      assigneeId: formData.assigneeId || null,
+      projectId: formData.projectId || null,
+      blockedReason: formData.status === 'BLOCKED' ? formData.blockedReason || null : null
+    });
+  };
 
   if (isLoading) {
     return <TableSkeleton />;
@@ -220,9 +291,160 @@ export default function TasksPage() {
         </div>
       </div>
       
-      {/* Modal Stub */}
+      {/* Modal */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Initialize Execution Action">
-         <div className="p-4 text-center text-text-muted text-sm">UI stub for operational task creation...</div>
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <div>
+            <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Task Title *</label>
+            <input 
+              required
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              placeholder="e.g. Yarn booking verification" 
+              className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Description</label>
+            <textarea 
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              placeholder="Provide a detailed summary of requirements, instructions, and outcomes..." 
+              rows={3}
+              className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Linked Project</label>
+              <select
+                value={formData.projectId}
+                onChange={(e) => setFormData({ ...formData, projectId: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11 text-text-secondary"
+              >
+                <option value="">-- None --</option>
+                {projects.map((p: any) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Assignee</label>
+              <select
+                value={formData.assigneeId}
+                onChange={(e) => setFormData({ ...formData, assigneeId: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11 text-text-secondary"
+              >
+                <option value="">-- Unassigned --</option>
+                {teamMembers.map((u: any) => (
+                  <option key={u.id} value={u.id}>{u.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Task Type</label>
+              <select
+                value={formData.type}
+                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11 text-text-secondary"
+              >
+                <option value="PRODUCTION">Production</option>
+                <option value="APPROVAL">Approval</option>
+                <option value="QA">Quality Assurance</option>
+                <option value="VENDOR">Vendor</option>
+                <option value="REVISION">Revision</option>
+                <option value="CLIENT">Client</option>
+                <option value="DOCUMENTATION">Documentation</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Priority</label>
+              <select
+                value={formData.priority}
+                onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11 text-text-secondary"
+              >
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="URGENT">Urgent</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Status</label>
+              <select
+                value={formData.status}
+                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11 text-text-secondary"
+              >
+                <option value="OPEN">Open</option>
+                <option value="ASSIGNED">Assigned</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="WAITING">Waiting</option>
+                <option value="BLOCKED">Blocked</option>
+                <option value="COMPLETED">Completed</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Due Date</label>
+              <input 
+                type="date" 
+                value={formData.dueDate}
+                onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11"
+              />
+            </div>
+            <div className="flex items-center pt-5">
+              <label className="flex items-center gap-2 cursor-pointer select-none">
+                <input 
+                  type="checkbox" 
+                  checked={formData.isClientVisible}
+                  onChange={(e) => setFormData({ ...formData, isClientVisible: e.target.checked })}
+                  className="rounded bg-navy-955 border-white/10 text-brand-teal focus:ring-brand-teal"
+                />
+                <span className="text-[10px] font-black text-text-muted uppercase tracking-widest">Client Visible</span>
+              </label>
+            </div>
+          </div>
+
+          {formData.status === 'BLOCKED' && (
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Blocked Reason *</label>
+              <input 
+                required
+                value={formData.blockedReason}
+                onChange={(e) => setFormData({ ...formData, blockedReason: e.target.value })}
+                placeholder="e.g. Waiting for yarn lab dip approval" 
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
+              />
+            </div>
+          )}
+
+          <div className="pt-4 flex gap-3">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="flex-1 py-3 bg-navy-955 text-xs text-text-muted hover:text-white rounded-xl font-black uppercase tracking-wider border border-white/5"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={createMutation.isPending}
+              className="flex-1 py-3 bg-brand-teal hover:bg-brand-teal-hover text-navy-900 text-xs rounded-xl font-black uppercase tracking-wider transition-all disabled:opacity-50"
+            >
+              {createMutation.isPending ? 'Initializing...' : 'Initialize Task'}
+            </button>
+          </div>
+        </form>
       </Modal>
 
     </div>

@@ -5,8 +5,11 @@ import {
   Briefcase, Plus, Search, AlertTriangle, CheckCircle2, ChevronRight, Activity, Filter
 } from 'lucide-react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { projectsService } from '@/services/projects';
+import { clientsService } from '@/services/clients';
+import { teamService } from '@/services/team';
+import { useToast } from '@/hooks/use-toast';
 import { Skeleton, TableSkeleton } from '@/components/ui/skeleton';
 import { PageHeader } from '@/components/ui/page-header';
 import { cn } from '@/lib/utils';
@@ -31,13 +34,72 @@ const stageConfig: Record<string, { label: string; color: string }> = {
 };
 
 export default function ProjectsPage() {
+  const queryClient = useQueryClient();
+  const { addToast } = useToast();
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    clientId: '',
+    coordinatorId: '',
+    deadline: '',
+    priority: 'MEDIUM',
+    stage: 'PLANNING'
+  });
 
   const { data: projects, isLoading } = useQuery({
     queryKey: ['projects'],
     queryFn: () => projectsService.getAll(),
   });
+
+  const { data: clients = [] } = useQuery({
+    queryKey: ['clients'],
+    queryFn: () => clientsService.getAll()
+  });
+
+  const { data: teamMembers = [] } = useQuery({
+    queryKey: ['teamMembers'],
+    queryFn: () => teamService.getAll()
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data: any) => projectsService.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
+      addToast('Project initialized successfully.', 'success');
+      setIsModalOpen(false);
+      setFormData({
+        name: '',
+        description: '',
+        clientId: '',
+        coordinatorId: '',
+        deadline: '',
+        priority: 'MEDIUM',
+        stage: 'PLANNING'
+      });
+    },
+    onError: (err: any) => {
+      addToast(err.message || 'Failed to initialize project', 'error');
+    }
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.name || !formData.clientId) {
+      addToast('Project Name and Client are required.', 'error');
+      return;
+    }
+    createMutation.mutate({
+      name: formData.name,
+      description: formData.description || null,
+      clientId: formData.clientId,
+      coordinatorId: formData.coordinatorId || null,
+      deadline: formData.deadline ? new Date(formData.deadline).toISOString() : null,
+      priority: formData.priority,
+      stage: formData.stage
+    });
+  };
 
   if (isLoading) {
     return <TableSkeleton />;
@@ -76,9 +138,116 @@ export default function ProjectsPage() {
       />
 
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Initialize Project Operation">
-        <div className="space-y-4 p-2 text-center text-text-muted text-sm">
-          UI Action stub for creating new projects.
-        </div>
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <div>
+            <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Project Name *</label>
+            <input 
+              required
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              placeholder="e.g. Summer Denim Collection 2026" 
+              className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Description</label>
+            <textarea 
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              placeholder="Provide a summary of target garments, fabric parameters, and shipping milestones..." 
+              rows={3}
+              className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Client Partner *</label>
+              <select
+                required
+                value={formData.clientId}
+                onChange={(e) => setFormData({ ...formData, clientId: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11 text-text-secondary"
+              >
+                <option value="">-- Select Client --</option>
+                {clients.map((c: any) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Coordinator</label>
+              <select
+                value={formData.coordinatorId}
+                onChange={(e) => setFormData({ ...formData, coordinatorId: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11 text-text-secondary"
+              >
+                <option value="">-- Unassigned --</option>
+                {teamMembers.map((u: any) => (
+                  <option key={u.id} value={u.id}>{u.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Priority</label>
+              <select
+                value={formData.priority}
+                onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11 text-text-secondary"
+              >
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="URGENT">Urgent</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Initial Stage</label>
+              <select
+                value={formData.stage}
+                onChange={(e) => setFormData({ ...formData, stage: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11 text-text-secondary"
+              >
+                <option value="PLANNING">Planning</option>
+                <option value="SAMPLING">Sampling</option>
+                <option value="INTERNAL_REVIEW">Internal Review</option>
+                <option value="CLIENT_APPROVAL">Client Approval</option>
+                <option value="PRODUCTION_READY">Production Ready</option>
+                <option value="MANUFACTURING">Manufacturing</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Deadline</label>
+              <input 
+                type="date" 
+                value={formData.deadline}
+                onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11"
+              />
+            </div>
+          </div>
+
+          <div className="pt-4 flex gap-3">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="flex-1 py-3 bg-navy-955 text-xs text-text-muted hover:text-white rounded-xl font-black uppercase tracking-wider border border-white/5"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={createMutation.isPending}
+              className="flex-1 py-3 bg-brand-teal hover:bg-brand-teal-hover text-navy-900 text-xs rounded-xl font-black uppercase tracking-wider transition-all disabled:opacity-50"
+            >
+              {createMutation.isPending ? 'Initializing...' : 'Initialize Project'}
+            </button>
+          </div>
+        </form>
       </Modal>
 
       {/* TOOLBAR */}

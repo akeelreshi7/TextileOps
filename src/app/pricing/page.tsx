@@ -12,22 +12,22 @@ import {
 const plans = [
   {
     name: "Starter",
-    price: "$799",
+    price: "$99",
     desc: "For small manufacturers starting to centralize workflows.",
-    features: ["5 users", "Sample library", "Approval workflows", "Client portal", "PDF generation", "Email notifications"]
+    features: ["10 user seats", "5 active projects", "50 GB storage", "5,000 emails/mo", "5M API calls/mo", "Limited PDF exports"]
   },
   {
     name: "Growth",
-    price: "$1,500",
+    price: "$299",
     desc: "For mid-sized teams. Our most popular and recommended plan.",
-    features: ["15 users", "Advanced revisions", "Analytics", "Vendor management", "Activity logs", "Priority support"],
+    features: ["50 user seats", "20 active projects", "200 GB storage", "20,000 emails/mo", "50M API calls/mo", "Client & vendor portals", "Analytics & reports", "Full PDF exports"],
     featured: true
   },
   {
-    name: "Pro",
-    price: "$3,000",
+    name: "Enterprise",
+    price: "$799",
     desc: "For larger manufacturers with multi-location operations.",
-    features: ["Unlimited users", "Multi-location support", "Advanced permissions", "Onboarding assistance", "API access", "Dedicated support"]
+    features: ["200 user seats", "100 active projects", "500 GB storage", "100,000 emails/mo", "200M API calls/mo", "API access (API keys)", "Custom branding & SSO", "Priority 24/7 support"]
   }
 ];
 
@@ -37,7 +37,7 @@ export default function PricingPage() {
   return (
     <div className="min-h-screen bg-navy-900 text-white selection:bg-brand-teal selection:text-navy-900">
       <title>Transparent Pricing Plans | TextileOps</title>
-      <meta name="description" content="Simple, transparent monthly pricing plans built for textile and upholstery teams of all sizes. Choose between Starter, Growth, and Pro." />
+      <meta name="description" content="Simple, transparent monthly pricing plans built for textile and upholstery teams of all sizes. Choose between Starter, Growth, and Enterprise." />
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-navy-900/80 backdrop-blur-md border-b border-navy-600 h-[72px]">
         <div className="max-w-7xl mx-auto px-8 md:px-12 h-full flex justify-between items-center">

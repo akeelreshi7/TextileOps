@@ -14,7 +14,7 @@ async function verifyAdmin() {
   if (!session?.user) {
     throw new Error("Unauthorized");
   }
-  if (session.user.role !== "admin") {
+  if (session.user.role?.toLowerCase() !== "admin") {
     throw new Error("Forbidden: Admin role required for billing management.");
   }
   return session;

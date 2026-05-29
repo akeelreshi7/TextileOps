@@ -8,6 +8,8 @@ declare module "next-auth" {
       role: string;
       companyId: string;
       companyName: string;
+      clientId?: string | null;
+      vendorId?: string | null;
     } & DefaultSession["user"];
   }
 
@@ -16,6 +18,8 @@ declare module "next-auth" {
     role: string;
     companyId: string;
     companyName: string;
+    clientId?: string | null;
+    vendorId?: string | null;
   }
 }
 
@@ -25,5 +29,7 @@ declare module "next-auth/jwt" {
     role: string;
     companyId: string;
     companyName: string;
+    clientId?: string | null;
+    vendorId?: string | null;
   }
 }
