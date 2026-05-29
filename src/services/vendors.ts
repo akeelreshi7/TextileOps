@@ -35,4 +35,22 @@ export const vendorsService = {
     const data = await res.json();
     return mapPrismaToUIVendor(data);
   },
+
+  async update(id: string, updates: Partial<Vendor>): Promise<Vendor | undefined> {
+    const res = await fetch(`/api/vendors/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    });
+    if (!res.ok) throw new Error('Failed to update vendor');
+    const data = await res.json();
+    return mapPrismaToUIVendor(data);
+  },
+
+  async delete(id: string): Promise<void> {
+    const res = await fetch(`/api/vendors/${id}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) throw new Error('Failed to delete vendor');
+  },
 };

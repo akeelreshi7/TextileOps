@@ -1,27 +1,55 @@
 "use client";
 
 import React, { useState } from 'react';
-import { useParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useParams, useRouter } from 'next/navigation';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { clientsService } from '@/services/clients';
 import { 
   Building2, Mail, MapPin, Users, Briefcase, ExternalLink,
   ChevronLeft, Plus, CheckCircle2, Clock, ShieldCheck, 
-  FileText, Activity, MessageSquare, AlertTriangle, Eye, EyeOff
+  FileText, Activity, MessageSquare, AlertTriangle, Eye, EyeOff, Trash2
 } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton, DetailSkeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/ui/page-header';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ClientDetailPage() {
   const { id } = useParams();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { addToast } = useToast();
   const [activeTab, setActiveTab] = useState<'overview' | 'projects' | 'approvals' | 'revisions'>('overview');
 
   const { data: client, isLoading } = useQuery({
     queryKey: ['client', id],
     queryFn: () => clientsService.getById(id as string),
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => clientsService.delete(id as string),
+    onSuccess: () => {
+      addToast('Stakeholder account completely deleted.', 'success');
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
+      router.push('/clients');
+    },
+    onError: () => {
+      addToast('Failed to delete stakeholder account.', 'error');
+    }
+  });
+
+  const handleDelete = () => {
+    if (!client) return;
+    const activeProjectsCount = (client.projects || []).filter((p: any) => p.status !== 'COMPLETED').length;
+    const message = activeProjectsCount > 0
+      ? `WARNING: Client "${client.name}" has ${activeProjectsCount} active projects. Deleting them will completely hard-delete all associated projects, samples, approvals, tasks, comments, and file documents from both the database and Cloudflare R2 storage.\n\nAre you absolutely sure you want to proceed?`
+      : `Are you sure you want to completely delete client "${client.name}"?`;
+
+    if (window.confirm(message)) {
+      deleteMutation.mutate();
+    }
+  };
 
   if (isLoading) {
     return <DetailSkeleton />;
@@ -66,6 +94,14 @@ export default function ClientDetailPage() {
         <div className="flex gap-3">
           <button className="bg-navy-900 text-white px-6 py-3 rounded-xl font-bold transition-all border border-white/5 hover:bg-white/5 text-sm">
             Edit Account
+          </button>
+          <button 
+            onClick={handleDelete}
+            disabled={deleteMutation.isPending}
+            className="bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 px-6 py-3 rounded-xl font-bold transition-all border border-rose-500/20 text-sm flex items-center gap-2 disabled:opacity-50"
+          >
+            <Trash2 className="w-4 h-4" />
+            Delete Stakeholder
           </button>
           <button className="bg-brand-teal text-navy-950 px-6 py-3 rounded-xl font-black transition-all shadow-lg hover:shadow-brand-teal/20 text-sm flex items-center gap-2">
             <Plus className="w-4 h-4" />

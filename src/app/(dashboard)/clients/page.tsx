@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { clientsService } from '@/services/clients';
 import { 
-  Search, Plus, Briefcase, ShieldCheck, FileText, Activity, Users, Building2, Filter, AlertCircle, Star
+  Search, Plus, Briefcase, ShieldCheck, FileText, Activity, Users, Building2, Filter, AlertCircle, Star, Trash2
 } from 'lucide-react';
 import { Skeleton, TableSkeleton } from '@/components/ui/skeleton';
 import { Modal } from '@/components/ui/modal';
@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/ui/page-header';
 import { ClientOnboardingWizard } from '@/components/clients/client-onboarding-wizard';
+import { useToast } from '@/hooks/use-toast';
 
 const healthConfig: Record<string, { color: string; label: string; bg: string }> = {
   'HEALTHY': { color: 'text-emerald-400', label: 'Healthy', bg: 'bg-emerald-400/10 border-emerald-400/20' },
@@ -24,11 +25,34 @@ const healthConfig: Record<string, { color: string; label: string; bg: string }>
 export default function ClientsPage() {
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const { addToast } = useToast();
 
   const { data: clients, isLoading } = useQuery({
     queryKey: ['clients'],
     queryFn: () => clientsService.getAll(),
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => clientsService.delete(id),
+    onSuccess: () => {
+      addToast('Stakeholder account completely deleted.', 'success');
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
+    },
+    onError: () => {
+      addToast('Failed to delete stakeholder account.', 'error');
+    }
+  });
+
+  const handleDelete = (id: string, name: string, activeProjectsCount: number) => {
+    const message = activeProjectsCount > 0
+      ? `WARNING: Client "${name}" has ${activeProjectsCount} active projects. Deleting them will completely hard-delete all associated projects, samples, approvals, tasks, comments, and file documents from both the database and Cloudflare R2 storage.\n\nAre you absolutely sure you want to proceed?`
+      : `Are you sure you want to completely delete client "${name}"?`;
+
+    if (window.confirm(message)) {
+      deleteMutation.mutate(id);
+    }
+  };
 
   if (isLoading) {
     return <TableSkeleton />;
@@ -84,13 +108,14 @@ export default function ClientsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm whitespace-nowrap">
             <thead>
-              <tr className="bg-navy-950/50 border-b border-white/5">
+              <tr className="bg-navy-955/50 border-b border-white/5">
                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Stakeholder</th>
                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Coordinator</th>
                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Client Health</th>
                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Active Projects</th>
                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Pending Approvals</th>
                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Open Revisions</th>
+                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -181,12 +206,23 @@ export default function ClientsPage() {
                       )}
                     </td>
 
+                    {/* Actions */}
+                    <td className="px-6 py-4 text-right">
+                      <button
+                        onClick={() => handleDelete(client.id, client.name, activeProjects.length)}
+                        className="p-1 hover:bg-red-500/10 rounded text-text-muted hover:text-red-400 transition-colors"
+                        title="Delete client account"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
+
                   </tr>
                 );
               })}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-text-muted text-sm">
+                  <td colSpan={7} className="px-6 py-12 text-center text-text-muted text-sm">
                     No operational clients found matching your criteria.
                   </td>
                 </tr>

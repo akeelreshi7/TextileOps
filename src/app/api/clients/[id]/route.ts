@@ -29,3 +29,17 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await auth();
+  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  try {
+    const resolvedParams = await params;
+    await ClientService.deleteClient(resolvedParams.id, session.user.id, session.user.companyId);
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("DELETE Client API Error:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}

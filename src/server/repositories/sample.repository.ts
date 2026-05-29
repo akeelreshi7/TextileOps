@@ -62,9 +62,8 @@ export const SampleRepository = {
   },
 
   async delete(id: string, companyId: string) {
-    return prisma.sample.update({
-      where: { id },
-      data: { status: 'archived' },
+    return prisma.sample.delete({
+      where: { id, companyId },
     });
   },
 };

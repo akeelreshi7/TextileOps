@@ -35,6 +35,13 @@ export const PERMISSIONS = {
   MANAGE_TEAM: ["admin", "ADMIN"],
   MANAGE_CLIENTS: ["admin", "sales", "coordinator", "ADMIN", "COORDINATOR"],
   MANAGE_VENDORS: ["admin", "coordinator", "production", "ADMIN", "COORDINATOR"],
+
+  // Documents
+  UPLOAD_DOCUMENT: ["admin", "coordinator", "sales", "production", "qa", "ADMIN", "COORDINATOR", "TEAM_MEMBER", "QA_MANAGER"],
+  DOWNLOAD_DOCUMENT: ["admin", "coordinator", "sales", "production", "qa", "client", "ADMIN", "COORDINATOR", "TEAM_MEMBER", "QA_MANAGER", "CLIENT_USER", "VENDOR_USER"],
+  DELETE_DOCUMENT: ["admin", "coordinator", "ADMIN", "COORDINATOR"],
+  CHANGE_DOCUMENT_VISIBILITY: ["admin", "coordinator", "ADMIN", "COORDINATOR"],
+  SHARE_DOCUMENT: ["admin", "coordinator", "sales", "ADMIN", "COORDINATOR"],
 };
 
 export function hasPermission(user: User | undefined | null, permission: keyof typeof PERMISSIONS): boolean {

@@ -50,4 +50,11 @@ export const clientsService = {
     const data = await res.json();
     return mapPrismaToUIClient(data);
   },
+
+  async delete(id: string): Promise<void> {
+    const res = await fetch(`/api/clients/${id}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) throw new Error('Failed to delete client');
+  },
 };

@@ -1,27 +1,50 @@
 "use client";
 
 import React, { useState } from 'react';
-import { useParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useParams, useRouter } from 'next/navigation';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { vendorsService } from '@/services/vendors';
 import { 
   Building2, Mail, MapPin, Users, Briefcase, ExternalLink,
   ChevronLeft, Plus, CheckCircle2, Clock, ShieldCheck, 
-  FileText, Activity, MessageSquare, AlertTriangle, Eye, EyeOff, Layers, FileSpreadsheet, Upload
+  FileText, Activity, MessageSquare, AlertTriangle, Eye, EyeOff, Layers, FileSpreadsheet, Upload, Trash2
 } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton, DetailSkeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/ui/page-header';
+import { useToast } from '@/hooks/use-toast';
 
 export default function VendorDetailPage() {
   const { id } = useParams();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { addToast } = useToast();
   const [activeTab, setActiveTab] = useState<'overview' | 'samples' | 'projects' | 'tasks' | 'documents'>('overview');
 
   const { data: vendor, isLoading } = useQuery({
     queryKey: ['vendor', id],
     queryFn: () => vendorsService.getById(id as string),
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => vendorsService.delete(id as string),
+    onSuccess: () => {
+      addToast('Supplier account completely deleted.', 'success');
+      queryClient.invalidateQueries({ queryKey: ['vendors'] });
+      router.push('/vendors');
+    },
+    onError: () => {
+      addToast('Failed to delete supplier account.', 'error');
+    }
+  });
+
+  const handleDelete = () => {
+    if (!vendor) return;
+    if (window.confirm(`WARNING: Deleting supplier "${vendor.name}" will completely hard-delete the supplier and all their compliance documents, tasks, and reports from the database and Cloudflare R2 storage.\n\nAre you sure you want to proceed?`)) {
+      deleteMutation.mutate();
+    }
+  };
 
   if (isLoading) {
     return <DetailSkeleton />;
@@ -81,6 +104,14 @@ export default function VendorDetailPage() {
         <div className="flex gap-3">
           <button className="bg-navy-900 text-white px-6 py-3 rounded-xl font-bold transition-all border border-white/5 hover:bg-white/5 text-sm">
             Request Update
+          </button>
+          <button 
+            onClick={handleDelete}
+            disabled={deleteMutation.isPending}
+            className="bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 px-6 py-3 rounded-xl font-bold transition-all border border-rose-500/20 text-sm flex items-center gap-2 disabled:opacity-50"
+          >
+            <Trash2 className="w-4 h-4" />
+            Delete Supplier
           </button>
           <button className="bg-brand-teal text-navy-950 px-6 py-3 rounded-xl font-black transition-all shadow-lg hover:shadow-brand-teal/20 text-sm flex items-center gap-2">
             <Plus className="w-4 h-4" />

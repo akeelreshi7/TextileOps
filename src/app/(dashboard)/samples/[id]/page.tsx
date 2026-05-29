@@ -178,6 +178,25 @@ export default function SampleDetailPage() {
     }
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: () => samplesService.delete(id as string),
+    onSuccess: () => {
+      addToast('Sample specification completely deleted and R2 storage freed.', 'success');
+      queryClient.invalidateQueries({ queryKey: ['samples'] });
+      router.push('/samples');
+    },
+    onError: () => {
+      addToast('Failed to delete sample specification.', 'error');
+    }
+  });
+
+  const handleDelete = () => {
+    if (!sample) return;
+    if (window.confirm(`WARNING: Deleting sample "${sample.name}" will completely hard-delete it and all its revisions, approvals, tasks, comments, and files from both the database and Cloudflare R2 storage.\n\nAre you sure you want to proceed?`)) {
+      deleteMutation.mutate();
+    }
+  };
+
   const addCommentMutation = useMutation({
     mutationFn: async ({ content, isInternal }: { content: string; isInternal: boolean }) => {
       const res = await fetch(`/api/samples/${id}/comments`, {
@@ -281,6 +300,16 @@ export default function SampleDetailPage() {
           >
             <Copy className="w-3.5 h-3.5" />
             Duplicate Spec
+          </button>
+
+          <button 
+            onClick={handleDelete}
+            disabled={deleteMutation.isPending}
+            className="px-4 py-2 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-rose-400 rounded-lg text-xs font-bold flex items-center gap-2 transition-all disabled:opacity-50"
+            title="Delete this sample spec sheet"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Delete Spec
           </button>
           
           <button 

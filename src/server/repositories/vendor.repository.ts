@@ -47,4 +47,10 @@ export const VendorRepository = {
       data,
     });
   },
+
+  async delete(id: string, companyId: string) {
+    return prisma.vendor.delete({
+      where: { id, companyId }
+    });
+  },
 };

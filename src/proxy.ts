@@ -36,59 +36,57 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Auth pages (login, signup)
-  const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/signup");
-
-  if (isAuthPage) {
-    if (session?.user) {
-      // User is already logged in, redirect them to the correct portal based on their role
-      const role = session.user.role?.toUpperCase();
-      let redirectUrl = "";
-      
-      if (role === "CLIENT_USER") {
-        redirectUrl = `http://clients.localhost:3000/`;
-      } else if (role === "VENDOR_USER") {
-        redirectUrl = `http://vendors.localhost:3000/`;
-      } else {
-        redirectUrl = `http://app.localhost:3000/dashboard`;
-      }
-
-      // Map localhost to the actual domain dynamically if running on textileops.com
-      let finalUrl = redirectUrl;
-      const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
-      const protocol = request.nextUrl.protocol + "//";
-      
-      if (role === "CLIENT_USER") {
-        finalUrl = `${protocol}clients.${baseDomain}/`;
-      } else if (role === "VENDOR_USER") {
-        finalUrl = `${protocol}vendors.${baseDomain}/`;
-      } else {
-        finalUrl = `${protocol}app.${baseDomain}/dashboard`;
-      }
-      
-      return NextResponse.redirect(new URL(finalUrl, request.url));
-    }
-    return NextResponse.next();
-  }
-
-  // Guard private pages
   const isPublicPage =
     pathname === "/" ||
     pathname === "/about" ||
     pathname === "/contact" ||
     pathname === "/pricing" ||
     pathname === "/privacy" ||
-    pathname === "/terms";
+    pathname === "/terms" ||
+    pathname === "/login" ||
+    pathname === "/signup";
 
+  const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/signup");
   const isApiRoute = pathname.startsWith("/api");
 
-  // Redirect to login if user is not authenticated and is trying to access a private page
-  if (!session?.user && !isPublicPage && !isApiRoute) {
-    return NextResponse.redirect(new URL(`/login`, request.url));
+  // Rule 1: Public pages (homepage, about, contact, terms, privacy, pricing, login, signup)
+  // MUST only be served on the root domain (textileops.com or localhost:3000).
+  // If requested on any subdomain, redirect to the root domain.
+  if (isPublicPage && !isRootDomain) {
+    const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
+    const protocol = request.nextUrl.protocol + "//";
+    return NextResponse.redirect(new URL(`${protocol}${baseDomain}${pathname}`, request.url));
   }
 
-  // Redirection rules for logged-in users to enforce correct portal hostname
-  if (session?.user) {
+  // Rule 2: If a user is already logged in, visiting login or signup page on the root domain
+  // MUST redirect them directly to their role-specific dashboard.
+  if (isAuthPage && session?.user) {
+    const role = session.user.role?.toUpperCase();
+    const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
+    const protocol = request.nextUrl.protocol + "//";
+    let finalUrl = "";
+    
+    if (role === "CLIENT_USER") {
+      finalUrl = `${protocol}clients.${baseDomain}/client`;
+    } else if (role === "VENDOR_USER") {
+      finalUrl = `${protocol}vendors.${baseDomain}/vendor`;
+    } else {
+      finalUrl = `${protocol}app.${baseDomain}/dashboard`;
+    }
+    
+    return NextResponse.redirect(new URL(finalUrl, request.url));
+  }
+
+  // Rule 3: Guard private pages when not logged in.
+  // Unauthenticated requests to private routes redirect back to root domain login.
+  if (!session?.user && !isPublicPage && !isApiRoute) {
+    const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
+    const protocol = request.nextUrl.protocol + "//";
+    return NextResponse.redirect(new URL(`${protocol}${baseDomain}/login`, request.url));
+  }
+
+  // Rule 4: Enforce correct portal subdomains for logged-in users on private pages.
+  if (session?.user && !isApiRoute) {
     const role = session.user.role?.toUpperCase();
     const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
     const protocol = request.nextUrl.protocol + "//";
@@ -117,9 +115,8 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // 3. Rewriting rules (Hostname mapping to folders)
+  // Rule 5: Internal path rewrites for subdomains
   if (isClientPortal) {
-    // Map clients.textileops.com/approvals -> /client/approvals
     const targetPath = pathname.startsWith("/client") ? pathname : `/client${pathname}`;
     const url = request.nextUrl.clone();
     url.pathname = targetPath;
@@ -129,7 +126,6 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isVendorPortal) {
-    // Map vendors.textileops.com/tasks -> /vendor/tasks
     const targetPath = pathname.startsWith("/vendor") ? pathname : `/vendor${pathname}`;
     const url = request.nextUrl.clone();
     url.pathname = targetPath;
@@ -139,7 +135,6 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isTenantPortal) {
-    // Pass custom company tenant slug to headers for multi-tenant mapping
     const response = NextResponse.next();
     response.headers.set("x-tenant-slug", subdomain);
     response.headers.set("x-portal-type", "tenant");
@@ -156,13 +151,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - logo.svg (logo)
-     */
     "/((?!_next/static|_next/image|favicon.ico|logo.svg).*)",
   ],
 };

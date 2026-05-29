@@ -1,5 +1,6 @@
 import { DocumentRepository } from '../repositories/document.repository';
 import { PlanService } from './plan.service';
+import { deleteFile } from '../storage/r2';
 
 export const DocumentService = {
   async getDocumentsList(companyId: string, filters: { status?: string } = {}) {
@@ -118,5 +119,58 @@ export const DocumentService = {
       status: 'ARCHIVED',
       archivedAt: new Date()
     });
-  }
+  },
+
+  // ─── Soft Delete ────────────────────────────────────────────────
+  /**
+   * Soft-delete a document: marks it as ARCHIVED and sets deletedAt.
+   * R2 object is NOT removed yet — retained for 7 days.
+   */
+  async softDelete(id: string, companyId: string) {
+    return DocumentRepository.update(id, companyId, {
+      status: 'ARCHIVED',
+      archivedAt: new Date(),
+      deletedAt: new Date(),
+    });
+  },
+
+  // ─── Change Visibility ────────────────────────────────────────
+  /**
+   * Update document visibility level (INTERNAL, CLIENT_VISIBLE, VENDOR_VISIBLE).
+   */
+  async changeVisibility(id: string, companyId: string, visibility: string) {
+    return DocumentRepository.updateVisibility(id, companyId, visibility);
+  },
+
+  // ─── Permanent Deletion (Cron) ─────────────────────────────────
+  /**
+   * Find and permanently delete documents whose soft-delete retention
+   * has expired (7 days). Deletes R2 objects first, then DB records.
+   *
+   * Returns the count of permanently deleted documents.
+   */
+  async permanentlyDeleteExpired(): Promise<number> {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+    const expiredDocs = await DocumentRepository.findExpiredSoftDeletes(sevenDaysAgo);
+
+    let deletedCount = 0;
+    for (const doc of expiredDocs) {
+      try {
+        // 1. Delete R2 object first
+        if (doc.s3Key) {
+          await deleteFile(doc.s3Key);
+        }
+        // 2. Hard-delete DB record
+        await DocumentRepository.hardDelete(doc.id);
+        deletedCount++;
+      } catch (error) {
+        // Log but don't stop — process remaining documents
+        console.error(`[DocumentCleanup] Failed to permanently delete document ${doc.id}:`, error);
+      }
+    }
+
+    return deletedCount;
+  },
 };

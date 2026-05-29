@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { vendorsService } from '@/services/vendors';
 import { 
-  Search, Plus, Briefcase, ShieldAlert, FileSpreadsheet, Activity, Users, Truck, Filter, AlertTriangle, Layers
+  Search, Plus, Briefcase, ShieldAlert, FileSpreadsheet, Activity, Users, Truck, Filter, AlertTriangle, Layers, Trash2
 } from 'lucide-react';
 import { Skeleton, TableSkeleton } from '@/components/ui/skeleton';
 import { Modal } from '@/components/ui/modal';
@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/ui/page-header';
 import { VendorOnboardingWizard } from '@/components/vendors/vendor-onboarding-wizard';
+import { useToast } from '@/hooks/use-toast';
 
 const healthConfig: Record<string, { color: string; label: string; bg: string }> = {
   'HEALTHY': { color: 'text-emerald-400', label: 'Healthy', bg: 'bg-emerald-400/10 border-emerald-400/20' },
@@ -26,11 +27,30 @@ const healthConfig: Record<string, { color: string; label: string; bg: string }>
 export default function VendorsPage() {
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const { addToast } = useToast();
 
   const { data: vendors, isLoading } = useQuery({
     queryKey: ['vendors'],
     queryFn: () => vendorsService.getAll(),
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => vendorsService.delete(id),
+    onSuccess: () => {
+      addToast('Supplier account completely deleted.', 'success');
+      queryClient.invalidateQueries({ queryKey: ['vendors'] });
+    },
+    onError: () => {
+      addToast('Failed to delete supplier account.', 'error');
+    }
+  });
+
+  const handleDelete = (id: string, name: string) => {
+    if (window.confirm(`WARNING: Deleting supplier "${name}" will completely hard-delete the supplier and all their compliance documents, tasks, and reports from the database and Cloudflare R2 storage.\n\nAre you sure you want to proceed?`)) {
+      deleteMutation.mutate(id);
+    }
+  };
 
   if (isLoading) {
     return <TableSkeleton />;
@@ -97,6 +117,7 @@ export default function VendorsPage() {
                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Linked Samples</th>
                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Pending Tasks</th>
                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted">Delayed Responses</th>
+                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-text-muted text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -203,12 +224,23 @@ export default function VendorsPage() {
                       )}
                     </td>
 
+                    {/* Actions */}
+                    <td className="px-6 py-4 text-right">
+                      <button
+                        onClick={() => handleDelete(vendor.id, vendor.name)}
+                        className="p-1 hover:bg-red-500/10 rounded text-text-muted hover:text-red-400 transition-colors"
+                        title="Delete supplier account"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
+
                   </tr>
                 );
               })}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-text-muted text-sm">
+                  <td colSpan={8} className="px-6 py-12 text-center text-text-muted text-sm">
                     No sourcing dependencies found matching your criteria.
                   </td>
                 </tr>

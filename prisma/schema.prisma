@@ -455,6 +455,7 @@ model Document {
   checksum     String?
   hash         String?
   archivedAt   DateTime?
+  deletedAt    DateTime?          // Soft-delete: set on delete, R2 object purged after 7 days
   
   uploadedById String?
   uploadedBy   User?              @relation("UploadedDocuments", fields: [uploadedById], references: [id], onDelete: SetNull)
@@ -480,6 +481,12 @@ model Document {
 
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
+
+  @@index([companyId])
+  @@index([visibility])
+  @@index([createdAt])
+  @@index([companyId, visibility, status])
+  @@index([deletedAt])
 }
 
 model Comment {
