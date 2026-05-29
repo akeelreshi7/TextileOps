@@ -93,23 +93,27 @@ export async function proxy(request: NextRequest) {
     const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
     const protocol = request.nextUrl.protocol + "//";
 
-    if (isAppPortal) {
-      if (role === "CLIENT_USER") {
-        return NextResponse.redirect(new URL(`${protocol}clients.${baseDomain}/`, request.url));
+    if (role === "CLIENT_USER") {
+      if (!isClientPortal) {
+        return NextResponse.redirect(new URL(`${protocol}clients.${baseDomain}/client`, request.url));
       }
-      if (role === "VENDOR_USER") {
-        return NextResponse.redirect(new URL(`${protocol}vendors.${baseDomain}/`, request.url));
+    } else if (role === "VENDOR_USER") {
+      if (!isVendorPortal) {
+        return NextResponse.redirect(new URL(`${protocol}vendors.${baseDomain}/vendor`, request.url));
       }
-    }
-
-    if (isClientPortal && role !== "CLIENT_USER" && role !== "ADMIN") {
-      // Redirect team members/admins accessing client portal back to internal app
-      return NextResponse.redirect(new URL(`${protocol}app.${baseDomain}/dashboard`, request.url));
-    }
-
-    if (isVendorPortal && role !== "VENDOR_USER" && role !== "ADMIN") {
-      // Redirect team members/admins accessing vendor portal back to internal app
-      return NextResponse.redirect(new URL(`${protocol}app.${baseDomain}/dashboard`, request.url));
+    } else {
+      // Internal roles (ADMIN, COORDINATOR, etc.)
+      if (isRootDomain) {
+        return NextResponse.redirect(new URL(`${protocol}app.${baseDomain}/dashboard`, request.url));
+      }
+      
+      // If they are on client/vendor portals, only allow ADMIN. Redirect other internal roles.
+      if (isClientPortal && role !== "ADMIN") {
+        return NextResponse.redirect(new URL(`${protocol}app.${baseDomain}/dashboard`, request.url));
+      }
+      if (isVendorPortal && role !== "ADMIN") {
+        return NextResponse.redirect(new URL(`${protocol}app.${baseDomain}/dashboard`, request.url));
+      }
     }
   }
 
