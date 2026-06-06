@@ -3,6 +3,7 @@ import { AuditService } from '../audit/audit.service';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../db/prisma';
 import { deleteFile as deleteObject } from '../storage/r2';
+import { UsageService } from './usage.service';
 
 export const SampleService = {
   async getSamples(companyId: string) {
@@ -18,7 +19,7 @@ export const SampleService = {
     companyId: string,
     data: Omit<Prisma.SampleUncheckedCreateInput, 'companyId'>
   ) {
-    const { tags, images, ...prismaData } = data as any;
+    const prismaData = data as any;
     const sample = await SampleRepository.create({
       ...prismaData,
       companyId,
@@ -41,7 +42,7 @@ export const SampleService = {
     companyId: string,
     data: Prisma.SampleUpdateInput
   ) {
-    const { tags, images, ...prismaData } = data as any;
+    const prismaData = data as any;
     const sample = await SampleRepository.update(id, companyId, prismaData);
 
     await AuditService.log({
@@ -62,13 +63,23 @@ export const SampleService = {
     const sample = await SampleRepository.findById(id, companyId);
     if (!sample) throw new Error("Sample not found");
 
+    // Extract R2 keys from sample's main images
+    if (sample.images) {
+      for (const img of sample.images as string[]) {
+        if (!img.startsWith('data:image/')) {
+          keysToDelete.add(img);
+        }
+      }
+    }
+
     // Extract R2 keys from sample revisions' images
     if (sample.revisions) {
       for (const rev of sample.revisions) {
         if (rev.images) {
           for (const img of rev.images as string[]) {
-            const key = extractR2Key(img);
-            if (key) keysToDelete.add(key);
+            if (!img.startsWith('data:image/')) {
+              keysToDelete.add(img);
+            }
           }
         }
       }
@@ -82,15 +93,6 @@ export const SampleService = {
       if (doc.s3Key) keysToDelete.add(doc.s3Key);
     }
 
-    // Helper to extract R2 key
-    function extractR2Key(imageUrl: string): string | null {
-      const index = imageUrl.indexOf("uploads/");
-      if (index !== -1) {
-        return imageUrl.substring(index);
-      }
-      return null;
-    }
-
     // 2. Delete all collected objects from R2
     for (const key of keysToDelete) {
       try {
@@ -101,9 +103,21 @@ export const SampleService = {
     }
 
     // 3. Delete from database
+    if (keysToDelete.size > 0) {
+      await prisma.document.deleteMany({
+        where: { 
+          s3Key: { in: Array.from(keysToDelete) },
+          companyId
+        }
+      });
+    }
+
     const deletedSample = await SampleRepository.delete(id, companyId);
 
-    // 4. Log audit log
+    // 4. Recalculate usage now that the document records are gone
+    await UsageService.recalculateStorage(companyId);
+
+    // 5. Log audit log
     await AuditService.log({
       action: 'SAMPLE_DELETED',
       entityType: 'Sample',

@@ -11,6 +11,7 @@ import {
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton, TableSkeleton } from '@/components/ui/skeleton';
+import { LockedButton } from '@/components/ui/locked-button';
 import { generateSpecSheetPDF } from '@/lib/pdf';
 import { cn } from '@/lib/utils';
 
@@ -154,12 +155,12 @@ export default function DocumentsPage() {
           <h1 className="text-[28px] font-bold tracking-tight mb-2">Document Control Workspace</h1>
           <p className="text-text-muted text-sm font-bold">Traceable version control for manufacturing specifications, certifications, and compliance logs.</p>
         </div>
-        <button 
+        <LockedButton 
           onClick={() => setShowUploadModal(true)}
           className="bg-brand-teal text-navy-900 px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-brand-teal-hover transition-all"
         >
           <Plus className="w-5 h-5" /> Register Document
-        </button>
+        </LockedButton>
       </div>
 
       {/* SEARCH AND FILTERS */}

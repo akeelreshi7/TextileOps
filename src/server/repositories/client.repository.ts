@@ -13,6 +13,7 @@ export const ClientRepository = {
         approvals: {
           include: { sample: true, revisions: true }
         },
+        users: true,
       },
       orderBy: [
         { isPriorityAccount: 'desc' },
@@ -32,6 +33,7 @@ export const ClientRepository = {
         approvals: {
           include: { sample: true, revisions: true, tasks: true }
         },
+        users: true,
       },
     });
   },

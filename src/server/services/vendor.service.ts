@@ -4,6 +4,7 @@ import { VendorHealthService } from './vendor-health.service';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../db/prisma';
 import { deleteFile as deleteObject } from '../storage/r2';
+import { PlanService } from './plan.service';
 
 export const VendorService = {
   async getVendors(companyId: string) {
@@ -30,6 +31,9 @@ export const VendorService = {
     companyId: string,
     data: Omit<Prisma.VendorUncheckedCreateInput, 'companyId'>
   ) {
+    await PlanService.assertWorkspaceWritable(companyId);
+    await PlanService.checkVendorLimit(companyId);
+
     const { health, notes, ...prismaData } = data as any;
     const vendor = await VendorRepository.create({
       ...prismaData,

@@ -22,7 +22,10 @@ export const projectsService = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(project),
     });
-    if (!res.ok) throw new Error('Failed to create project');
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Failed to create project');
+    }
     return res.json();
   },
 

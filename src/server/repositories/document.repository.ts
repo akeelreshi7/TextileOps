@@ -5,7 +5,7 @@ export const DocumentRepository = {
    * Find all documents for a company.
    * Soft-deleted documents (deletedAt != null) are excluded by default.
    */
-  async findAll(companyId: string, filters: { status?: string } = {}) {
+  async findAll(companyId: string, filters: { status?: string; vendorId?: string; visibility?: string } = {}) {
     const where: any = {
       companyId,
       deletedAt: null, // Always exclude soft-deleted
@@ -16,6 +16,14 @@ export const DocumentRepository = {
       where.status = filters.status;
     } else if (!filters.status) {
       where.status = 'ACTIVE';
+    }
+
+    if (filters.vendorId) {
+      where.vendorId = filters.vendorId;
+    }
+
+    if (filters.visibility) {
+      where.visibility = filters.visibility;
     }
 
     return prisma.document.findMany({

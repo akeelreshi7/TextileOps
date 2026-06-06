@@ -11,17 +11,35 @@ function toListFormat(a: any) {
     production_ready: 'Production Ready',
     archived: 'Archived',
   };
+  let currentStatus = a.status?.toLowerCase() || '';
+
+  // Auto-sync out-of-sync approval statuses if the sample itself was already approved or moved to production
+  const sampleStage = a.sample?.stage;
+  const isSampleApproved = sampleStage && ['BUYER_APPROVED', 'PRODUCTION_PLANNING', 'PRODUCTION_READY', 'PRODUCTION_ORDER_CREATED', 'IN_PRODUCTION', 'PRODUCTION_COMPLETE'].includes(sampleStage);
+  
+  if (isSampleApproved && !['approved', 'production_ready', 'rejected', 'revision_requested', 'archived'].includes(currentStatus)) {
+    currentStatus = 'approved';
+  }
+
   return {
     ...a,
     client_name: a.client?.name || a.client_name,
     sample_name: a.sample?.name || a.sample_name,
-    status: statusMap[a.status] || a.status,
-    rawStatus: a.status,
+    status: statusMap[currentStatus] || a.status,
+    rawStatus: currentStatus,
     blockedBy: a.blockedBy || null,
     clientToken: a.clientToken || null,
     created_at: a.createdAt?.toISOString?.() || a.createdAt,
     updated_at: a.updatedAt?.toISOString?.() || a.updatedAt,
     comments: a.comments?.length || 0,
+    commentsList: (Array.isArray(a.comments) ? a.comments : []).map((c: any) => ({
+      id: c.id,
+      text: c.content,
+      user: c.user?.name || (c.isInternal ? 'Internal Coordinator' : 'client'),
+      userId: c.userId,
+      isInternal: c.isInternal,
+      time: c.createdAt ? new Date(c.createdAt).toLocaleDateString() : 'recent'
+    })),
     versions: a.sample?.currentVersion || 1,
   };
 }
@@ -36,7 +54,18 @@ export const approvalsService = {
 
   async getById(id: string): Promise<Approval> {
     const res = await fetch(`/api/approvals/${id}`);
-    if (!res.ok) throw new Error('Failed to fetch approval');
+    if (!res.ok) {
+      let msg = 'Failed to fetch approval';
+      try {
+        const text = await res.text();
+        const body = JSON.parse(text);
+        if (body.error) msg = body.error;
+        else msg = text;
+      } catch (e) {
+        msg = 'Unknown API Error';
+      }
+      throw new Error(`API Error (${res.status}): ${msg}`);
+    }
     const data = await res.json();
     return toListFormat(data);
   },

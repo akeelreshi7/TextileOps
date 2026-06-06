@@ -10,10 +10,11 @@ export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const justRegistered = searchParams.get('registered') === 'true';
+  const justVerified = searchParams.get('verified') === 'true';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(searchParams.get('error') || '');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +31,12 @@ export default function LoginPage() {
       if (res?.error) {
         setError('Invalid email or password.');
       } else {
-        router.push('/dashboard');
+        const hostname = window.location.hostname;
+        if (hostname.startsWith('clients.') || hostname.startsWith('vendors.')) {
+          router.push('/');
+        } else {
+          router.push('/dashboard');
+        }
         router.refresh();
       }
     } catch (err) {
@@ -48,9 +54,7 @@ export default function LoginPage() {
       <meta name="description" content="Login to your secure TextileOps workspace to coordinate fabric requests, lock spec sheet revisions, and verify client approvals." />
       <div className="w-full max-w-md">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-teal text-navy-900 font-black text-3xl mb-6">
-            T
-          </div>
+          <img src="/logo.svg" alt="TextileOps Logo" className="w-20 h-auto mx-auto mb-6" />
           <h1 className="text-3xl font-bold mb-2">Welcome Back</h1>
           <p className="text-text-muted">Sign in to your TextileOps workspace</p>
         </div>
@@ -59,7 +63,13 @@ export default function LoginPage() {
           {justRegistered && (
             <div className="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm flex items-center gap-3">
               <CheckCircle className="w-5 h-5 shrink-0" />
-              Account created successfully! Please sign in.
+              Account created successfully! Please check your email to verify your account.
+            </div>
+          )}
+          {justVerified && (
+            <div className="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm flex items-center gap-3">
+              <CheckCircle className="w-5 h-5 shrink-0" />
+              Email verified successfully! Please sign in.
             </div>
           )}
           {error && (
@@ -103,9 +113,9 @@ export default function LoginPage() {
                 />
               </div>
               <div className="text-right mt-2">
-                <a href="#" className="text-xs font-bold text-brand-teal hover:text-brand-teal-hover transition-colors">
+                <Link href="/forgot-password" className="text-xs font-bold text-brand-teal hover:text-brand-teal-hover transition-colors">
                   Forgot password?
-                </a>
+                </Link>
               </div>
             </div>
 
@@ -133,8 +143,8 @@ export default function LoginPage() {
 
         <p className="text-center mt-8 text-sm text-text-muted">
           Don't have an account?{' '}
-          <Link href="/signup" className="font-bold text-brand-teal hover:text-brand-teal-hover transition-colors">
-            Request Access
+          <Link href="/trial" className="font-bold text-brand-teal hover:text-brand-teal-hover transition-colors">
+            Start Free Trial
           </Link>
         </p>
       </div>

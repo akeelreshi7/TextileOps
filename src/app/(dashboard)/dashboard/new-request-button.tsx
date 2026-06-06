@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Plus, FileText } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
+import { LockedButton } from '@/components/ui/locked-button';
 
 export function NewRequestButton() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -19,13 +20,13 @@ export function NewRequestButton() {
 
   return (
     <>
-      <button 
+      <LockedButton 
         onClick={() => setIsModalOpen(true)}
         className="bg-brand-teal text-navy-900 px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-brand-teal-hover transition-all"
       >
         <Plus className="w-5 h-5" />
         New Sample Request
-      </button>
+      </LockedButton>
 
       <Modal 
         isOpen={isModalOpen} 

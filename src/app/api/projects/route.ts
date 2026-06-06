@@ -9,8 +9,10 @@ export async function GET() {
   try {
     const projects = await ProjectService.getProjects(session.user.companyId);
     return NextResponse.json(projects);
-  } catch (error) {
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  } catch (error: any) {
+    const message = error?.name === "PlanLimitError" ? error.message : "Internal Server Error";
+    const status = error?.name === "PlanLimitError" ? 403 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
 }
 

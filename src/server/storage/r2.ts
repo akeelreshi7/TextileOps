@@ -131,7 +131,36 @@ export async function getSignedDownloadUrl(
   } catch (error: any) {
     throw new R2StorageError(
       `Failed to generate download URL: ${error.message}`,
-      "SIGNED_URL_FAILED",
+      "DOWNLOAD_URL_FAILED",
+      key
+    );
+  }
+}
+
+/**
+ * Generate a presigned URL for GETting an object by key directly.
+ * This is useful for streaming images directly into <img> tags via proxy.
+ *
+ * @param key - The exact R2 key.
+ * @param expiresIn - Optional expiry time in seconds.
+ * @returns The presigned download URL string.
+ */
+export async function getSignedDownloadUrlByKey(
+  key: string,
+  expiresIn: number = 3600
+): Promise<string> {
+  if (!key) throw new R2StorageError("R2 key cannot be empty", "INVALID_KEY", key);
+
+  try {
+    const command = new GetObjectCommand({
+      Bucket: BUCKET,
+      Key: key,
+    });
+    return await getSignedUrl(r2Client, command, { expiresIn });
+  } catch (error: any) {
+    throw new R2StorageError(
+      `Failed to generate download URL by key: ${error.message}`,
+      "DOWNLOAD_URL_FAILED",
       key
     );
   }

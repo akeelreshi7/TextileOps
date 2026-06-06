@@ -14,6 +14,7 @@ import { Skeleton, TableSkeleton } from '@/components/ui/skeleton';
 import { PageHeader } from '@/components/ui/page-header';
 import { cn } from '@/lib/utils';
 import { Modal } from '@/components/ui/modal';
+import { LockedButton } from '@/components/ui/locked-button';
 
 const healthConfig: Record<string, { color: string; bg: string }> = {
   'Healthy': { color: 'text-emerald-400', bg: 'bg-emerald-400/10 border-emerald-400/20' },
@@ -126,13 +127,13 @@ export default function ProjectsPage() {
               <Filter className="w-4 h-4" />
               Advanced Filters
             </button>
-            <button
+            <LockedButton
               onClick={() => setIsModalOpen(true)}
               className="bg-brand-teal text-navy-950 px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-brand-teal/90 transition-all shadow-lg hover:shadow-brand-teal/20"
             >
               <Plus className="w-4 h-4" />
               New Project
-            </button>
+            </LockedButton>
           </div>
         }
       />

@@ -49,6 +49,7 @@ export async function POST(req: Request) {
       approvalId,
       revisionId,
       vendorId,
+      taskId,
     } = body;
 
     // ── Validate required fields ─────────────────────────────────
@@ -65,6 +66,23 @@ export async function POST(req: Request) {
         { error: "Invalid R2 key — cross-tenant upload attempt blocked" },
         { status: 403 }
       );
+    }
+
+    // ── Security: Vendor user constraints ────────────────────────
+    const isVendor = session.user.role?.toUpperCase() === "VENDOR_USER";
+    if (isVendor) {
+      if (vendorId && vendorId !== session.user.vendorId) {
+        return NextResponse.json(
+          { error: "Forbidden: Vendor users can only upload files for their own supplier profile." },
+          { status: 403 }
+        );
+      }
+      if (visibility !== "VENDOR_VISIBLE") {
+        return NextResponse.json(
+          { error: "Forbidden: Vendor users can only upload files with VENDOR_VISIBLE visibility." },
+          { status: 403 }
+        );
+      }
     }
 
     // ── Verify the file actually exists in R2 ────────────────────
@@ -90,6 +108,7 @@ export async function POST(req: Request) {
       approvalId,
       revisionId,
       vendorId,
+      taskId,
     });
 
     // ── Audit log ────────────────────────────────────────────────
@@ -106,10 +125,11 @@ export async function POST(req: Request) {
         projectId,
         sampleId,
         vendorId,
+        taskId,
       }
     );
 
-    // Return document object — never expose r2Key to the client
+    // Return document object — including s3Key for linking
     return NextResponse.json(
       {
         id: doc.id,
@@ -121,6 +141,7 @@ export async function POST(req: Request) {
         status: doc.status,
         version: doc.version,
         createdAt: doc.createdAt,
+        s3Key: doc.s3Key, // Exposed so Sample creation can link the R2 key
       },
       { status: 201 }
     );

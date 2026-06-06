@@ -9,11 +9,16 @@ import {
   LayoutDashboard,
   ListTodo,
   FileText,
-  UploadCloud,
+  FileCheck,
   LogOut,
-  ChevronRight
+  ChevronRight,
+  MessageSquare,
+  User,
+  PackageCheck,
+  ShieldCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { PortalSwitcher } from './portal-switcher';
 
 interface NavItem {
   name: string;
@@ -22,13 +27,20 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { name: 'Portal Home', href: '/vendor', icon: LayoutDashboard },
-  { name: 'Production Tasks', href: '/vendor/tasks', icon: ListTodo },
-  { name: 'Documents & Tech Specs', href: '/vendor/documents', icon: FileText },
-  { name: 'File Uploads', href: '/vendor/uploads', icon: UploadCloud },
+  { name: 'Portal Home', href: '/', icon: LayoutDashboard },
+  { name: 'Production Orders', href: '/production-orders', icon: PackageCheck },
+  { name: 'QA Submissions', href: '/requests', icon: ShieldCheck },
+  { name: 'Tasks', href: '/tasks', icon: ListTodo },
+  { name: 'Documents & Tech Specs', href: '/documents', icon: FileText },
+  { name: 'Messages', href: '/messages', icon: MessageSquare },
+  { name: 'Profile', href: '/profile', icon: User },
 ];
 
-export function VendorSidebar() {
+interface VendorSidebarProps {
+  memberships: { companyId: string; companyName: string; portalId: string }[];
+}
+
+export function VendorSidebar({ memberships }: VendorSidebarProps) {
   const { data: session } = useSession();
   const pathname = usePathname();
   const router = useRouter();
@@ -41,7 +53,7 @@ export function VendorSidebar() {
     <div className="flex flex-col w-[260px] bg-navy-800 border-r border-white/[0.06] h-screen sticky top-0">
       {/* Logo */}
       <div className="px-5 py-4 border-b border-white/[0.04]">
-        <Link href="/vendor" className="flex items-center gap-2.5 text-lg font-bold">
+        <Link href="/" className="flex items-center gap-2.5 text-lg font-bold">
           <div className="relative w-7 h-7 shrink-0">
             <Image
               src="/logo.svg"
@@ -61,13 +73,17 @@ export function VendorSidebar() {
         <span className="text-[10px] font-black uppercase text-orange-400 tracking-wider">Vendor Portal</span>
       </div>
 
+      <div className="pt-4">
+        <PortalSwitcher memberships={memberships} type="vendor" />
+      </div>
+
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4 overflow-y-auto space-y-1">
         <div className="px-2 mb-2 text-[9px] font-bold uppercase tracking-[0.15em] text-text-muted/60">
           Navigation
         </div>
         {navItems.map((item) => {
-          const isActive = pathname === item.href || (item.href !== '/vendor' && pathname.startsWith(item.href));
+          const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
           return (
             <Link
               key={item.name}

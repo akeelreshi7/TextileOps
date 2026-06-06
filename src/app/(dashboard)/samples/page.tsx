@@ -23,6 +23,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { TableSkeleton } from '@/components/ui/skeleton';
 import { PageHeader } from '@/components/ui/page-header';
 import { SingleAvatar } from '@/components/ui/avatar-group';
+import { Modal } from '@/components/ui/modal';
+import { LockedButton } from '@/components/ui/locked-button';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import type { Sample, SampleStatus, SampleType } from '@/types';
@@ -97,6 +99,11 @@ export default function SamplesPage() {
   // Sort State
   const [sortKey, setSortKey] = useState<string>('updated_at');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+
+  // Archive Modal State
+  const [isArchiveModalOpen, setIsArchiveModalOpen] = useState(false);
+  const [sampleToArchive, setSampleToArchive] = useState<string | null>(null);
+  const [isBulkArchive, setIsBulkArchive] = useState(false);
 
   // Advanced Filters State
   const [showFilters, setShowFilters] = useState(false);
@@ -186,14 +193,23 @@ export default function SamplesPage() {
     }
   };
 
-  // Bulk Actions
   const handleBulkArchive = () => {
     if (selectedSamples.size === 0) return;
-    if (window.confirm(`Are you sure you want to archive ${selectedSamples.size} selected samples?`)) {
+    setIsBulkArchive(true);
+    setIsArchiveModalOpen(true);
+  };
+
+  const confirmArchive = () => {
+    if (isBulkArchive) {
       selectedSamples.forEach(id => {
         deleteMutation.mutate(id);
       });
+    } else if (sampleToArchive) {
+      deleteMutation.mutate(sampleToArchive);
     }
+    setIsArchiveModalOpen(false);
+    setSampleToArchive(null);
+    setIsBulkArchive(false);
   };
 
   const handleBulkStatusChange = async (newStatus: SampleStatus) => {
@@ -326,13 +342,13 @@ export default function SamplesPage() {
             >
               <RefreshCw className="w-4 h-4" />
             </button>
-            <Link
+            <LockedButton
               href="/samples/new"
               className="bg-brand-teal text-navy-900 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-brand-teal-hover hover:scale-[1.02] active:scale-[0.98] transition-all shadow-lg shadow-brand-teal/10"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
               New Spec sheet
-            </Link>
+            </LockedButton>
           </div>
         }
       />
@@ -638,7 +654,7 @@ export default function SamplesPage() {
                           <Link href={`/samples/${sample.id}`} className="flex items-center gap-2.5 group/link">
                             <div className="w-7 h-7 rounded border border-white/5 bg-navy-700 flex-shrink-0 overflow-hidden shadow-inner">
                               {sample.images?.[0] ? (
-                                <img src={sample.images[0]} alt="" className="w-full h-full object-cover" />
+                                <img src={`/api/images?key=${encodeURIComponent(sample.images[0])}`} alt="" className="w-full h-full object-cover" />
                               ) : (
                                 <div className="w-full h-full bg-white/[0.03]" />
                               )}
@@ -730,9 +746,9 @@ export default function SamplesPage() {
                             </button>
                             <button
                               onClick={() => {
-                                if (window.confirm("Archive this sample spec sheet?")) {
-                                  deleteMutation.mutate(sample.id);
-                                }
+                                setIsBulkArchive(false);
+                                setSampleToArchive(sample.id);
+                                setIsArchiveModalOpen(true);
                               }}
                               title="Archive spec"
                               className="p-1 hover:bg-red-500/10 rounded text-text-muted hover:text-red-400 transition-colors"
@@ -769,7 +785,7 @@ export default function SamplesPage() {
                 >
                   <div className="relative h-36 bg-navy-900 overflow-hidden flex items-center justify-center border-b border-white/5">
                     {sample.images?.[0] ? (
-                      <img src={sample.images[0]} alt={sample.name} className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
+                      <img src={`/api/images?key=${encodeURIComponent(sample.images[0])}`} alt={sample.name} className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
                     ) : (
                       <div className="text-center p-6 text-text-muted/30">No specification photo</div>
                     )}
@@ -821,6 +837,44 @@ export default function SamplesPage() {
           )}
         </div>
       )}
+
+      {/* Archive Modal */}
+      <Modal 
+        isOpen={isArchiveModalOpen} 
+        onClose={() => {
+          setIsArchiveModalOpen(false);
+          setSampleToArchive(null);
+          setIsBulkArchive(false);
+        }} 
+        title="Archive Spec Sheet" 
+        size="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-text-secondary text-sm">
+            {isBulkArchive 
+              ? `Are you sure you want to archive ${selectedSamples.size} selected samples?`
+              : 'Are you sure you want to archive this sample spec sheet? This action cannot be undone.'}
+          </p>
+          <div className="flex gap-3 justify-end pt-4">
+            <button
+              onClick={() => {
+                setIsArchiveModalOpen(false);
+                setSampleToArchive(null);
+                setIsBulkArchive(false);
+              }}
+              className="px-4 py-2 bg-white/5 hover:bg-white/10 rounded-xl text-sm font-semibold transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={confirmArchive}
+              className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-semibold transition-colors"
+            >
+              Archive
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

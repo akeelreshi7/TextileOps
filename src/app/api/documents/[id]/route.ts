@@ -72,12 +72,12 @@ export async function POST(req: Request, { params }: { params: any }) {
 /**
  * DELETE /api/documents/[id]
  *
- * Soft-delete workflow:
+ * Hard-delete workflow:
  * 1. Authenticate + verify company ownership
  * 2. Check RBAC permission (DELETE_DOCUMENT)
- * 3. Set deletedAt = now() and status = ARCHIVED
- * 4. Write audit log: DOCUMENT_DELETED
- * 5. Do NOT remove R2 object (retained 7 days for recovery)
+ * 3. Immediately delete from R2 and PostgreSQL
+ * 4. Recalculate usage instantly
+ * 5. Write audit log: DOCUMENT_DELETED
  */
 export async function DELETE(req: Request, { params }: { params: any }) {
   const session = await auth();
@@ -105,8 +105,8 @@ export async function DELETE(req: Request, { params }: { params: any }) {
       return NextResponse.json({ error: 'Access denied' }, { status: 403 });
     }
 
-    // ── Soft-delete (7-day retention before R2 purge) ────────────
-    await DocumentService.softDelete(id, companyId);
+    // ── Hard-delete (Immediate Purge & Recalculate) ──────────────
+    await DocumentService.deleteDocument(id, companyId);
 
     // ── Audit log ────────────────────────────────────────────────
     await logAction(session.user.id, 'DOCUMENT_DELETED', 'Document', id, {
@@ -118,8 +118,8 @@ export async function DELETE(req: Request, { params }: { params: any }) {
 
     return NextResponse.json({
       id,
-      status: 'ARCHIVED',
-      message: 'Document deleted. It will be permanently removed after 7 days.',
+      status: 'DELETED',
+      message: 'Document and its physical file have been permanently deleted.',
     });
   } catch (error) {
     console.error('DELETE Document Error:', error);

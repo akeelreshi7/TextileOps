@@ -10,6 +10,8 @@ declare module "next-auth" {
       companyName: string;
       clientId?: string | null;
       vendorId?: string | null;
+      emailVerified?: Date | null;
+      onboardingCompleted?: boolean;
     } & DefaultSession["user"];
   }
 
@@ -20,6 +22,8 @@ declare module "next-auth" {
     companyName: string;
     clientId?: string | null;
     vendorId?: string | null;
+    emailVerified?: Date | null;
+    onboardingCompleted?: boolean;
   }
 }
 
@@ -31,5 +35,7 @@ declare module "next-auth/jwt" {
     companyName: string;
     clientId?: string | null;
     vendorId?: string | null;
+    emailVerified?: Date | null;
+    onboardingCompleted?: boolean;
   }
 }

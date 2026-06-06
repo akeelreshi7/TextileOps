@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getSignedUploadUrl, BUCKET } from "@/server/storage/r2";
 import { PlanService, PLAN_LIMITS } from "@/server/services/plan.service";
+import { PlanGuard } from "@/server/services/plan-guard";
 import { hasPermission } from "@/server/permissions/rbac";
 import { randomUUID } from "crypto";
 
@@ -116,7 +117,7 @@ export async function POST(req: Request) {
 
     // ── Check storage quota ──────────────────────────────────────
     try {
-      await PlanService.checkStorageLimit(companyId, fileBytes);
+      await PlanGuard.assertCanUpload(companyId, fileBytes);
     } catch (limitError: any) {
       return NextResponse.json({ error: limitError.message }, { status: 403 });
     }

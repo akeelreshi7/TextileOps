@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
+import { useSession, signOut } from 'next-auth/react';
 import {
   LayoutDashboard,
   Layers,
@@ -58,15 +58,16 @@ const navGroups: NavGroup[] = [
       { name: 'Fabric Specs', href: '/samples', icon: Layers, shortcut: '2' },
       { name: 'Buyer Approvals', href: '/approvals', icon: GitPullRequest, badge: 5, shortcut: '3' },
       { name: 'Fabric Revisions', href: '/revisions', icon: GitBranch, shortcut: '4' },
-      { name: 'Production Orders', href: '/projects', icon: Briefcase, shortcut: '5' },
-      { name: 'Actions', href: '/tasks', icon: ListTodo, badge: 3, shortcut: '6' },
+      { name: 'Production Orders', href: '/production-orders', icon: Briefcase, shortcut: '5' },
+      { name: 'Projects', href: '/projects', icon: Layers, shortcut: '6' },
+      { name: 'Actions', href: '/tasks', icon: ListTodo, badge: 3, shortcut: '7' },
     ],
   },
   {
     label: 'RELATIONSHIPS',
     items: [
       { name: 'Buyers / Clients', href: '/clients', icon: Users },
-      { name: 'Material Suppliers', href: '/vendors', icon: Truck },
+      { name: 'Vendors', href: '/vendors', icon: Truck },
       { name: 'Team', href: '/team', icon: UserCog },
     ],
   },
@@ -337,7 +338,10 @@ export function Sidebar() {
             )}
           </div>
         </div>
-        <button className="flex items-center gap-2.5 w-full px-2.5 py-2 text-xs font-medium text-text-muted hover:text-red-400 hover:bg-red-400/5 rounded-lg transition-all">
+        <button 
+          onClick={() => signOut({ callbackUrl: '/login' })}
+          className="flex items-center gap-2.5 w-full px-2.5 py-2 text-xs font-medium text-text-muted hover:text-red-400 hover:bg-red-400/5 rounded-lg transition-all"
+        >
           <LogOut className="w-4 h-4" />
           Sign Out
         </button>

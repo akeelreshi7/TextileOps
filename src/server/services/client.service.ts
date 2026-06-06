@@ -4,6 +4,7 @@ import { ClientHealthService } from './client-health.service';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../db/prisma';
 import { deleteFile as deleteObject } from '../storage/r2';
+import { PlanService } from './plan.service';
 
 export const ClientService = {
   async getClients(companyId: string) {
@@ -26,7 +27,10 @@ export const ClientService = {
     companyId: string,
     data: Omit<Prisma.ClientUncheckedCreateInput, 'companyId'>
   ) {
-    const { health, notes, ...prismaData } = data as any;
+    await PlanService.assertWorkspaceWritable(companyId);
+    await PlanService.checkClientLimit(companyId);
+
+    const { health, notes, jobTitle, ...prismaData } = data as any;
     const client = await ClientRepository.create({
       ...prismaData,
       companyId,
@@ -39,6 +43,110 @@ export const ClientService = {
       userId,
       details: { name: client.name },
     });
+
+    if (client.portalEnabled && client.email) {
+      try {
+        const crypto = require('crypto');
+        
+        // Check if user already exists
+        const existingUser = await prisma.user.findFirst({
+          where: { email: client.email.toLowerCase().trim() }
+        });
+
+        if (existingUser) {
+          // Create membership
+          const existingMembership = await prisma.clientMembership.findUnique({
+            where: {
+              userId_clientId: {
+                userId: existingUser.id,
+                clientId: client.id
+              }
+            }
+          });
+
+          if (!existingMembership) {
+            await prisma.clientMembership.create({
+              data: {
+                userId: existingUser.id,
+                companyId,
+                clientId: client.id
+              }
+            });
+          }
+
+          // Update client status
+          await prisma.client.update({
+            where: { id: client.id },
+            data: {
+              invitedAt: new Date(),
+              acceptedAt: new Date(),
+            }
+          });
+
+          const company = await prisma.company.findUnique({
+            where: { id: companyId },
+            select: { name: true }
+          });
+
+          const baseDomain = process.env.NODE_ENV === "production" ? "textileops.com" : "localhost:3000";
+          const protocol = process.env.NODE_ENV === "production" ? "https://" : "http://";
+          const portalUrl = `${protocol}clients.${baseDomain}/`;
+
+          const { sendNotificationEmail } = require('@/lib/email');
+          await sendNotificationEmail(
+            client.email,
+            `Workspace Access Granted on TextileOps`,
+            `You have been granted access to collaborate with "${company?.name || "TextileOps"}" on their client portal. Sign in to your existing account to access this workspace.`,
+            portalUrl,
+            "notifications",
+            "Open Client Portal"
+          );
+        } else {
+          // Generate invite token
+          const token = crypto.randomBytes(32).toString('hex');
+          const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+
+          await prisma.clientInvitation.create({
+            data: {
+              token,
+              email: client.email,
+              companyId,
+              clientId: client.id,
+              invitedById: userId,
+              expiresAt,
+              status: "PENDING",
+              jobTitle: jobTitle || null
+            }
+          });
+
+          await prisma.client.update({
+            where: { id: client.id },
+            data: {
+              invitedAt: new Date()
+            }
+          });
+
+          const company = await prisma.company.findUnique({
+            where: { id: companyId },
+            select: { name: true }
+          });
+
+          const baseDomain = process.env.NODE_ENV === "production" ? "textileops.com" : "localhost:3000";
+          const protocol = process.env.NODE_ENV === "production" ? "https://" : "http://";
+          const inviteUrl = `${protocol}clients.${baseDomain}/invite/${token}`;
+
+          const { sendClientPortalInvitationEmail } = require('@/lib/email');
+          await sendClientPortalInvitationEmail(
+            client.email,
+            client.contactName || "Client",
+            company?.name || "TextileOps Workspace",
+            inviteUrl
+          );
+        }
+      } catch (err) {
+        console.error("Failed to automatically invite client portal user on creation:", err);
+      }
+    }
 
     return client;
   },

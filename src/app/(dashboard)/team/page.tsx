@@ -10,8 +10,10 @@ import {
 import { Modal } from '@/components/ui/modal';
 import Link from 'next/link';
 import { Skeleton, TableSkeleton } from '@/components/ui/skeleton';
+import { LockedButton } from '@/components/ui/locked-button';
 import { cn } from '@/lib/utils';
 import type { TeamMember, UserRole } from '@/types';
+import { useToast } from '@/hooks/use-toast';
 
 const workloadConfig = {
   INACTIVE: { bg: 'bg-zinc-500/10 border-zinc-500/20', text: 'text-zinc-400', label: 'Inactive' },
@@ -42,12 +44,15 @@ const availabilityConfig: Record<string, { color: string; label: string }> = {
 
 export default function TeamPage() {
   const queryClient = useQueryClient();
+  const { addToast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('ALL');
   const [workloadFilter, setWorkloadFilter] = useState<string>('ALL');
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('coordinator');
+  const [inviteName, setInviteName] = useState('');
+  const [inviteJobTitle, setInviteJobTitle] = useState('');
 
   const { data: team = [], isLoading } = useQuery({
     queryKey: ['team'],
@@ -55,11 +60,18 @@ export default function TeamPage() {
   });
 
   const inviteMutation = useMutation({
-    mutationFn: () => teamService.invite(inviteEmail, inviteRole),
+    mutationFn: () => teamService.invite(inviteEmail, inviteRole, inviteName, inviteJobTitle),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['team'] });
       setIsInviteOpen(false);
       setInviteEmail('');
+      setInviteName('');
+      setInviteJobTitle('');
+      setInviteRole('coordinator');
+      addToast('Team member invited successfully', 'success');
+    },
+    onError: (error: any) => {
+      addToast(error.message || 'Failed to invite team member', 'error');
     }
   });
 
@@ -70,6 +82,9 @@ export default function TeamPage() {
   };
 
   const filteredTeam = team.filter(member => {
+    // Hide external users from internal team page
+    if (member.role === 'client' || member.role === 'vendor') return false;
+
     const matchesSearch = 
       member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       member.email.toLowerCase().includes(searchTerm.toLowerCase());
@@ -94,13 +109,13 @@ export default function TeamPage() {
           <h1 className="text-[28px] font-bold tracking-tight mb-1">Workforce & Accountability</h1>
           <p className="text-text-muted text-sm font-medium">Coordinate internal team operations, workloads, and delegation logic.</p>
         </div>
-        <button
+        <LockedButton
           onClick={() => setIsInviteOpen(true)}
           className="bg-brand-teal text-navy-950 px-6 py-3 rounded-xl font-black transition-all shadow-lg hover:shadow-brand-teal/20 text-sm flex items-center gap-2"
         >
           <Plus className="w-4.5 h-4.5" />
           Invite Team Member
-        </button>
+        </LockedButton>
       </div>
 
       {/* FILTER BAR */}
@@ -129,8 +144,6 @@ export default function TeamPage() {
               <option value="qa_manager">QA Manager</option>
               <option value="production">Production</option>
               <option value="sales">Sales</option>
-              <option value="client">Client</option>
-              <option value="vendor">Vendor</option>
             </select>
           </div>
           <div className="flex items-center gap-2 bg-navy-955 border border-white/5 px-3 py-1.5 rounded-xl">
@@ -184,10 +197,13 @@ export default function TeamPage() {
                           <span className={cn("absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-navy-900", availability.color)} />
                         </div>
                         <div>
-                          <Link href={`/team/${member.id}`} className="font-bold text-sm text-white hover:text-brand-teal transition-colors block">
+                          <Link href={`/team/${member.id}`} prefetch={false} className="font-bold text-sm text-white hover:text-brand-teal transition-colors block flex items-center gap-2">
                             {member.name}
+                            {member.status === 'INVITED' && <span className="text-[10px] text-amber-400 font-bold bg-amber-400/10 px-1.5 py-0.5 rounded">🟡 Invited</span>}
+                            {member.status === 'DISABLED' && <span className="text-[10px] text-rose-500 font-bold bg-rose-500/10 px-1.5 py-0.5 rounded">🔴 Disabled</span>}
+                            {member.status === 'ACTIVE' && <span className="text-[10px] text-emerald-400 font-bold bg-emerald-400/10 px-1.5 py-0.5 rounded hidden">🟢 Active</span>}
                           </Link>
-                          <span className="text-xs text-text-muted font-bold block">{member.email}</span>
+                          <span className="text-xs text-text-muted font-bold block mt-0.5">{member.email}</span>
                         </div>
                       </div>
                     </td>
@@ -221,9 +237,34 @@ export default function TeamPage() {
                       <span className="text-xs font-bold text-text-muted">{availability.label}</span>
                     </td>
                     <td className="px-6 py-4.5 text-right">
-                      <Link href={`/team/${member.id}`} className="opacity-0 group-hover:opacity-100 p-2 bg-navy-955 hover:bg-navy-950 border border-white/5 rounded-lg inline-flex items-center text-text-muted hover:text-white transition-all">
-                        <Eye className="w-4 h-4" />
-                      </Link>
+                      <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {member.status === 'INVITED' && (
+                          <button
+                            onClick={() => {
+                              setInviteEmail(member.email);
+                              setInviteName(member.name !== 'Pending Invite' ? member.name : '');
+                              setInviteRole(member.role);
+                              // Using the standard invite mutation for resend works perfectly
+                              // because the backend now deletes old invites and generates a fresh 2-hour token
+                              teamService.invite(member.email, member.role, member.name !== 'Pending Invite' ? member.name : undefined, undefined)
+                                .then(() => {
+                                  addToast('Invitation resent successfully', 'success');
+                                  queryClient.invalidateQueries({ queryKey: ['team'] });
+                                })
+                                .catch((e) => {
+                                  addToast(e.message || 'Failed to resend invite', 'error');
+                                });
+                            }}
+                            className="p-2 bg-navy-955 hover:bg-navy-950 border border-white/5 rounded-lg inline-flex items-center text-brand-teal hover:text-teal-400 transition-all"
+                            title="Resend Invite"
+                          >
+                            <Mail className="w-4 h-4" />
+                          </button>
+                        )}
+                        <Link href={`/team/${member.id}`} prefetch={false} className="p-2 bg-navy-955 hover:bg-navy-950 border border-white/5 rounded-lg inline-flex items-center text-text-muted hover:text-white transition-all">
+                          <Eye className="w-4 h-4" />
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -244,18 +285,43 @@ export default function TeamPage() {
       <Modal isOpen={isInviteOpen} onClose={() => setIsInviteOpen(false)} title="Invite Team Member">
         <form onSubmit={handleInvite} className="space-y-5">
           <div>
+            <label className="block text-xs font-black text-text-muted uppercase tracking-widest mb-2">Full Name</label>
+            <div className="relative">
+              <UserCheck className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+              <input
+                required
+                type="text"
+                placeholder="John Smith"
+                value={inviteName}
+                onChange={(e) => setInviteName(e.target.value)}
+                className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none text-white font-medium"
+              />
+            </div>
+          </div>
+          <div>
             <label className="block text-xs font-black text-text-muted uppercase tracking-widest mb-2">Email Address</label>
             <div className="relative">
               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
               <input
                 required
                 type="email"
-                placeholder="Email Address"
+                placeholder="john@company.com"
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:border-brand-teal outline-none text-white font-medium"
               />
             </div>
+          </div>
+          <div>
+            <label className="block text-xs font-black text-text-muted uppercase tracking-widest mb-2">Job Title</label>
+            <input
+              required
+              type="text"
+              placeholder="e.g. Production Coordinator"
+              value={inviteJobTitle}
+              onChange={(e) => setInviteJobTitle(e.target.value)}
+              className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 px-4 text-sm focus:border-brand-teal outline-none text-white font-medium"
+            />
           </div>
           <div>
             <label className="block text-xs font-black text-text-muted uppercase tracking-widest mb-2">Role Assignment</label>
@@ -264,10 +330,9 @@ export default function TeamPage() {
               onChange={(e) => setInviteRole(e.target.value)}
               className="w-full bg-navy-900 border border-white/10 rounded-xl py-3 px-4 text-sm focus:border-brand-teal outline-none text-white font-bold"
             >
+              <option value="admin">Admin</option>
               <option value="coordinator">Coordinator</option>
               <option value="qa_manager">QA Manager</option>
-              <option value="production">Production</option>
-              <option value="sales">Sales</option>
               <option value="viewer">Viewer</option>
             </select>
           </div>

@@ -7,7 +7,7 @@ import { tasksService } from '@/services/tasks';
 import {
   ChevronLeft, FileText, CheckCircle2, Clock, ShieldCheck, 
   Settings, Activity, MessageSquare, Briefcase, Layers,
-  AlertCircle, ChevronRight, Target, Share2, CornerDownRight
+  AlertCircle, ChevronRight, Target, Share2, CornerDownRight, Truck
 } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton, DetailSkeleton } from '@/components/ui/skeleton';
@@ -147,25 +147,29 @@ export default function TaskDetailPage() {
             ) : (
               !task.blockedReason && <p className="text-sm text-text-muted italic">No active blockers.</p>
             )}
-          </div>
-
-          {/* Linked Workflow Embedding */}
+          </div>          {/* Linked Workflow Embedding */}
           <div className="bg-navy-900 p-8 rounded-2xl border border-white/5 shadow-xl">
             <h2 className="text-sm font-black uppercase tracking-widest text-text-muted mb-6">Linked Workflow Matrix</h2>
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Link href={task.project ? `/projects/${task.project.id}` : '#'} className={cn("p-4 rounded-xl border transition-all", task.project ? "bg-navy-950 border-white/10 hover:border-brand-teal group" : "bg-white/[0.01] border-white/5 opacity-50 pointer-events-none")}>
                 <Briefcase className={cn("w-5 h-5 mb-2", task.project ? "text-blue-400 group-hover:scale-110 transition-transform" : "text-text-muted")} />
                 <span className="text-[10px] font-bold text-text-muted uppercase block mb-1">Project</span>
                 <span className="text-xs font-bold text-white truncate block">{task.project?.name || 'Unlinked'}</span>
               </Link>
 
-              <Link href={task.sample ? `/samples/${task.sample.id}` : '#'} className={cn("p-4 rounded-xl border transition-all", task.sample ? "bg-navy-950 border-white/10 hover:border-brand-teal group" : "bg-white/[0.01] border-white/5 opacity-50 pointer-events-none")}>
+              <Link href={task.vendor ? `/vendors/${task.vendor.id}` : '#'} className={cn("p-4 rounded-xl border transition-all", task.vendor ? "bg-navy-955 border-white/10 hover:border-brand-teal group" : "bg-white/[0.01] border-white/5 opacity-50 pointer-events-none")}>
+                <Truck className={cn("w-5 h-5 mb-2", task.vendor ? "text-amber-400 group-hover:scale-110 transition-transform" : "text-text-muted")} />
+                <span className="text-[10px] font-bold text-text-muted uppercase block mb-1">Vendor</span>
+                <span className="text-xs font-bold text-white truncate block">{task.vendor?.name || 'Unlinked'}</span>
+              </Link>
+
+              <Link href={task.sample ? `/samples/${task.sample.id}` : '#'} className={cn("p-4 rounded-xl border transition-all", task.sample ? "bg-navy-955 border-white/10 hover:border-brand-teal group" : "bg-white/[0.01] border-white/5 opacity-50 pointer-events-none")}>
                 <Layers className={cn("w-5 h-5 mb-2", task.sample ? "text-indigo-400 group-hover:scale-110 transition-transform" : "text-text-muted")} />
                 <span className="text-[10px] font-bold text-text-muted uppercase block mb-1">Sample</span>
                 <span className="text-xs font-bold text-white truncate block">{task.sample?.sku || task.sample?.name || 'Unlinked'}</span>
               </Link>
               
-              <Link href={task.approval ? `/approvals/${task.approval.id}` : '#'} className={cn("p-4 rounded-xl border transition-all", task.approval ? "bg-navy-950 border-white/10 hover:border-brand-teal group" : "bg-white/[0.01] border-white/5 opacity-50 pointer-events-none")}>
+              <Link href={task.approval ? `/approvals/${task.approval.id}` : '#'} className={cn("p-4 rounded-xl border transition-all", task.approval ? "bg-navy-955 border-white/10 hover:border-brand-teal group" : "bg-white/[0.01] border-white/5 opacity-50 pointer-events-none")}>
                 <ShieldCheck className={cn("w-5 h-5 mb-2", task.approval ? "text-emerald-400 group-hover:scale-110 transition-transform" : "text-text-muted")} />
                 <span className="text-[10px] font-bold text-text-muted uppercase block mb-1">Approval Queue</span>
                 <span className="text-xs font-bold text-white truncate block">{task.approval ? `App-${task.approval.id.slice(-4)}` : 'Unlinked'}</span>

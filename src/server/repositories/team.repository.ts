@@ -13,7 +13,7 @@ export const TeamRepository = {
           }
         },
         // We'll load project coordination as well
-        projects: {
+        coordinatedProjects: {
           select: {
             id: true,
             name: true,
@@ -36,7 +36,7 @@ export const TeamRepository = {
             approval: true
           }
         },
-        projects: {
+        coordinatedProjects: {
           include: {
             client: true
           }

@@ -13,7 +13,7 @@ export const ApiKeyService = {
       select: { plan: true }
     });
 
-    if (company?.plan !== 'enterprise') {
+    if (company?.plan !== 'ENTERPRISE') {
       throw new Error("API access is only available on the Enterprise plan. Please upgrade your plan.");
     }
 
@@ -53,7 +53,7 @@ export const ApiKeyService = {
     });
 
     if (!apiKey) return null;
-    if (apiKey.company.plan !== 'enterprise') return null;
+    if (apiKey.company.plan !== 'ENTERPRISE') return null;
     if (apiKey.expiresAt && apiKey.expiresAt < new Date()) return null;
 
     // Update last used at

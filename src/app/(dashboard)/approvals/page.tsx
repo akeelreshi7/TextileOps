@@ -40,6 +40,8 @@ const statusConfig: Record<string, { label: string; color: string; bg: string; b
   'internal_review': { label: 'Internal QC Review', color: 'text-blue-400', bg: 'bg-blue-400/10', border: 'border-blue-400/20', icon: GitPullRequest },
   'qa_review': { label: 'Fabric QA Inspection', color: 'text-purple-400', bg: 'bg-purple-400/10', border: 'border-purple-400/20', icon: Shield },
   'client_reviewing': { label: 'Buyer Review', color: 'text-amber-400', bg: 'bg-amber-400/10', border: 'border-amber-400/20', icon: UserIcon },
+  'VIEWED': { label: 'Portal Viewed', color: 'text-sky-400', bg: 'bg-sky-400/10', border: 'border-sky-400/20', icon: UserIcon },
+  'EXPIRED': { label: 'Expired SLA', color: 'text-rose-500', bg: 'bg-rose-500/10', border: 'border-rose-500/20', icon: AlertTriangle },
   'revision_requested': { label: 'Fabric Revision Required', color: 'text-orange-400', bg: 'bg-orange-400/10', border: 'border-orange-400/20', icon: History },
   'approved': { label: 'Buyer Approved', color: 'text-emerald-400', bg: 'bg-emerald-400/10', border: 'border-emerald-400/20', icon: CheckCircle2 },
   'production_ready': { label: 'Production Cleared', color: 'text-teal-400', bg: 'bg-teal-400/10', border: 'border-teal-400/20', icon: Flame },
@@ -67,27 +69,10 @@ export default function ApprovalsDashboard() {
   // Bulk action selection state
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isBulkActionOpen, setIsBulkActionOpen] = useState(false);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  
-  // Create New Approval form state
-  const [newSampleId, setNewSampleId] = useState('');
-  const [newClientId, setNewClientId] = useState('');
-  const [newDeadline, setNewDeadline] = useState('');
-  const [formError, setFormError] = useState('');
-  const [isCreating, setIsCreating] = useState(false);
 
   const { data: approvals, isLoading, refetch } = useQuery({
     queryKey: ['approvals'],
     queryFn: () => approvalsService.getAll(),
-  });
-
-  // Fetch samples/clients dynamically for creation options
-  const { data: samples } = useQuery({
-    queryKey: ['samples-options'],
-    queryFn: async () => {
-      const res = await fetch('/api/samples');
-      return res.json();
-    }
   });
 
   const { data: clients } = useQuery({
@@ -98,17 +83,60 @@ export default function ApprovalsDashboard() {
     }
   });
 
-  // Calculate high-fidelity KPIs (Attention Deck)
-  const attentionStats = useMemo(() => {
-    if (!approvals) return { overdue: 0, waitingClient: 0, urgent: 0, blocked: 0 };
-    return approvals.reduce((acc, app) => {
-      const isOverdue = app.deadline && new Date(app.deadline) < new Date() && app.rawStatus !== 'approved' && app.rawStatus !== 'production_ready';
+  // Calculate comprehensive KPIs (Monitoring Center Deck)
+  const kpiStats = useMemo(() => {
+    if (!approvals) return { pendingBuyer: 0, viewedNoResponse: 0, approved: 0, revisionRequested: 0, rejected: 0, averageResponseTime: "0.0 days", overdue: 0 };
+    
+    let totalResponseTimeMs = 0;
+    let responseCount = 0;
+    
+    const stats = approvals.reduce((acc, app) => {
+      const statusKey = app.rawStatus || '';
+      
+      // Overdue: using expiresAt if present, or if created > 7 days ago and not decided
+      const isOverdue = app.expiresAt 
+        ? (new Date(app.expiresAt) < new Date() && statusKey !== 'approved' && statusKey !== 'production_ready' && statusKey !== 'rejected')
+        : (statusKey !== 'approved' && statusKey !== 'production_ready' && statusKey !== 'rejected' && 
+           (new Date().getTime() - new Date(app.created_at).getTime()) > 7 * 24 * 60 * 60 * 1000);
+           
       if (isOverdue) acc.overdue += 1;
-      if (app.rawStatus === 'client_reviewing') acc.waitingClient += 1;
-      if (app.sample?.priority === 'urgent' || app.sample?.priority === 'high') acc.urgent += 1;
-      if (app.blockedBy) acc.blocked += 1;
+      
+      if (statusKey === 'client_reviewing' || statusKey === 'VIEWED') {
+        acc.pendingBuyer += 1;
+      }
+      if (app.viewedAt && statusKey === 'VIEWED') {
+        acc.viewedNoResponse += 1;
+      }
+      if (statusKey === 'approved' || statusKey === 'production_ready') {
+        acc.approved += 1;
+      }
+      if (statusKey === 'revision_requested') {
+        acc.revisionRequested += 1;
+      }
+      if (statusKey === 'rejected') {
+        acc.rejected += 1;
+      }
+      
+      // Calculate response time for decided approvals (approved, revision_requested, rejected)
+      if (app.decisionDate && app.created_at) {
+        const timeDiff = new Date(app.decisionDate).getTime() - new Date(app.created_at).getTime();
+        if (timeDiff > 0) {
+          totalResponseTimeMs += timeDiff;
+          responseCount += 1;
+        }
+      }
+      
       return acc;
-    }, { overdue: 0, waitingClient: 0, urgent: 0, blocked: 0 });
+    }, { pendingBuyer: 0, viewedNoResponse: 0, approved: 0, revisionRequested: 0, rejected: 0, overdue: 0 });
+
+    const avgDays = responseCount > 0 
+      ? (totalResponseTimeMs / (1000 * 60 * 60 * 24) / responseCount).toFixed(1) 
+      : "0.0";
+      
+    return {
+      ...stats,
+      averageResponseTime: `${avgDays} days`
+    };
   }, [approvals]);
 
   // Bulk actions triggers
@@ -143,38 +171,7 @@ export default function ApprovalsDashboard() {
     }
   };
 
-  // Create new approval
-  const handleCreateApproval = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newSampleId || !newClientId) {
-      setFormError('Please select both a fabric sample and buyer.');
-      return;
-    }
-    setFormError('');
-    setIsCreating(true);
-    try {
-      const res = await fetch('/api/approvals', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sampleId: newSampleId,
-          clientId: newClientId,
-          deadline: newDeadline || null
-        })
-      });
-      if (!res.ok) throw new Error("Failed to create approval workflow");
-      
-      setIsCreateOpen(false);
-      setNewSampleId('');
-      setNewClientId('');
-      setNewDeadline('');
-      queryClient.invalidateQueries({ queryKey: ['approvals'] });
-    } catch (err) {
-      setFormError('Failed to initialize approval. Please verify database constraints.');
-    } finally {
-      setIsCreating(false);
-    }
-  };
+
 
   // Client-side dynamic filtering & sorting logic
   const filteredApprovals = useMemo(() => {
@@ -246,47 +243,26 @@ export default function ApprovalsDashboard() {
 
   return (
     <div className="space-y-6 animate-fade-in text-white antialiased">
-      <title>Approvals Sign-Off Queue | TextileOps</title>
+      <title>Approval Monitoring Center | TextileOps</title>
       <meta name="description" content="Review pending client approvals, QA checks, status pipeline transitions, and overdue SLA warnings." />
       {/* Page Header */}
       <PageHeader
-        title="Approval Center"
+        title="Approval Monitoring Center"
         icon={GitPullRequest}
-        description="TextileOps workflow engine, decision tracking, and manufacturing sign-off queues."
+        description="Operational dashboard tracking buyer review times, viewed states, and specifications sign-off metrics."
         badge={filteredApprovals.length}
-        actions={
-          <button
-            onClick={() => setIsCreateOpen(true)}
-            className="bg-brand-teal text-navy-900 px-5 py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 hover:bg-brand-teal-hover transition-all shadow-[0_4px_15px_rgba(31,169,113,0.2)]"
-          >
-            <Plus className="w-4 h-4" />
-            Create Approval
-          </button>
-        }
       />
 
-      {/* 1. "WHAT REQUIRES ATTENTION" KPI ATTENTION DECK */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-navy-800 p-5 rounded-2xl border border-white/5 flex items-center justify-between shadow-lg relative overflow-hidden group hover:border-brand-teal/20 transition-all">
-          <div className="absolute right-[-10px] bottom-[-10px] opacity-5 text-red-500 scale-150 group-hover:scale-[1.7] transition-transform duration-500">
-            <AlertTriangle className="w-24 h-24" />
-          </div>
-          <div>
-            <span className="text-[10px] uppercase font-black text-slate-500 tracking-wider">SLA Breached / Overdue</span>
-            <h3 className="text-3xl font-black text-red-400 mt-1 tabular-nums">{attentionStats.overdue}</h3>
-          </div>
-          <div className="w-10 h-10 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl flex items-center justify-center font-bold">
-            ⚠️
-          </div>
-        </div>
-
+      {/* 1. KPI MONITORING DECK */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-navy-800 p-5 rounded-2xl border border-white/5 flex items-center justify-between shadow-lg relative overflow-hidden group hover:border-brand-teal/20 transition-all">
           <div className="absolute right-[-10px] bottom-[-10px] opacity-5 text-amber-500 scale-150 group-hover:scale-[1.7] transition-transform duration-500">
             <UserIcon className="w-24 h-24" />
           </div>
           <div>
-            <span className="text-[10px] uppercase font-black text-slate-500 tracking-wider">Waiting Client Sign-Off</span>
-            <h3 className="text-3xl font-black text-amber-400 mt-1 tabular-nums">{attentionStats.waitingClient}</h3>
+            <span className="text-[10px] uppercase font-black text-slate-500 tracking-wider">Pending Buyer Review</span>
+            <h3 className="text-3xl font-black text-amber-400 mt-1 tabular-nums">{kpiStats.pendingBuyer}</h3>
+            <p className="text-[10px] text-slate-400 mt-1">{kpiStats.viewedNoResponse} viewed but no response</p>
           </div>
           <div className="w-10 h-10 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl flex items-center justify-center font-bold">
             ⏳
@@ -294,28 +270,46 @@ export default function ApprovalsDashboard() {
         </div>
 
         <div className="bg-navy-800 p-5 rounded-2xl border border-white/5 flex items-center justify-between shadow-lg relative overflow-hidden group hover:border-brand-teal/20 transition-all">
-          <div className="absolute right-[-10px] bottom-[-10px] opacity-5 text-orange-500 scale-150 group-hover:scale-[1.7] transition-transform duration-500">
-            <AlertTriangle className="w-24 h-24" />
+          <div className="absolute right-[-10px] bottom-[-10px] opacity-5 text-emerald-500 scale-150 group-hover:scale-[1.7] transition-transform duration-500">
+            <CheckCircle2 className="w-24 h-24" />
           </div>
           <div>
-            <span className="text-[10px] uppercase font-black text-slate-500 tracking-wider">Urgent Specifications</span>
-            <h3 className="text-3xl font-black text-orange-400 mt-1 tabular-nums">{attentionStats.urgent}</h3>
+            <span className="text-[10px] uppercase font-black text-slate-500 tracking-wider">Buyer Approved</span>
+            <h3 className="text-3xl font-black text-emerald-400 mt-1 tabular-nums">{kpiStats.approved}</h3>
+            <p className="text-[10px] text-slate-400 mt-1">Cleared for bulk production</p>
           </div>
-          <div className="w-10 h-10 bg-orange-500/10 border border-orange-500/20 text-orange-400 rounded-xl flex items-center justify-center font-bold">
-            🔥
+          <div className="w-10 h-10 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl flex items-center justify-center font-bold">
+            ✓
           </div>
         </div>
 
         <div className="bg-navy-800 p-5 rounded-2xl border border-white/5 flex items-center justify-between shadow-lg relative overflow-hidden group hover:border-brand-teal/20 transition-all">
-          <div className="absolute right-[-10px] bottom-[-10px] opacity-5 text-purple-500 scale-150 group-hover:scale-[1.7] transition-transform duration-500">
-            <Inbox className="w-24 h-24" />
+          <div className="absolute right-[-10px] bottom-[-10px] opacity-5 text-orange-500 scale-150 group-hover:scale-[1.7] transition-transform duration-500">
+            <History className="w-24 h-24" />
           </div>
           <div>
-            <span className="text-[10px] uppercase font-black text-slate-500 tracking-wider">Revision Blocked</span>
-            <h3 className="text-3xl font-black text-purple-400 mt-1 tabular-nums">{attentionStats.blocked}</h3>
+            <span className="text-[10px] uppercase font-black text-slate-500 tracking-wider">Revisions & Rejects</span>
+            <h3 className="text-3xl font-black text-orange-400 mt-1 tabular-nums">
+              {kpiStats.revisionRequested} / {kpiStats.rejected}
+            </h3>
+            <p className="text-[10px] text-slate-400 mt-1">Feedback changes requested</p>
           </div>
-          <div className="w-10 h-10 bg-purple-500/10 border border-purple-500/20 text-purple-400 rounded-xl flex items-center justify-center font-bold">
-            🛑
+          <div className="w-10 h-10 bg-orange-500/10 border border-orange-500/20 text-orange-400 rounded-xl flex items-center justify-center font-bold">
+            🔄
+          </div>
+        </div>
+
+        <div className="bg-navy-800 p-5 rounded-2xl border border-white/5 flex items-center justify-between shadow-lg relative overflow-hidden group hover:border-brand-teal/20 transition-all">
+          <div className="absolute right-[-10px] bottom-[-10px] opacity-5 text-red-500 scale-150 group-hover:scale-[1.7] transition-transform duration-500">
+            <AlertTriangle className="w-24 h-24" />
+          </div>
+          <div>
+            <span className="text-[10px] uppercase font-black text-slate-500 tracking-wider">SLA Expiry Overdue</span>
+            <h3 className="text-3xl font-black text-red-400 mt-1 tabular-nums">{kpiStats.overdue}</h3>
+            <p className="text-[10px] text-slate-400 mt-1">Avg response time: {kpiStats.averageResponseTime}</p>
+          </div>
+          <div className="w-10 h-10 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl flex items-center justify-center font-bold">
+            ⚠️
           </div>
         </div>
       </div>
@@ -536,13 +530,14 @@ export default function ApprovalsDashboard() {
                 </button>
               </th>
               <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Fabric Sample</th>
-              <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Buyer/Client</th>
+              <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Buyer / Client</th>
               <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Linked Project</th>
               <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Workflow Status</th>
-              <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Reviewer</th>
-              <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Target Due</th>
+              <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Sent Date</th>
+              <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Viewed Date</th>
+              <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Decision Date</th>
+              <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500 text-center">Revision Count</th>
               <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">SLA Aging</th>
-              <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Revisions</th>
               <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500">Priority</th>
               <th className="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-slate-500 text-right">Actions</th>
             </tr>
@@ -550,31 +545,34 @@ export default function ApprovalsDashboard() {
           <tbody className="divide-y divide-white/5">
             {filteredApprovals.map((req) => {
               const statusKey = req.rawStatus || 'internal_review';
-              const config = statusConfig[statusKey] || statusConfig['internal_review'];
+              const isExpired = req.expiresAt && new Date(req.expiresAt) < new Date() && statusKey !== 'approved' && statusKey !== 'production_ready' && statusKey !== 'rejected' && statusKey !== 'revision_requested';
+              const displayStatusKey = isExpired ? 'EXPIRED' : statusKey;
+              const config = statusConfig[displayStatusKey] || statusConfig['internal_review'];
               const StatusIcon = config.icon;
 
               // Compute operational SLA Aging
-              const createdDate = new Date(req.created_at);
+              const createdDate = new Date(req.emailSentAt || req.created_at);
               const daysWaiting = Math.floor((new Date().getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24));
               const hoursWaiting = Math.floor((new Date().getTime() - createdDate.getTime()) / (1000 * 60 * 60));
-              
-              const isOverdue = req.deadline && new Date(req.deadline) < new Date() && statusKey !== 'approved' && statusKey !== 'production_ready';
 
-              let agingLabel = `${hoursWaiting}h`;
-              let agingColor = 'text-blue-400 bg-blue-500/5 border-blue-500/10';
+              let agingLabel = "";
+              let agingColor = "";
 
-              if (isOverdue) {
-                const daysOverdue = Math.floor((new Date().getTime() - new Date(req.deadline!).getTime()) / (1000 * 60 * 60 * 24));
-                agingLabel = `Overdue ${daysOverdue}d`;
-                agingColor = 'text-red-400 bg-red-500/5 border-red-500/10 animate-pulse';
-              } else if (daysWaiting >= 3) {
-                agingLabel = `Waiting ${daysWaiting}d`;
-                agingColor = 'text-amber-400 bg-amber-500/5 border-amber-500/10';
-              } else if (daysWaiting > 0) {
-                agingLabel = `Waiting ${daysWaiting}d`;
-                agingColor = 'text-blue-400 bg-blue-500/5 border-blue-500/10';
+              if (req.decisionDate) {
+                const decTime = Math.floor((new Date(req.decisionDate).getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24));
+                agingLabel = `Decided in ${decTime}d`;
+                agingColor = "text-slate-400 bg-slate-500/5 border-slate-500/10";
               } else {
-                agingLabel = `Pending ${hoursWaiting}h`;
+                if (daysWaiting >= 7) {
+                  agingLabel = `${daysWaiting} days (Overdue)`;
+                  agingColor = "text-red-400 bg-red-500/5 border-red-500/10 animate-pulse";
+                } else if (daysWaiting >= 4) {
+                  agingLabel = `${daysWaiting} days (Warning)`;
+                  agingColor = "text-amber-400 bg-amber-500/5 border-amber-500/10";
+                } else {
+                  agingLabel = daysWaiting > 0 ? `${daysWaiting} days` : `${hoursWaiting} hours`;
+                  agingColor = "text-emerald-400 bg-emerald-500/5 border-emerald-500/10";
+                }
               }
 
               // Priority formatting
@@ -620,7 +618,12 @@ export default function ApprovalsDashboard() {
 
                   {/* Buyer Client */}
                   <td className="px-4 py-3.5">
-                    <span className="text-xs font-semibold text-slate-300">{req.client_name}</span>
+                    <div className="flex flex-col">
+                      <span className="text-xs font-semibold text-slate-300">{req.buyerNameSnapshot || req.client_name}</span>
+                      {req.buyerEmailSnapshot && (
+                        <span className="text-[9px] text-slate-500 font-mono">{req.buyerEmailSnapshot}</span>
+                      )}
+                    </div>
                   </td>
 
                   {/* Linked Project */}
@@ -646,27 +649,35 @@ export default function ApprovalsDashboard() {
                     </div>
                   </td>
 
-                  {/* Reviewer */}
+                  {/* Sent Date */}
                   <td className="px-4 py-3.5">
-                    <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-full bg-brand-teal/10 text-brand-teal flex items-center justify-center text-[10px] font-bold">
-                        {(req.sample?.user?.name || 'U').charAt(0)}
-                      </div>
-                      <span className="text-xs text-slate-300 truncate max-w-[100px]">{req.sample?.user?.name || 'Unassigned'}</span>
-                    </div>
-                  </td>
-
-                  {/* Target Due */}
-                  <td className="px-4 py-3.5">
-                    <span className={cn(
-                      "text-xs font-medium tabular-nums",
-                      isOverdue ? 'text-red-400 font-bold' : 'text-slate-400'
-                    )}>
-                      {req.deadline ? new Date(req.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No SLA'}
+                    <span className="text-xs text-slate-400 font-mono">
+                      {req.emailSentAt ? new Date(req.emailSentAt).toLocaleDateString() : '-'}
                     </span>
                   </td>
 
-                  {/* SLA Aging (Urgency) */}
+                  {/* Viewed Date */}
+                  <td className="px-4 py-3.5">
+                    <span className="text-xs text-slate-400 font-mono">
+                      {req.viewedAt ? new Date(req.viewedAt).toLocaleDateString() : '-'}
+                    </span>
+                  </td>
+
+                  {/* Decision Date */}
+                  <td className="px-4 py-3.5">
+                    <span className="text-xs text-slate-400 font-mono">
+                      {req.decisionDate ? new Date(req.decisionDate).toLocaleDateString() : '-'}
+                    </span>
+                  </td>
+
+                  {/* Revisions */}
+                  <td className="px-4 py-3.5 text-center">
+                    <span className="text-xs font-mono font-bold text-slate-400">
+                      {req.sample?.revisions?.length || 0}
+                    </span>
+                  </td>
+
+                  {/* SLA Aging */}
                   <td className="px-4 py-3.5">
                     <span className={cn(
                       "text-[10px] font-bold px-2 py-1 rounded-lg border tabular-nums",
@@ -674,11 +685,6 @@ export default function ApprovalsDashboard() {
                     )}>
                       {agingLabel}
                     </span>
-                  </td>
-
-                  {/* Revisions */}
-                  <td className="px-4 py-3.5 text-center">
-                    <span className="text-xs font-mono font-bold text-slate-400">{req.versions || 1}</span>
                   </td>
 
                   {/* Priority */}
@@ -694,7 +700,7 @@ export default function ApprovalsDashboard() {
                     </span>
                   </td>
 
-                  {/* Actions column (Send reminder trigger) */}
+                  {/* Actions column */}
                   <td className="px-4 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="flex gap-2 justify-end">
                       <button 
@@ -718,77 +724,20 @@ export default function ApprovalsDashboard() {
             })}
           </tbody>
         </table>
-
-        {/* Empty State */}
-        {filteredApprovals.length === 0 && (
-          <div className="bg-navy-800 p-16 text-center">
-            <div className="w-14 h-14 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Inbox className="w-7 h-7 text-slate-500" />
-            </div>
-            <h3 className="text-lg font-bold mb-1">No Active Workflows</h3>
-            <p className="text-slate-400 text-sm max-w-sm mx-auto">No fabric approvals match your search parameters. Click Create Approval to launch a workflow.</p>
-          </div>
-        )}
       </div>
 
-      {/* CREATE NEW WORKFLOW OPERATION MODAL */}
-      <Modal isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} title="Create New Approval Workflow">
-        <form onSubmit={handleCreateApproval} className="space-y-5">
-          {formError && (
-            <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs p-3 rounded-lg flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0" />
-              {formError}
-            </div>
-          )}
-
-          <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">Fabric Sample Reference</label>
-            <select 
-              value={newSampleId}
-              onChange={(e) => setNewSampleId(e.target.value)}
-              className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white"
-            >
-              <option value="">Select Fabric Sample...</option>
-              {samples?.map((s: any) => (
-                <option key={s.id} value={s.id}>{s.name} ({s.sku || s.id})</option>
-              ))}
-            </select>
+      {/* Empty State */}
+      {filteredApprovals.length === 0 && (
+        <div className="bg-navy-800 p-16 text-center rounded-2xl border border-white/5 shadow-2xl">
+          <div className="w-14 h-14 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Inbox className="w-7 h-7 text-slate-500" />
           </div>
-
-          <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">Buyer/Client</label>
-            <select 
-              value={newClientId}
-              onChange={(e) => setNewClientId(e.target.value)}
-              className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white"
-            >
-              <option value="">Select Buyer...</option>
-              {clients?.map((c: any) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">SLA Target Deadline</label>
-            <input 
-              type="date" 
-              value={newDeadline}
-              onChange={(e) => setNewDeadline(e.target.value)}
-              className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white" 
-            />
-          </div>
-
-          <button 
-            type="submit" 
-            disabled={isCreating}
-            className="w-full bg-brand-teal text-navy-900 py-3 rounded-lg font-bold text-xs hover:bg-brand-teal-hover transition-all flex items-center justify-center gap-2"
-          >
-            {isCreating && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-            Initialize Approval
-          </button>
-        </form>
-      </Modal>
+          <h3 className="text-lg font-bold mb-1">No Active Workflows</h3>
+          <p className="text-slate-400 text-sm max-w-sm mx-auto">
+            No fabric approvals match your search parameters. Approvals are automatically generated when samples are sent to buyers.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

@@ -20,7 +20,7 @@ export async function bulkImportSamples(data: any[]) {
   const formattedData = data.map((row: any) => ({
     companyId,
     name: String(row.Name || row.name || "Untitled Sample"),
-    type: String(row.Type || row.type || "Fabric"),
+    type: String(row.Type || row.type || "FABRIC") as any,
     composition: String(row.Composition || row.composition || "Unknown"),
     color: String(row.Color || row.color || "N/A"),
     gsm: parseInt(row.GSM || row.gsm) || 0,

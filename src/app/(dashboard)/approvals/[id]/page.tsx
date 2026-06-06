@@ -166,10 +166,29 @@ export default function ApprovalDetailPage() {
 
   const handleCopyClientLink = () => {
     if (!approval) return;
-    const clientLink = `${window.location.origin}/client/approvals/${approval.id}?token=${approval.clientToken || ''}`;
+    const hostname = window.location.hostname;
+    const protocol = window.location.protocol;
+    const isLocal = hostname.includes('localhost') || hostname.includes('127.0.0.1');
+    const port = window.location.port ? `:${window.location.port}` : '';
+    const baseDomain = isLocal ? `localhost${port}` : 'textileops.com';
+    const clientLink = `${protocol}//clients.${isLocal ? 'localhost' + port : 'textileops.com'}/approvals/${approval.id}?token=${approval.clientToken || ''}`;
     navigator.clipboard.writeText(clientLink);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const handleSendReminder = async () => {
+    setIsProcessing(true);
+    try {
+      await approvalsService.sendReminder(id as string);
+      alert('Approval reminder sent successfully.');
+      queryClient.invalidateQueries({ queryKey: ['approval', id] });
+    } catch (error) {
+      console.error('Failed to send reminder:', error);
+      alert('Failed to send reminder.');
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   if (isLoading) {
@@ -183,24 +202,38 @@ export default function ApprovalDetailPage() {
   const currentRevision = revisions[0] || {};
   const previousRevision = revisions[1] || {};
 
-  // Color mappings for active workflow nodes
-  const getStageNodeStatus = (stageName: string) => {
-    const currentStatus = approval.rawStatus || 'internal_review';
-    if (currentStatus === 'approved' || currentStatus === 'production_ready') return 'completed';
-    
-    if (stageName === 'Draft' && currentStatus !== 'draft') return 'completed';
-    if (stageName === 'Internal Review') {
-      if (currentStatus === 'internal_review') return 'active';
-      if (currentStatus !== 'draft') return 'completed';
+  const statusKey = approval.rawStatus || 'internal_review';
+  const isExpired = approval.expiresAt && new Date(approval.expiresAt) < new Date() && statusKey !== 'approved' && statusKey !== 'production_ready' && statusKey !== 'rejected' && statusKey !== 'revision_requested';
+  const isPendingDecision = statusKey !== 'approved' && statusKey !== 'production_ready' && statusKey !== 'rejected' && statusKey !== 'revision_requested';
+
+  const getStageNodeStatus = (stage: 'created' | 'sent' | 'viewed' | 'decision') => {
+    if (stage === 'created') {
+      return { status: 'completed', date: approval.created_at ? new Date(approval.created_at).toLocaleDateString() : null };
     }
-    if (stageName === 'QA Review') {
-      if (currentStatus === 'qa_review') return 'active';
-      if (currentStatus === 'client_reviewing' || currentStatus === 'approved' || currentStatus === 'production_ready') return 'completed';
+    if (stage === 'sent') {
+      const isCompleted = !!approval.emailSentAt;
+      return { 
+        status: isCompleted ? 'completed' : 'active', 
+        date: approval.emailSentAt ? new Date(approval.emailSentAt).toLocaleDateString() : 'Awaiting dispatch' 
+      };
     }
-    if (stageName === 'Client Review') {
-      if (currentStatus === 'client_reviewing') return 'active';
+    if (stage === 'viewed') {
+      const isCompleted = !!approval.viewedAt;
+      const isActive = !isCompleted && !!approval.emailSentAt;
+      return { 
+        status: isCompleted ? 'completed' : (isActive ? 'active' : 'pending'), 
+        date: approval.viewedAt ? `${new Date(approval.viewedAt).toLocaleDateString()} by ${approval.viewedBy || 'Buyer'}` : (isActive ? 'Not viewed yet' : 'Pending sent') 
+      };
     }
-    return 'pending';
+    if (stage === 'decision') {
+      const isCompleted = !!approval.decisionDate;
+      const isActive = !isCompleted && !!approval.viewedAt;
+      return { 
+        status: isCompleted ? 'completed' : (isActive ? 'active' : 'pending'), 
+        date: approval.decisionDate ? `${new Date(approval.decisionDate).toLocaleDateString()} (${approval.rawStatus})` : (isActive ? 'Awaiting decision' : 'Pending view') 
+      };
+    }
+    return { status: 'pending', date: null };
   };
 
   return (
@@ -216,18 +249,24 @@ export default function ApprovalDetailPage() {
           <div>
             <div className="flex items-center gap-3 mb-1">
               <h1 className="text-3xl font-black tracking-tight">{approval.id}</h1>
-              <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
-                approval.rawStatus === 'draft' ? 'bg-slate-400/10 text-slate-400 border-slate-400/20' :
-                approval.rawStatus === 'internal_review' ? 'bg-blue-400/10 text-blue-400 border-blue-400/20' :
-                approval.rawStatus === 'qa_review' ? 'bg-purple-400/10 text-purple-400 border-purple-400/20' :
-                approval.rawStatus === 'client_reviewing' ? 'bg-amber-400/10 text-amber-400 border-amber-400/20' :
-                approval.rawStatus === 'revision_requested' ? 'bg-orange-400/10 text-orange-400 border-orange-400/20' :
-                approval.rawStatus === 'approved' ? 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20' :
-                approval.rawStatus === 'production_ready' ? 'bg-teal-400/10 text-teal-400 border-teal-400/20' :
-                'bg-slate-500/10 text-slate-500 border-slate-500/20'
-              }`}>
-                {approval.status}
-              </span>
+              {isExpired ? (
+                <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-rose-500/10 text-rose-500 border border-rose-500/20 animate-pulse">
+                  Expired SLA
+                </span>
+              ) : (
+                <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+                  approval.rawStatus === 'draft' ? 'bg-slate-400/10 text-slate-400 border-slate-400/20' :
+                  approval.rawStatus === 'internal_review' ? 'bg-blue-400/10 text-blue-400 border-blue-400/20' :
+                  approval.rawStatus === 'qa_review' ? 'bg-purple-400/10 text-purple-400 border-purple-400/20' :
+                  approval.rawStatus === 'client_reviewing' ? 'bg-amber-400/10 text-amber-400 border-amber-400/20' :
+                  approval.rawStatus === 'revision_requested' ? 'bg-orange-400/10 text-orange-400 border-orange-400/20' :
+                  approval.rawStatus === 'approved' ? 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20' :
+                  approval.rawStatus === 'production_ready' ? 'bg-teal-400/10 text-teal-400 border-teal-400/20' :
+                  'bg-slate-500/10 text-slate-500 border-slate-500/20'
+                }`}>
+                  {approval.status}
+                </span>
+              )}
               {approval.blockedBy && (
                 <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-purple-500/10 text-purple-400 border border-purple-500/20 animate-pulse">
                   Blocked: {approval.blockedBy}
@@ -260,6 +299,18 @@ export default function ApprovalDetailPage() {
           >
             {isDownloading ? <Clock className="w-5 h-5 animate-spin text-brand-teal" /> : <Download className="w-5 h-5 text-slate-300" />}
           </button>
+
+          {isPendingDecision && (
+            <button 
+              disabled={isProcessing}
+              onClick={handleSendReminder}
+              className="bg-white/5 hover:bg-amber-500/10 text-amber-400 px-5 py-3.5 rounded-xl font-bold text-xs transition-all flex items-center gap-2 border border-white/5 disabled:opacity-50"
+              title="Resend approval email reminder to buyer"
+            >
+              <Clock className="w-4 h-4" />
+              Send Reminder
+            </button>
+          )}
 
           <button 
             onClick={() => setIsActionOpen('block')}
@@ -394,31 +445,30 @@ export default function ApprovalDetailPage() {
               <div className="absolute left-4 top-4 right-4 h-0.5 bg-white/5 hidden sm:block z-0" />
               
               {[
-                { name: 'Draft', desc: 'Creation Phase' },
-                { name: 'Internal Review', desc: 'Coordinator Check' },
-                { name: 'QA Review', desc: 'Quality Lab Sign-Off' },
-                { name: 'Client Review', desc: 'Buyer Approval Portal' },
-                { name: 'Approved', desc: 'Workflow Completed' },
+                { key: 'created', name: 'Created', desc: 'Approval Initialized' },
+                { key: 'sent', name: 'Email Sent', desc: 'Dispatched to Buyer' },
+                { key: 'viewed', name: 'Portal Viewed', desc: 'Opened by Buyer' },
+                { key: 'decision', name: 'Buyer Decision', desc: 'Final Sign-Off' },
               ].map((stage, i) => {
-                const nodeStatus = getStageNodeStatus(stage.name);
+                const nodeInfo = getStageNodeStatus(stage.key as any);
                 return (
                   <div key={i} className="flex sm:flex-col items-center gap-4 sm:gap-2 relative z-10 sm:text-center flex-1">
                     <div className={cn(
                       "w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 transition-all duration-300",
-                      nodeStatus === 'completed' ? 'bg-emerald-500 text-navy-900 shadow-[0_0_15px_rgba(16,185,129,0.3)]' :
-                      nodeStatus === 'active' ? 'bg-brand-teal text-navy-900 shadow-[0_0_15px_rgba(31,169,113,0.4)] animate-pulse' :
+                      nodeInfo.status === 'completed' ? 'bg-emerald-500 text-navy-900 shadow-[0_0_15px_rgba(16,185,129,0.3)]' :
+                      nodeInfo.status === 'active' ? 'bg-brand-teal text-navy-900 shadow-[0_0_15px_rgba(31,169,113,0.4)] animate-pulse' :
                       'bg-slate-900 border border-white/10 text-slate-500'
                     )}>
-                      {nodeStatus === 'completed' ? '✓' : i + 1}
+                      {nodeInfo.status === 'completed' ? '✓' : i + 1}
                     </div>
                     <div>
                       <h4 className={cn(
                         "text-xs font-bold transition-all",
-                        nodeStatus === 'active' ? 'text-brand-teal' : 'text-slate-300'
+                        nodeInfo.status === 'active' ? 'text-brand-teal' : 'text-slate-300'
                       )}>
                         {stage.name}
                       </h4>
-                      <p className="text-[9px] text-slate-500 hidden sm:block mt-0.5">{stage.desc}</p>
+                      <p className="text-[9px] text-slate-500 mt-0.5">{nodeInfo.date || stage.desc}</p>
                     </div>
                   </div>
                 );
@@ -542,6 +592,58 @@ export default function ApprovalDetailPage() {
         {/* Right Columns (Activity Trays, Comments internal/client tabs) */}
         <div className="space-y-8">
           
+          {/* ROUND/REVISION HISTORY SIDEBAR WIDGET */}
+          <div className="bg-navy-800 rounded-3xl border border-white/5 p-6 space-y-4 shadow-2xl">
+            <h4 className="font-bold text-xs flex items-center gap-2 border-b border-white/5 pb-3">
+              <History className="w-4 h-4 text-brand-teal" />
+              Approval Round History
+            </h4>
+            <div className="space-y-3 max-h-[250px] overflow-y-auto custom-scrollbar">
+              {approval.sample?.approvals && approval.sample.approvals.length > 0 ? (
+                approval.sample.approvals.map((app: any) => {
+                  const isCurrent = app.id === approval.id;
+                  const buyerName = app.buyerNameSnapshot || app.client?.contactName || app.client?.name || "Client Buyer";
+                  return (
+                    <div 
+                      key={app.id} 
+                      className={cn(
+                        "p-3 rounded-xl border transition-all text-xs flex flex-col gap-1",
+                        isCurrent 
+                          ? "bg-brand-teal/5 border-brand-teal/20" 
+                          : "bg-white/[0.02] border-white/5 hover:bg-white/[0.04]"
+                      )}
+                    >
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold text-slate-300">Round {app.approvalRound}</span>
+                        <span className={cn(
+                          "px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider border",
+                          app.status === 'approved' || app.status === 'APPROVED' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+                          app.status === 'revision_requested' || app.status === 'REVISION_REQUESTED' ? 'bg-orange-500/10 text-orange-400 border-orange-500/20' :
+                          app.status === 'rejected' || app.status === 'REJECTED' ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' :
+                          'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                        )}>
+                          {app.status}
+                        </span>
+                      </div>
+                      
+                      <div className="flex justify-between text-[10px] text-slate-400">
+                        <span>Buyer: {buyerName}</span>
+                        {isCurrent && <span className="text-brand-teal font-bold">Active</span>}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-[9px] text-slate-500 mt-1 border-t border-white/5 pt-1.5 font-mono">
+                        <div>Sent: {app.emailSentAt ? new Date(app.emailSentAt).toLocaleDateString() : '-'}</div>
+                        <div>Decision: {app.decisionDate ? new Date(app.decisionDate).toLocaleDateString() : '-'}</div>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <p className="text-xs text-slate-500 text-center py-4">No historical rounds logged.</p>
+              )}
+            </div>
+          </div>
+
           {/* SECURE COMMENT FEEDBACK CONTROL PANEL */}
           <div className="bg-navy-800 rounded-3xl border border-white/5 flex flex-col h-[650px] shadow-2xl">
             {/* Header Tabs */}

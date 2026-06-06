@@ -35,6 +35,10 @@ export const ApprovalRepository = {
             revisions: {
               orderBy: { createdAt: 'desc' },
             },
+            approvals: {
+              orderBy: { approvalRound: 'desc' },
+              include: { client: true }
+            }
           }
         },
         client: true,

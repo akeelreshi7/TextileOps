@@ -17,7 +17,6 @@ import { cn } from '@/lib/utils';
 
 const quickActions = [
   { id: 'upload-sample', label: 'Upload Sample', icon: Upload, href: '/samples', shortcut: 'S' },
-  { id: 'create-approval', label: 'Create Approval', icon: GitPullRequest, href: '/approvals', shortcut: 'A' },
   { id: 'add-client', label: 'Add Client', icon: Users, href: '/clients', shortcut: 'C' },
   { id: 'generate-pdf', label: 'Generate PDF', icon: FileText, href: '/documents', shortcut: 'P' },
   { id: 'create-task', label: 'Create Task', icon: ListTodo, href: '/tasks', shortcut: 'T' },

@@ -27,6 +27,7 @@ import { clientsService } from '@/services/clients';
 import { projectsService } from '@/services/projects';
 import { vendorsService } from '@/services/vendors';
 import { teamService } from '@/services/team';
+import { documentsService } from '@/services/documents';
 import { useToast } from '@/hooks/use-toast';
 
 // Types
@@ -55,6 +56,8 @@ export default function NewSamplePage() {
 
   const [activeSection, setActiveSection] = useState('basic');
 
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
+
   // Form State
   const [formData, setFormData] = useState({
     name: '',
@@ -63,9 +66,15 @@ export default function NewSamplePage() {
     clientId: '',
     projectId: '',
     type: 'Woven', // Category
-    status: 'draft' as SampleStatus,
     tags: [] as string[],
     priority: 'medium',
+
+    // New Fields
+    sampleCategory: 'Development',
+    buyerStyleCode: '',
+    buyerReference: '',
+    season: '',
+    collection: '',
 
     // Technical
     gsm: '',
@@ -88,14 +97,10 @@ export default function NewSamplePage() {
     fabricConstruction: '',
     dyeLot: '',
     pantoneRef: '',
-    colorRef: '',
     washTreatment: '',
     supplierBatch: '',
-    colorApprovalStatus: 'pending_lab_dip',
 
     // Workflow
-    userId: '', // Assigned Team Member
-    approvalWorkflow: 'Standard 3-Step',
     deadline: '',
     clientVisible: false,
     internalNotes: '',
@@ -115,6 +120,7 @@ export default function NewSamplePage() {
     progress: number;
     type: 'pdf' | 'csv' | 'image' | 'sheet';
     url: string;
+    r2Key?: string;
   }>>([]);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -128,7 +134,7 @@ export default function NewSamplePage() {
     if (savedDraft) {
       try {
         const parsed = JSON.parse(savedDraft);
-        setFormData(parsed.formData || parsed);
+        setFormData(prev => ({ ...prev, ...(parsed.formData || parsed) }));
         if (parsed.uploadedFiles) setUploadedFiles(parsed.uploadedFiles);
         addToast('Restored draft from last session.', 'success');
       } catch (e) {
@@ -218,10 +224,10 @@ export default function NewSamplePage() {
     }
   };
 
-  // Simulate file uploads with progress bar
-  const simulateFileUpload = (files: FileList) => {
+  // Handle file uploads by directly uploading to R2
+  const handleFileUpload = async (files: FileList) => {
     setIsDirty(true);
-    Array.from(files).forEach(file => {
+    Array.from(files).forEach(async (file) => {
       const id = Math.random().toString(36).substring(2, 9);
       const isImg = file.type.startsWith('image/');
       const isPdf = file.type === 'application/pdf';
@@ -232,26 +238,30 @@ export default function NewSamplePage() {
       else if (isCsv) type = 'csv';
       else if (isPdf) type = 'pdf';
 
+      const localUrl = isImg ? URL.createObjectURL(file) : '/spec_sheet_placeholder.pdf';
+      
       const newFile = {
         id,
         name: file.name,
         size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
-        progress: 0,
+        progress: 10,
         type,
-        url: isImg ? URL.createObjectURL(file) : '/spec_sheet_placeholder.pdf',
+        url: localUrl,
       };
 
       setUploadedFiles(prev => [...prev, newFile]);
 
-      // Animate progress bar
-      let currentProgress = 0;
-      const timer = setInterval(() => {
-        currentProgress += 10;
-        setUploadedFiles(prev => prev.map(f => f.id === id ? { ...f, progress: currentProgress } : f));
-        if (currentProgress >= 100) {
-          clearInterval(timer);
-        }
-      }, 200);
+      try {
+        const doc = await documentsService.upload(file, { type: 'OTHER' });
+        setUploadedFiles(prev => prev.map(f => 
+          f.id === id 
+            ? { ...f, progress: 100, r2Key: doc.s3Key, url: isImg ? `/api/images?key=${doc.s3Key}` : f.url } 
+            : f
+        ));
+      } catch (err: any) {
+        addToast(err.message || 'Failed to upload file to storage', 'error');
+        setUploadedFiles(prev => prev.filter(f => f.id !== id));
+      }
     });
   };
 
@@ -259,7 +269,7 @@ export default function NewSamplePage() {
     e.preventDefault();
     setIsDragging(false);
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      simulateFileUpload(e.dataTransfer.files);
+      handleFileUpload(e.dataTransfer.files);
     }
   };
 
@@ -285,13 +295,13 @@ export default function NewSamplePage() {
 
     const payload: any = {
       name: formData.name,
-      type: formData.type,
+      type: 'FABRIC', // Maps to valid SampleType enum value in Postgres
       composition: formData.composition,
       color: formData.color || 'Pending',
       gsm: Number(formData.gsm),
       width: formData.width || null,
       finish: formData.finishType !== 'None' ? formData.finishType : null,
-      status: submitStatus || formData.status,
+      stage: 'DRAFT', // Changed from status: submitStatus || 'draft'
       
       // New DB Columns
       sku: formData.skuType === 'auto' ? `SAM-${Math.random().toString(36).substring(2, 6).toUpperCase()}` : formData.sku,
@@ -301,6 +311,13 @@ export default function NewSamplePage() {
       pattern: formData.pattern,
       deadline: formData.deadline ? new Date(formData.deadline).toISOString() : null,
       clientVisible: formData.clientVisible,
+
+      // New Fields
+      sampleCategory: formData.sampleCategory,
+      buyerStyleCode: formData.buyerStyleCode || null,
+      buyerReference: formData.buyerReference || null,
+      season: formData.season || null,
+      collection: formData.collection || null,
 
       // Textile-Specific Fabric Specifications
       sampleType: formData.sampleType,
@@ -313,18 +330,19 @@ export default function NewSamplePage() {
       fabricConstruction: formData.fabricConstruction || null,
       dyeLot: formData.dyeLot || null,
       pantoneRef: formData.pantoneRef || null,
-      colorRef: formData.colorRef || null,
+      colorRef: formData.buyerReference || null,
       washTreatment: formData.washTreatment || null,
       supplierBatch: formData.supplierBatch || null,
-      colorApprovalStatus: formData.colorApprovalStatus || 'pending_lab_dip',
+      colorApprovalStatus: 'pending_lab_dip',
 
       // Relations
       projectId: formData.projectId || null,
       vendorId: formData.vendorId || null,
-      userId: formData.userId || null,
+      clientId: formData.clientId || null,
+      userId: null, // Assigned Team Member removed
       internalNotes: formData.internalNotes || null,
       tags: formData.tags,
-      images: uploadedFiles.filter(f => f.type === 'image').map(f => f.url),
+      images: uploadedFiles.filter(f => f.type === 'image' && f.r2Key).map(f => f.r2Key as string),
     };
 
     try {
@@ -340,9 +358,9 @@ export default function NewSamplePage() {
       }
 
       router.push(`/samples/${created.id}`);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      addToast('Failed to create sample specification.', 'error');
+      addToast(error.message || 'Failed to create sample specification.', 'error');
     }
   };
 
@@ -377,13 +395,13 @@ export default function NewSamplePage() {
               localStorage.removeItem('textileops_sample_draft');
               setFormData({
                 name: '', skuType: 'auto', sku: '', clientId: '', projectId: '', type: 'Woven',
-                status: 'draft', tags: [], priority: 'medium', gsm: '', composition: '', width: '',
+                tags: [], priority: 'medium', gsm: '', composition: '', width: '',
                 weaveType: 'Plain Weave', finishType: 'None', color: '', pattern: 'Solid', vendorId: '',
                 sampleType: 'proto', knitType: '', yarnCount: '', yarnType: '', shrinkageWarp: '',
                 shrinkageWeft: '', stretchPercent: '', fabricConstruction: '', dyeLot: '', pantoneRef: '',
-                colorRef: '', washTreatment: '', supplierBatch: '', colorApprovalStatus: 'pending_lab_dip',
-                userId: '', approvalWorkflow: 'Standard 3-Step', deadline: '', clientVisible: false,
-                internalNotes: '', initialComment: ''
+                washTreatment: '', supplierBatch: '',
+                deadline: '', clientVisible: false,
+                internalNotes: '', initialComment: '', sampleCategory: 'Development', buyerStyleCode: '', buyerReference: '', season: '', collection: ''
               });
               setUploadedFiles([]);
               setIsDirty(false);
@@ -562,23 +580,66 @@ export default function NewSamplePage() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Initial Status</label>
+                <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Sample Category</label>
                 <select 
-                  name="status" 
-                  value={formData.status} 
+                  name="sampleCategory" 
+                  value={formData.sampleCategory} 
                   onChange={handleChange}
                   className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none text-white transition-all"
                 >
-                  <option value="draft">Draft</option>
-                  <option value="internal_review">Internal Review</option>
-                  <option value="qa_review">QA Review</option>
-                  <option value="client_review">Client Review</option>
-                  <option value="revision_requested">Revision Requested</option>
-                  <option value="approved">Approved</option>
-                  <option value="production_ready">Production Ready</option>
-                  <option value="archived">Archived</option>
+                  <option value="Development">Development</option>
+                  <option value="Approval Sample">Approval Sample</option>
+                  <option value="Lab Dip">Lab Dip</option>
+                  <option value="Strike Off">Strike Off</option>
+                  <option value="Fit Sample">Fit Sample</option>
+                  <option value="Production Sample">Production Sample</option>
                 </select>
               </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Buyer Style Code</label>
+                <input 
+                  type="text" 
+                  name="buyerStyleCode" 
+                  value={formData.buyerStyleCode} 
+                  onChange={handleChange}
+                  className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Buyer Reference</label>
+                <input 
+                  type="text" 
+                  name="buyerReference" 
+                  value={formData.buyerReference} 
+                  onChange={handleChange}
+                  className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Season</label>
+                <input 
+                  type="text" 
+                  name="season" 
+                  value={formData.season} 
+                  onChange={handleChange}
+                  className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Collection</label>
+                <input 
+                  type="text" 
+                  name="collection" 
+                  value={formData.collection} 
+                  onChange={handleChange}
+                  className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white"
+                />
+              </div>
+
 
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Operational Priority</label>
@@ -620,14 +681,12 @@ export default function NewSamplePage() {
           {/* SECTION 2: Technical & Fabric Specifications */}
           <div ref={sectionsRef.technical} className="bg-navy-800 p-8 rounded-2xl border border-white/5 space-y-8">
             <div className="border-b border-white/5 pb-4">
-              <h2 className="text-base font-bold text-white uppercase tracking-wider">Section 2 — Technical & Fabric Specifications</h2>
-              <p className="text-xs text-text-muted">High-fidelity structure, color calibration, physical dimensions, and batch references.</p>
+              <h2 className="text-base font-bold text-white uppercase tracking-wider">Section 2 — Technical Details</h2>
+              <p className="text-xs text-text-muted">Primary specifications and technical properties.</p>
             </div>
 
-            {/* Subsection A: Construction Specs */}
-            <div className="space-y-4">
-              <h3 className="text-xs font-mono uppercase tracking-widest text-brand-teal font-black border-b border-white/5 pb-1">1. Construction & Structure</h3>
-              <div className="grid sm:grid-cols-3 gap-4">
+            {/* Normal / Required Technical Specs */}
+            <div className="grid sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Fiber Composition *</label>
                   <input 
@@ -655,117 +714,6 @@ export default function NewSamplePage() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Weave Type</label>
-                  <select 
-                    name="weaveType" 
-                    value={formData.weaveType} 
-                    onChange={handleChange}
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white transition-all"
-                  >
-                    <option value="">-- None / N/A --</option>
-                    <option>Plain Weave</option>
-                    <option>Twill</option>
-                    <option>Satin</option>
-                    <option>Jacquard</option>
-                    <option>Dobby</option>
-                    <option>Canvas</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Knit Type</label>
-                  <select 
-                    name="knitType" 
-                    value={formData.knitType} 
-                    onChange={handleChange}
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white transition-all"
-                  >
-                    <option value="">-- None / N/A --</option>
-                    <option>Jersey</option>
-                    <option>Rib</option>
-                    <option>Interlock</option>
-                    <option>Pique</option>
-                    <option>Fleece</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Yarn Count (e.g. 30s/1)</label>
-                  <input 
-                    type="text" 
-                    name="yarnCount" 
-                    value={formData.yarnCount} 
-                    onChange={handleChange}
-                    placeholder="" 
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Yarn Type</label>
-                  <select 
-                    name="yarnType" 
-                    value={formData.yarnType} 
-                    onChange={handleChange}
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white transition-all"
-                  >
-                    <option value="">-- Select --</option>
-                    <option>Ring Spun</option>
-                    <option>Open End</option>
-                    <option>Carded</option>
-                    <option>Combed</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Fabric Construction (Ends x Picks)</label>
-                  <input 
-                    type="text" 
-                    name="fabricConstruction" 
-                    value={formData.fabricConstruction} 
-                    onChange={handleChange}
-                    placeholder="" 
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Pattern / Structure</label>
-                  <input 
-                    type="text" 
-                    name="pattern" 
-                    value={formData.pattern} 
-                    onChange={handleChange}
-                    placeholder="" 
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Finish / Finish Type</label>
-                  <select 
-                    name="finishType" 
-                    value={formData.finishType} 
-                    onChange={handleChange}
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white transition-all"
-                  >
-                    <option>None</option>
-                    <option>Softened</option>
-                    <option>Mercerized</option>
-                    <option>Brushed</option>
-                    <option>Anti-Shrink</option>
-                    <option>Water Repellent</option>
-                    <option>Flame Retardant</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Subsection B: Color & Dye Specs */}
-            <div className="space-y-4">
-              <h3 className="text-xs font-mono uppercase tracking-widest text-brand-teal font-black border-b border-white/5 pb-1">2. Color & Dye Calibration</h3>
-              <div className="grid sm:grid-cols-3 gap-4">
-                <div>
                   <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Color Description</label>
                   <input 
                     type="text" 
@@ -790,120 +738,6 @@ export default function NewSamplePage() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Buyer Color Reference</label>
-                  <input 
-                    type="text" 
-                    name="colorRef" 
-                    value={formData.colorRef} 
-                    onChange={handleChange}
-                    placeholder="" 
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Wash Treatment</label>
-                  <input 
-                    type="text" 
-                    name="washTreatment" 
-                    value={formData.washTreatment} 
-                    onChange={handleChange}
-                    placeholder="" 
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Dye Lot Number</label>
-                  <input 
-                    type="text" 
-                    name="dyeLot" 
-                    value={formData.dyeLot} 
-                    onChange={handleChange}
-                    placeholder="" 
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Color Approval Status</label>
-                  <select 
-                    name="colorApprovalStatus" 
-                    value={formData.colorApprovalStatus} 
-                    onChange={handleChange}
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white transition-all"
-                  >
-                    <option value="pending_lab_dip">Pending Lab Dip</option>
-                    <option value="lab_dip_submitted">Lab Dip Submitted</option>
-                    <option value="shade_approved">Shade Approved</option>
-                    <option value="shade_rejected">Shade Rejected</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Subsection C: Dimensional Specs */}
-            <div className="space-y-4">
-              <h3 className="text-xs font-mono uppercase tracking-widest text-brand-teal font-black border-b border-white/5 pb-1">3. Dimensional Tolerances</h3>
-              <div className="grid sm:grid-cols-4 gap-4">
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Fabric Width</label>
-                  <input 
-                    type="text" 
-                    name="width" 
-                    value={formData.width} 
-                    onChange={handleChange}
-                    placeholder="" 
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Shrinkage Warp (%)</label>
-                  <input 
-                    type="number" 
-                    step="0.1"
-                    name="shrinkageWarp" 
-                    value={formData.shrinkageWarp} 
-                    onChange={handleChange}
-                    placeholder="" 
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Shrinkage Weft (%)</label>
-                  <input 
-                    type="number" 
-                    step="0.1"
-                    name="shrinkageWeft" 
-                    value={formData.shrinkageWeft} 
-                    onChange={handleChange}
-                    placeholder="" 
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Stretch Percent (%)</label>
-                  <input 
-                    type="number" 
-                    step="0.1"
-                    name="stretchPercent" 
-                    value={formData.stretchPercent} 
-                    onChange={handleChange}
-                    placeholder="" 
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Subsection D: Supply Chain Specs */}
-            <div className="space-y-4">
-              <h3 className="text-xs font-mono uppercase tracking-widest text-brand-teal font-black border-b border-white/5 pb-1">4. Supply Chain & Supplier</h3>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
                   <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Material Supplier (Vendor)</label>
                   <select 
                     name="vendorId" 
@@ -917,19 +751,248 @@ export default function NewSamplePage() {
                     ))}
                   </select>
                 </div>
+            </div>
+            
+            <div>
+              <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Technical Notes</label>
+              <textarea 
+                name="internalNotes" 
+                value={formData.internalNotes} 
+                onChange={handleChange}
+                rows={3}
+                placeholder=""
+                className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white placeholder-white/20 font-sans"
+              />
+            </div>
 
-                <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Supplier Batch Info / Lot ID</label>
-                  <input 
-                    type="text" 
-                    name="supplierBatch" 
-                    value={formData.supplierBatch} 
-                    onChange={handleChange}
-                    placeholder="" 
-                    className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
-                  />
+            <div className="mt-8 pt-6 border-t border-white/5">
+              <button 
+                type="button"
+                onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
+                className="flex items-center gap-2 text-brand-teal text-xs font-bold uppercase tracking-widest mb-6 hover:text-white transition-colors"
+              >
+                {isAdvancedOpen ? '▼ Hide' : '▶ Show'} Advanced Technical Specifications
+              </button>
+              
+              {isAdvancedOpen && (
+                <div className="space-y-8 animate-in fade-in slide-in-from-top-2 duration-300">
+                  {/* Advanced: Construction */}
+                  <div className="space-y-4">
+                    <h3 className="text-xs font-mono uppercase tracking-widest text-brand-teal font-black border-b border-white/5 pb-1">Construction & Structure</h3>
+                    <div className="grid sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Weave Type</label>
+                        <select 
+                          name="weaveType" 
+                          value={formData.weaveType} 
+                          onChange={handleChange}
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white transition-all"
+                        >
+                          <option value="">-- None / N/A --</option>
+                          <option>Plain Weave</option>
+                          <option>Twill</option>
+                          <option>Satin</option>
+                          <option>Jacquard</option>
+                          <option>Dobby</option>
+                          <option>Canvas</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Knit Type</label>
+                        <select 
+                          name="knitType" 
+                          value={formData.knitType} 
+                          onChange={handleChange}
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white transition-all"
+                        >
+                          <option value="">-- None / N/A --</option>
+                          <option>Jersey</option>
+                          <option>Rib</option>
+                          <option>Interlock</option>
+                          <option>Pique</option>
+                          <option>Fleece</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Yarn Count (e.g. 30s/1)</label>
+                        <input 
+                          type="text" 
+                          name="yarnCount" 
+                          value={formData.yarnCount} 
+                          onChange={handleChange}
+                          placeholder="" 
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Yarn Type</label>
+                        <select 
+                          name="yarnType" 
+                          value={formData.yarnType} 
+                          onChange={handleChange}
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white transition-all"
+                        >
+                          <option value="">-- Select --</option>
+                          <option>Ring Spun</option>
+                          <option>Open End</option>
+                          <option>Carded</option>
+                          <option>Combed</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Fabric Construction (Ends x Picks)</label>
+                        <input 
+                          type="text" 
+                          name="fabricConstruction" 
+                          value={formData.fabricConstruction} 
+                          onChange={handleChange}
+                          placeholder="" 
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Pattern / Structure</label>
+                        <input 
+                          type="text" 
+                          name="pattern" 
+                          value={formData.pattern} 
+                          onChange={handleChange}
+                          placeholder="" 
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Finish / Finish Type</label>
+                        <select 
+                          name="finishType" 
+                          value={formData.finishType} 
+                          onChange={handleChange}
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none text-white transition-all"
+                        >
+                          <option>None</option>
+                          <option>Softened</option>
+                          <option>Mercerized</option>
+                          <option>Brushed</option>
+                          <option>Anti-Shrink</option>
+                          <option>Water Repellent</option>
+                          <option>Flame Retardant</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Advanced: Color & Dye */}
+                  <div className="space-y-4">
+                    <h3 className="text-xs font-mono uppercase tracking-widest text-brand-teal font-black border-b border-white/5 pb-1">Color & Dye</h3>
+                    <div className="grid sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Wash Treatment</label>
+                        <input 
+                          type="text" 
+                          name="washTreatment" 
+                          value={formData.washTreatment} 
+                          onChange={handleChange}
+                          placeholder="" 
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Dye Lot Number</label>
+                        <input 
+                          type="text" 
+                          name="dyeLot" 
+                          value={formData.dyeLot} 
+                          onChange={handleChange}
+                          placeholder="" 
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Advanced: Dimensions */}
+                  <div className="space-y-4">
+                    <h3 className="text-xs font-mono uppercase tracking-widest text-brand-teal font-black border-b border-white/5 pb-1">Dimensions</h3>
+                    <div className="grid sm:grid-cols-4 gap-4">
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Fabric Width</label>
+                        <input 
+                          type="text" 
+                          name="width" 
+                          value={formData.width} 
+                          onChange={handleChange}
+                          placeholder="" 
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Shrinkage Warp (%)</label>
+                        <input 
+                          type="number" 
+                          step="0.1"
+                          name="shrinkageWarp" 
+                          value={formData.shrinkageWarp} 
+                          onChange={handleChange}
+                          placeholder="" 
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Shrinkage Weft (%)</label>
+                        <input 
+                          type="number" 
+                          step="0.1"
+                          name="shrinkageWeft" 
+                          value={formData.shrinkageWeft} 
+                          onChange={handleChange}
+                          placeholder="" 
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Stretch Percent (%)</label>
+                        <input 
+                          type="number" 
+                          step="0.1"
+                          name="stretchPercent" 
+                          value={formData.stretchPercent} 
+                          onChange={handleChange}
+                          placeholder="" 
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Advanced: Supply Chain */}
+                  <div className="space-y-4">
+                    <h3 className="text-xs font-mono uppercase tracking-widest text-brand-teal font-black border-b border-white/5 pb-1">Supply Chain</h3>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Supplier Batch Info / Lot ID</label>
+                        <input 
+                          type="text" 
+                          name="supplierBatch" 
+                          value={formData.supplierBatch} 
+                          onChange={handleChange}
+                          placeholder="" 
+                          className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
@@ -945,7 +1008,7 @@ export default function NewSamplePage() {
               onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
-              onClick={() => document.getElementById('file-upload-input')?.click()}
+              onClick={() => document.getElementById('file-upload')?.click()}
               className={`border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer group flex flex-col items-center justify-center ${
                 isDragging 
                   ? 'border-brand-teal bg-brand-teal/5 text-brand-teal' 
@@ -953,10 +1016,10 @@ export default function NewSamplePage() {
               }`}
             >
               <input 
-                id="file-upload-input"
+                id="file-upload"
                 type="file" 
                 multiple 
-                onChange={(e) => e.target.files && simulateFileUpload(e.target.files)}
+                onChange={(e) => e.target.files && handleFileUpload(e.target.files)}
                 className="hidden" 
               />
               <Upload className={`w-8 h-8 mx-auto mb-2 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:text-brand-teal ${
@@ -1024,34 +1087,9 @@ export default function NewSamplePage() {
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Assigned Team Member</label>
-                <select 
-                  name="userId" 
-                  value={formData.userId} 
-                  onChange={handleChange}
-                  className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none text-white transition-all"
-                >
-                  <option value="">-- Unassigned --</option>
-                  {teamMembers.map(member => (
-                    <option key={member.id} value={member.id}>{member.name} ({(member.role || 'coordinator').toUpperCase()})</option>
-                  ))}
-                </select>
-              </div>
+              
 
-              <div>
-                <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Approval Workflow</label>
-                <select 
-                  name="approvalWorkflow" 
-                  value={formData.approvalWorkflow} 
-                  onChange={handleChange}
-                  className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none text-white transition-all"
-                >
-                  <option>Standard 3-Step (Internal → QA → Client)</option>
-                  <option>Fast-Track Client (Direct submission)</option>
-                  <option>5-Step QA and Compliance (Strict laboratory testing)</option>
-                </select>
-              </div>
+              
 
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Target Deadline</label>
@@ -1082,18 +1120,7 @@ export default function NewSamplePage() {
                 </div>
               </div>
 
-              <div className="col-span-2">
-                <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Internal Technical Notes</label>
-                <textarea 
-                  name="internalNotes" 
-                  value={formData.internalNotes} 
-                  onChange={handleChange}
-                  rows={4}
-                  placeholder=""
-                  className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white placeholder-white/20 font-sans"
-                />
               </div>
-            </div>
           </div>
 
           {/* SECTION 5: Initial Comments */}

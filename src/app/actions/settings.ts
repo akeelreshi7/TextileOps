@@ -11,8 +11,8 @@ import {
   DEFAULT_COMPANY_SETTINGS
 } from "@/types/settings";
 import crypto from "crypto";
-import { PlanService } from "@/server/services/plan.service";
-import { sendInvitationEmail } from "@/lib/email";
+import { PlanGuard } from "@/server/services/plan-guard";
+import { sendTeamInvitationEmail } from "@/lib/email";
 
 /**
  * Utility to verify user has admin permissions
@@ -125,7 +125,11 @@ export async function getCompanyTeam() {
   }
 
   return prisma.user.findMany({
-    where: { companyId: session.user.companyId },
+    where: { 
+      companyId: session.user.companyId,
+      clientId: null,
+      vendorId: null
+    },
     select: {
       id: true,
       name: true,
@@ -145,8 +149,8 @@ export async function inviteUser(email: string, name: string, role: string) {
   const session = await verifyAdmin();
   const companyId = session.user.companyId!;
 
-  // Check seat limit limit check
-  await PlanService.checkSeatLimit(companyId);
+  // Check seat limit + workspace writable
+  await PlanGuard.assertCanInviteUser(companyId);
 
   const existing = await prisma.user.findUnique({
     where: { email }
@@ -179,7 +183,14 @@ export async function inviteUser(email: string, name: string, role: string) {
   try {
     const company = await prisma.company.findUnique({ where: { id: companyId }, select: { name: true } });
     const companyName = company?.name || 'your organization';
-    await sendInvitationEmail(email, role, companyName);
+    const appDomain = process.env.NEXTAUTH_URL || "http://app.localhost:3000";
+    await sendTeamInvitationEmail(
+      email, 
+      role, 
+      companyName, 
+      session.user.name || "Admin", 
+      `${appDomain}/login`
+    );
   } catch (error) {
     console.error("Failed to send invitation email from settings:", error);
   }
@@ -287,11 +298,8 @@ export async function generateApiKey(name: string, scopes: string[]) {
   const session = await verifyAdmin();
   const companyId = session.user.companyId!;
 
-  // Check API Key generation feature limit check
-  const hasApiAccess = await PlanService.checkFeatureAccess(companyId, "apiAccess");
-  if (!hasApiAccess) {
-    throw new Error("API Key generation is only available on the Enterprise plan. Please upgrade your plan.");
-  }
+  // Check API Key generation feature limit
+  await PlanGuard.assertFeature(companyId, "apiAccess");
 
   // Generate unique prefix and random entropy
   const rawKey = `top_live_${crypto.randomBytes(24).toString("hex")}`;

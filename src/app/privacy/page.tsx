@@ -316,6 +316,7 @@ export default function PrivacyPage() {
                 <li><Link href="/#product" className="hover:text-brand-teal">Overview</Link></li>
                 <li><Link href="/#features" className="hover:text-brand-teal">Features</Link></li>
                 <li><Link href="/pricing" className="hover:text-brand-teal">Pricing</Link></li>
+                <li><Link href="/free-trial" className="hover:text-brand-teal">Free Trial</Link></li>
                 <li><Link href="/#demo" className="hover:text-brand-teal">Demo</Link></li>
               </ul>
             </div>
@@ -331,6 +332,7 @@ export default function PrivacyPage() {
               <ul className="space-y-4 text-text-muted text-sm">
                 <li><Link href="/privacy" className="text-brand-teal">Privacy</Link></li>
                 <li><Link href="/terms" className="hover:text-brand-teal">Terms</Link></li>
+                <li><Link href="/refund-policy" className="hover:text-brand-teal">Refund Policy</Link></li>
               </ul>
             </div>
           </div>

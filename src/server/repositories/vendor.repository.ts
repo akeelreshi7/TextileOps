@@ -24,6 +24,8 @@ export const VendorRepository = {
       include: {
         coordinator: true,
         tasks: true,
+        documents: true,
+        users: true,
         samples: {
           include: {
             project: true,

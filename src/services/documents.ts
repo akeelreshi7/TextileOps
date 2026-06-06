@@ -49,12 +49,10 @@ export const documentsService = {
     return response.json();
   },
 
-  // ─── R2 Upload (Presigned Flow) ─────────────────────────────────
+  // ─── Direct Multipart Upload (Server Bypasses CORS) ─────────────
   /**
-   * Full upload flow:
-   * 1. Request presigned URL from /api/upload
-   * 2. Upload file directly to R2 via presigned URL
-   * 3. Confirm upload via /api/upload/confirm to create DB record
+   * Upload file via Next.js API using multipart/form-data.
+   * This avoids Cloudflare R2 CORS issues because the server performs the upload.
    *
    * @param file - File object from input or drag-drop
    * @param metadata - Additional metadata (type, visibility, projectId, etc.)
@@ -70,56 +68,34 @@ export const documentsService = {
       approvalId?: string;
       revisionId?: string;
       vendorId?: string;
+      taskId?: string;
     } = {}
   ): Promise<any> {
-    // Step 1: Get presigned upload URL
-    const presignResponse = await fetch("/api/upload", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        filename: file.name,
-        contentType: file.type,
-        sizeBytes: file.size,
-      }),
+    const headers: Record<string, string> = {
+      "X-File-Name": file.name,
+      "X-File-Type": file.type,
+      "X-File-Size": file.size.toString(),
+    };
+
+    // Append metadata to headers
+    Object.entries(metadata).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        headers[`X-Meta-${key}`] = value as string;
+      }
     });
 
-    if (!presignResponse.ok) {
-      const err = await presignResponse.json();
-      throw new Error(err.error || "Failed to get upload URL");
-    }
-
-    const { uploadUrl, r2Key, bucket } = await presignResponse.json();
-
-    // Step 2: Upload directly to R2 via presigned URL
-    const uploadResponse = await fetch(uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Type": file.type },
+    const response = await fetch("/api/upload/direct", {
+      method: "POST",
+      headers,
       body: file,
     });
 
-    if (!uploadResponse.ok) {
-      throw new Error("Failed to upload file to storage");
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error || "Failed to upload file");
     }
 
-    // Step 3: Confirm upload and create DB record
-    const confirmResponse = await fetch("/api/upload/confirm", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        r2Key,
-        filename: file.name,
-        contentType: file.type,
-        sizeBytes: file.size,
-        ...metadata,
-      }),
-    });
-
-    if (!confirmResponse.ok) {
-      const err = await confirmResponse.json();
-      throw new Error(err.error || "Failed to confirm upload");
-    }
-
-    return confirmResponse.json();
+    return response.json();
   },
 
   // ─── Signed Download URL ────────────────────────────────────────

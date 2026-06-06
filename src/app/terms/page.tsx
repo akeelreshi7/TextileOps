@@ -39,713 +39,348 @@ export default function TermsPage() {
   // Define the 29 sections of the Terms of Service
   const SECTIONS: TermSection[] = [
     {
-      id: "about",
+      id: "about-textileops",
       num: 1,
       title: "About TextileOps",
-      tldr: "TextileOps is a cloud-based operational workflow platform for textile manufacturing, owned and operated by Archenos.",
-      keywords: ["project", "workflow", "revision", "archenos", "analytics", "collaboration", "api", "reporting", "export", "dashboard"],
-      searchContent: "TextileOps is a cloud-based operational workflow and manufacturing coordination platform designed for textile manufacturers, sourcing companies, production coordinators, vendors, suppliers, quality assurance teams, operational departments, and related businesses. Project management approval workflows revision and version control systems operational task coordination manufacturing document management audit logging workflow tracking analytics operational reporting vendor client collaboration portals notifications workflow automation apis integrations file storage operational exports team collaboration systems.",
+      tldr: "About TextileOps terms and conditions.",
+      keywords: ["about", "textileops"],
+      searchContent: "TextileOps is a softwareasaservice platform designed to help textile manufacturers sourcing companies buying houses mills and production teams manage  Samples and specifications  Buyer approvals  Revisions and version control  Production orders  Vendor collaboration  Documents and technical files  Tasks and workflow management  Reporting and analytics  Audit logs and operational records TextileOps is operated by Archenos",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            TextileOps is a cloud-based operational workflow and manufacturing coordination platform designed for textile manufacturers, sourcing companies, production coordinators, vendors, suppliers, quality assurance teams, operational departments, and related businesses.
-          </p>
-          <p className="leading-relaxed font-semibold text-white">The Services may include:</p>
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-text-secondary pl-2 border-l-2 border-brand-teal/30">
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              Project management
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              Approval workflows
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              Revision and version control
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              Operational task coordination
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              Manufacturing document management
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              Audit logging and tracking
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              Analytics and reporting
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              Vendor and client collaboration
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              Notifications and automation
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              APIs and integrations
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              File storage and exports
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              Team collaboration systems
-            </li>
+          <p className="leading-relaxed text-text-secondary">TextileOps is a software-as-a-service platform designed to help textile manufacturers, sourcing companies, buying houses, mills, and production teams manage:</p>
+          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
+            <li>Samples and specifications</li>
+            <li>Buyer approvals</li>
+            <li>Revisions and version control</li>
+            <li>Production orders</li>
+            <li>Vendor collaboration</li>
+            <li>Documents and technical files</li>
+            <li>Tasks and workflow management</li>
+            <li>Reporting and analytics</li>
+            <li>Audit logs and operational records</li>
           </ul>
-          <p className="leading-relaxed mt-4">
-            TextileOps is operated by <a href="https://www.archenos.com" target="_blank" rel="noopener noreferrer" className="text-brand-teal hover:text-brand-teal-hover transition-colors font-bold inline-flex items-center gap-1">Archenos <ArrowUpRight className="w-3.5 h-3.5" /></a>.
-          </p>
+          <p className="leading-relaxed text-text-secondary">TextileOps is operated by Archenos.</p>
         </div>
       )
     },
     {
-      id: "eligibility",
+      id: "account-registration",
       num: 2,
-      title: "Eligibility",
-      tldr: "You must have the legal capacity and authority to bind your organization to these Terms.",
-      keywords: ["eligible", "binding", "authority", "laws", "organization", "corporate"],
-      searchContent: "You may use the Services only if: You are legally capable of entering into a binding agreement. You are authorized to act on behalf of your organization or business. Your use of the Services complies with all applicable laws and regulations. By using TextileOps on behalf of an organization, you represent and warrant that you have authority to bind that organization to these Terms.",
+      title: "Account Registration",
+      tldr: "Account Registration terms and conditions.",
+      keywords: ["account", "registration"],
+      searchContent: "To use TextileOps you must create an account or be invited by an authorized organization You agree to  Provide accurate information  Keep credentials secure  Maintain updated contact information  Accept responsibility for activities performed under your account You are responsible for all actions performed through your account",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">You may use the Services only if:</p>
+          <p className="leading-relaxed text-text-secondary">To use TextileOps, you must create an account or be invited by an authorized organization.</p>
+          <p className="leading-relaxed text-text-secondary">You agree to:</p>
           <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>You are legally capable of entering into a binding agreement.</li>
-            <li>You are authorized to act on behalf of your organization or business.</li>
-            <li>Your use of the Services complies with all applicable laws and regulations.</li>
+            <li>Provide accurate information</li>
+            <li>Keep credentials secure</li>
+            <li>Maintain updated contact information</li>
+            <li>Accept responsibility for activities performed under your account</li>
           </ul>
-          <p className="leading-relaxed mt-2 text-sm text-text-muted">
-            By using TextileOps on behalf of an organization, you represent and warrant that you have authority to bind that organization to these Terms.
-          </p>
+          <p className="leading-relaxed text-text-secondary">You are responsible for all actions performed through your account.</p>
         </div>
       )
     },
     {
-      id: "organizational-accounts",
+      id: "organization-accounts",
       num: 3,
-      title: "Organizational Accounts",
-      tldr: "Organizations are fully responsible for workspace security, user permissions, and all activities under their account.",
-      keywords: ["workspaces", "security", "permissions", "roles", "employee", "contractor", "compliance"],
-      searchContent: "Organizations may create operational workspaces within TextileOps. Organizations are responsible for: Maintaining account security Managing user permissions and roles Monitoring authorized access Ensuring compliance with internal operational policies All activities performed under their workspace. Organizations remain fully responsible for actions performed by employees, contractors, vendors, clients, coordinators, or invited users within their workspace.",
+      title: "Organization Accounts",
+      tldr: "Organization Accounts terms and conditions.",
+      keywords: ["organization", "accounts"],
+      searchContent: "Organizations may invite  Team members  Clients  Buyers  Vendors  External collaborators Organizations are responsible for managing permissions and access rights for users invited under their workspace",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            Organizations may create operational workspaces within TextileOps.
-          </p>
-          <p className="leading-relaxed font-semibold text-white">Organizations are responsible for:</p>
+          <p className="leading-relaxed text-text-secondary">Organizations may invite:</p>
           <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>Maintaining account security and access control.</li>
-            <li>Managing user permissions, seats, and roles dynamically.</li>
-            <li>Monitoring authorized access to protect sensitive manufacturing details.</li>
-            <li>Ensuring compliance with internal organizational policies and standards.</li>
-            <li>All activities performed under their created workspace.</li>
+            <li>Team members</li>
+            <li>Clients</li>
+            <li>Buyers</li>
+            <li>Vendors</li>
+            <li>External collaborators</li>
           </ul>
-          <p className="leading-relaxed text-sm bg-navy-800 border border-white/5 rounded-lg p-3 text-text-secondary italic">
-            Organizations remain fully responsible for actions performed by employees, contractors, vendors, clients, coordinators, or invited users within their workspace.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "user-accounts",
-      num: 4,
-      title: "User Accounts & Security",
-      tldr: "Keep your credentials secure. Immediately notify us of any compromise. We reserve the right to suspend accounts.",
-      keywords: ["login", "credentials", "passwords", "api keys", "tokens", "unauthorized", "compromise", "suspend", "security"],
-      searchContent: "You are responsible for maintaining the confidentiality of: Login credentials Passwords API keys Authentication tokens Access devices. You agree to immediately notify Archenos if you suspect: Unauthorized access Credential compromise Suspicious activity Security vulnerabilities. Archenos reserves the right to suspend, restrict, or terminate access where security risks or suspicious activity are detected.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            You are responsible for maintaining the confidentiality of login credentials, passwords, API keys, authentication tokens, and access devices.
-          </p>
-          <p className="leading-relaxed">
-            You agree to immediately notify Archenos if you suspect:
-          </p>
-          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>Unauthorized access to your user account or workspace.</li>
-            <li>Credential compromise or password leaks.</li>
-            <li>Suspicious activity within your operational workflows.</li>
-            <li>Security vulnerabilities in our API or dashboards.</li>
-          </ul>
-          <p className="leading-relaxed text-brand-teal text-sm font-semibold">
-            Archenos reserves the right to suspend, restrict, or terminate access where security risks or suspicious activity are detected.
-          </p>
+          <p className="leading-relaxed text-text-secondary">Organizations are responsible for managing permissions and access rights for users invited under their workspace.</p>
         </div>
       )
     },
     {
       id: "subscription-plans",
-      num: 5,
+      num: 4,
       title: "Subscription Plans",
-      tldr: "We offer multiple subscription tiers with varying features, limits, and pricing which may change over time.",
-      keywords: ["billing", "pricing", "plans", "seats", "features", "storage", "modules", "integrations"],
-      searchContent: "TextileOps may offer multiple subscription plans with varying: Operational modules Storage limits Member or seat limits Integrations API access Reporting capabilities Automation features Support levels Portal access. Features and pricing may change over time. Certain features may only be available on higher-tier subscription plans.",
+      tldr: "Subscription Plans terms and conditions.",
+      keywords: ["subscription", "plans"],
+      searchContent: "Certain features require an active subscription Plans may include limitations relating to  User seats  Storage capacity  Active projects  Sample volume  Approval volume  Vendor access  Reporting capabilities  API access  Integrations Feature availability varies by subscription tier",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            TextileOps may offer multiple subscription plans with varying operational modules, storage limits, member or seat limits, integrations, API access, reporting capabilities, automation features, support levels, and portal access.
-          </p>
-          <p className="leading-relaxed text-text-secondary">
-            Features and pricing may change over time. Certain premium features or integrations may only be available on higher-tier subscription plans.
-          </p>
+          <p className="leading-relaxed text-text-secondary">Certain features require an active subscription.</p>
+          <p className="leading-relaxed text-text-secondary">Plans may include limitations relating to:</p>
+          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
+            <li>User seats</li>
+            <li>Storage capacity</li>
+            <li>Active projects</li>
+            <li>Sample volume</li>
+            <li>Approval volume</li>
+            <li>Vendor access</li>
+            <li>Reporting capabilities</li>
+            <li>API access</li>
+            <li>Integrations</li>
+          </ul>
+          <p className="leading-relaxed text-text-secondary">Feature availability varies by subscription tier.</p>
         </div>
       )
     },
     {
       id: "free-trial",
-      num: 6,
+      num: 5,
       title: "Free Trial",
-      tldr: "Trials typically last 14 days and may automatically transition to paid subscriptions unless canceled.",
-      keywords: ["free trial", "14 days", "cancel", "credit card", "automatic renewal", "limitations"],
-      searchContent: "TextileOps may provide limited free trials for eligible organizations. Unless otherwise specified: Free trials last for 14 calendar days. A valid payment method may be required to activate a trial. Trial accounts may contain storage, export, automation, API, or member limitations. Trial eligibility may be restricted to one organization or one user. If you do not cancel before the trial period expires, your selected subscription may automatically begin and your payment method may be charged accordingly. You are solely responsible for canceling before the trial ends if you do not wish to continue using the Services.",
+      tldr: "Free Trial terms and conditions.",
+      keywords: ["free", "trial"],
+      searchContent: "TextileOps may offer a limited free trial Trial eligibility duration and feature availability may be modified or withdrawn at any time Organizations are limited to a single free trial unless otherwise approved by Archenos We reserve the right to suspend or terminate accounts created to abuse trial programs",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            TextileOps may provide limited free trials for eligible organizations. Unless otherwise specified:
-          </p>
-          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>Free trials last for <strong className="text-white">14 calendar days</strong>.</li>
-            <li>A valid payment method may be required to activate a trial.</li>
-            <li>Trial accounts may contain storage, export, automation, API, or member limitations.</li>
-            <li>Trial eligibility may be restricted to one organization or one user.</li>
-          </ul>
-          <p className="leading-relaxed text-sm bg-brand-teal/10 border border-brand-teal/20 rounded-lg p-3 text-text-secondary">
-            <strong>Warning:</strong> If you do not cancel before the trial period expires, your selected subscription may automatically begin and your payment method may be charged. You are solely responsible for canceling before the trial ends.
-          </p>
+          <p className="leading-relaxed text-text-secondary">TextileOps may offer a limited free trial.</p>
+          <p className="leading-relaxed text-text-secondary">Trial eligibility, duration, and feature availability may be modified or withdrawn at any time.</p>
+          <p className="leading-relaxed text-text-secondary">Organizations are limited to a single free trial unless otherwise approved by Archenos.</p>
+          <p className="leading-relaxed text-text-secondary">We reserve the right to suspend or terminate accounts created to abuse trial programs.</p>
         </div>
       )
     },
     {
-      id: "billing-payments",
+      id: "payments",
+      num: 6,
+      title: "Payments",
+      tldr: "Payments terms and conditions.",
+      keywords: ["payments"],
+      searchContent: "Payments are processed through Paddle and its authorized payment partners By subscribing you authorize recurring charges for  Subscription fees  Addons  Usagebased charges  Applicable taxes Failure to maintain valid payment information may result in suspension or termination of access",
+      content: (
+        <div className="space-y-4">
+          <p className="leading-relaxed text-text-secondary">Payments are processed through Paddle and its authorized payment partners.</p>
+          <p className="leading-relaxed text-text-secondary">By subscribing, you authorize recurring charges for:</p>
+          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
+            <li>Subscription fees</li>
+            <li>Add-ons</li>
+            <li>Usage-based charges</li>
+            <li>Applicable taxes</li>
+          </ul>
+          <p className="leading-relaxed text-text-secondary">Failure to maintain valid payment information may result in suspension or termination of access.</p>
+        </div>
+      )
+    },
+    {
+      id: "data-ownership",
       num: 7,
-      title: "Billing & Payments",
-      tldr: "Subscriptions are billed on a recurring basis. Failure to complete payments will restrict access or suspend your workspace.",
-      keywords: ["recurring", "billing cycle", "card", "tax", "taxes", "renewals", "suspension", "overage", "storage", "seats"],
-      searchContent: "Subscriptions are billed on a recurring basis according to the selected billing cycle. By subscribing to TextileOps, you authorize TextileOps, Archenos, and its payment providers to charge your selected payment method for: Subscription renewals Applicable taxes Usage overages Additional storage Additional seats or members Add-on services Other authorized charges. Failure to complete payment may result in: Restricted access Workspace suspension Loss of features Account termination. All prices are exclusive of applicable taxes unless otherwise stated.",
+      title: "Data Ownership",
+      tldr: "Data Ownership terms and conditions.",
+      keywords: ["data", "ownership"],
+      searchContent: "You retain ownership of data uploaded to TextileOps This includes  Samples  Specifications  Documents  Production records  Vendor records  Client records  Approval records You grant Archenos a limited license to process store transmit back up and display such data solely to operate and improve the Services",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            Subscriptions are billed on a recurring basis according to the selected billing cycle. By subscribing, you authorize us to charge your payment method for:
-          </p>
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-text-secondary pl-2 border-l-2 border-brand-teal/30">
-            <li>• Subscription renewals</li>
-            <li>• Applicable taxes</li>
-            <li>• Usage overages</li>
-            <li>• Additional storage</li>
-            <li>• Additional seats or members</li>
-            <li>• Add-on services</li>
+          <p className="leading-relaxed text-text-secondary">You retain ownership of data uploaded to TextileOps.</p>
+          <p className="leading-relaxed text-text-secondary">This includes:</p>
+          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
+            <li>Samples</li>
+            <li>Specifications</li>
+            <li>Documents</li>
+            <li>Production records</li>
+            <li>Vendor records</li>
+            <li>Client records</li>
+            <li>Approval records</li>
           </ul>
-          <p className="leading-relaxed text-text-secondary mt-2">
-            Failure to complete payment may result in restricted access, workspace suspension, loss of features, or account termination. All prices are exclusive of applicable taxes unless otherwise stated.
-          </p>
+          <p className="leading-relaxed text-text-secondary">You grant Archenos a limited license to process, store, transmit, back up, and display such data solely to operate and improve the Services.</p>
         </div>
       )
     },
     {
-      id: "payment-providers",
+      id: "client-vendor-portals",
       num: 8,
-      title: "Payment Providers",
-      tldr: "Payments are securely processed via Paddle. We do not store complete payment card data.",
-      keywords: ["paddle", "credit card", "security", "privacy policy", "processor"],
-      searchContent: "Payments for TextileOps are processed through third-party payment providers including Paddle and its associated infrastructure partners. Your use of payment systems may also be governed by the terms and privacy policies of Paddle. Archenos does not directly store complete payment card information.",
+      title: "Client & Vendor Portals",
+      tldr: "Client & Vendor Portals terms and conditions.",
+      keywords: ["client", "vendor", "portals"],
+      searchContent: "Organizations may invite clients and vendors to dedicated TextileOps portals Organizations are solely responsible for  Selecting invitees  Managing permissions  Determining which information is shared Archenos is not responsible for information intentionally shared with third parties through portal access",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            Payments for TextileOps are processed through third-party payment providers including{' '}
-            <a href="https://www.paddle.com?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" className="text-brand-teal hover:underline inline-flex items-center gap-1">Paddle <ArrowUpRight className="w-3 h-3" /></a>{' '}
-            and its associated infrastructure partners.
-          </p>
-          <p className="leading-relaxed text-text-secondary">
-            Your use of payment systems may also be governed by the terms and privacy policies of Paddle.
-          </p>
-          <p className="leading-relaxed text-sm text-text-muted mt-2">
-            Archenos does not directly store complete payment card information.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "refund-policy",
-      num: 9,
-      title: "Refund Policy",
-      tldr: "Payments are generally non-refundable. Exceptional refund cases are reviewed at Archenos's sole discretion.",
-      keywords: ["refunds", "non-refundable", "exceptional", "duplicate charge", "renewal error", "annual subscription"],
-      searchContent: "Due to the nature of digital operational software services, subscription payments are generally non-refundable once a billing cycle has started. However, TextileOps may review refund requests on a case-by-case basis under exceptional circumstances, including: Duplicate charges Accidental renewals Billing errors Significant technical failures preventing reasonable platform usage. Refund decisions remain at the sole discretion of Archenos except where refunds are required by applicable law. Annual subscriptions may be eligible for limited prorated refund consideration depending on: Workspace activity Storage consumption Generated exports Operational usage Integrations utilized Number of active members.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            Due to the nature of digital operational software services, subscription payments are generally non-refundable once a billing cycle has started.
-          </p>
-          <p className="leading-relaxed text-text-secondary">
-            However, we may review refund requests on a case-by-case basis under exceptional circumstances, including:
-          </p>
+          <p className="leading-relaxed text-text-secondary">Organizations may invite clients and vendors to dedicated TextileOps portals.</p>
+          <p className="leading-relaxed text-text-secondary">Organizations are solely responsible for:</p>
           <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>Duplicate charges or billing errors.</li>
-            <li>Accidental subscription renewals.</li>
-            <li>Significant technical failures preventing reasonable platform usage.</li>
+            <li>Selecting invitees</li>
+            <li>Managing permissions</li>
+            <li>Determining which information is shared</li>
           </ul>
-          <p className="leading-relaxed">
-            Annual subscriptions may be eligible for limited prorated refund consideration depending on workspace activity, storage consumption, generated exports, and integrations utilized.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "cancellation",
-      num: 10,
-      title: "Cancellation",
-      tldr: "Cancel anytime to stop recurring charges. Access remains active until the end of your billing cycle.",
-      keywords: ["cancel", "subscription", "billing cycle", "terminate", "retention", "deactivate"],
-      searchContent: "You may cancel your subscription at any time through your account settings or billing portal. Upon cancellation: Your subscription remains active until the end of the billing period. Future recurring billing stops. Certain features may become inaccessible after expiration. Archenos may retain operational records, backups, audit logs, or archived data for compliance, recovery, security, or legal purposes.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            You may cancel your subscription at any time through your account settings or billing portal.
-          </p>
-          <p className="leading-relaxed font-semibold text-white">Upon cancellation:</p>
-          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>Your subscription remains active until the end of the current billing period.</li>
-            <li>Future recurring billing stops.</li>
-            <li>Certain features may become inaccessible after expiration.</li>
-          </ul>
-          <p className="leading-relaxed text-sm text-text-muted">
-            Archenos may retain operational records, backups, audit logs, or archived data for compliance, recovery, security, or legal purposes.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "usage-limits",
-      num: 11,
-      title: "Usage Limits",
-      tldr: "Subscription plans have storage, seat, and API limits. Exceeding limits requires upgrades or additional fees.",
-      keywords: ["capacity", "seats", "api request", "automations", "exports", "limitations", "excessive", "overage"],
-      searchContent: "Subscription plans may include limitations relating to: Storage capacity Member seats Active projects API requests Workflow automations Reports Exports Integrations Portal access Document retention. Exceeding operational limits may: Restrict additional usage Require plan upgrades Trigger additional fees.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            Subscription plans may include limitations relating to storage capacity, member seats, active projects, API requests, workflow automations, reports, exports, integrations, portal access, and document retention.
-          </p>
-          <p className="leading-relaxed text-brand-teal">
-            Exceeding operational limits may restrict additional usage, require plan upgrades, or trigger additional fees.
-          </p>
+          <p className="leading-relaxed text-text-secondary">Archenos is not responsible for information intentionally shared with third parties through portal access.</p>
         </div>
       )
     },
     {
       id: "acceptable-use",
-      num: 12,
+      num: 9,
       title: "Acceptable Use",
-      tldr: "Do not misuse the services, attack infrastructure, scrape data, reverse engineer, or engage in illegal activities.",
-      keywords: ["prohibited", "misuse", "malicious", "hacking", "scraping", "reverse engineer", "abuse", "fraud"],
-      searchContent: "You agree not to: Misuse the Services Interfere with platform stability Upload malicious code Attempt unauthorized access Reverse engineer the Services Abuse APIs or integrations Circumvent operational restrictions Overload infrastructure systems Scrape or harvest data without authorization. You may not use TextileOps for: Fraudulent activities Illegal conduct Harmful automation Malicious operational behavior Security attacks Infrastructure abuse.",
+      tldr: "Acceptable Use terms and conditions.",
+      keywords: ["acceptable", "use"],
+      searchContent: "You may not  Access systems without authorization  Upload malicious code  Interfere with platform operation  Reverse engineer the platform  Attempt unauthorized data access  Abuse APIs or integrations  Circumvent subscription limits  Use TextileOps for unlawful activities We may suspend accounts that violate these Terms",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed font-semibold text-white">You agree not to:</p>
+          <p className="leading-relaxed text-text-secondary">You may not:</p>
           <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>Interfere with platform stability or overload infrastructure.</li>
-            <li>Upload malicious code, viruses, or trojan horses.</li>
-            <li>Attempt unauthorized access or circumvent security.</li>
-            <li>Reverse engineer, decompile, or copy operational frameworks.</li>
-            <li>Abuse APIs, automation modules, or integrations.</li>
-            <li>Scrape or harvest data without explicit written authorization.</li>
+            <li>Access systems without authorization</li>
+            <li>Upload malicious code</li>
+            <li>Interfere with platform operation</li>
+            <li>Reverse engineer the platform</li>
+            <li>Attempt unauthorized data access</li>
+            <li>Abuse APIs or integrations</li>
+            <li>Circumvent subscription limits</li>
+            <li>Use TextileOps for unlawful activities</li>
           </ul>
-          <p className="leading-relaxed font-semibold text-white mt-4">You may not use TextileOps for:</p>
+          <p className="leading-relaxed text-text-secondary">We may suspend accounts that violate these Terms.</p>
+        </div>
+      )
+    },
+    {
+      id: "audit-logs-operational-records",
+      num: 10,
+      title: "Audit Logs & Operational Records",
+      tldr: "Audit Logs & Operational Records terms and conditions.",
+      keywords: ["audit", "logs", "operational", "records"],
+      searchContent: "TextileOps may generate immutable records including  Approval histories  Revision histories  Production events  User actions  Login records  Audit logs These records may be retained to maintain compliance operational integrity security and reporting functionality",
+      content: (
+        <div className="space-y-4">
+          <p className="leading-relaxed text-text-secondary">TextileOps may generate immutable records including:</p>
           <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>Fraudulent activities or illegal conduct.</li>
-            <li>Harmful automation, spamming, or security attacks.</li>
-            <li>Any conduct that disrupts the platform for other users.</li>
+            <li>Approval histories</li>
+            <li>Revision histories</li>
+            <li>Production events</li>
+            <li>User actions</li>
+            <li>Login records</li>
+            <li>Audit logs</li>
           </ul>
+          <p className="leading-relaxed text-text-secondary">These records may be retained to maintain compliance, operational integrity, security, and reporting functionality.</p>
         </div>
       )
     },
     {
-      id: "abuse-prevention",
-      num: 13,
-      title: "Abuse Prevention",
-      tldr: "We reserve the right to suspend or ban accounts involved in fraud, trial abuse, scraping, or security threats.",
-      keywords: ["suspend", "trial abuse", "chargebacks", "scraping", "termination", "threats", "fraud"],
-      searchContent: "Archenos reserves the right to suspend or terminate accounts involved in: Fraudulent activity Excessive trial abuse Repeated chargebacks Unauthorized scraping Operational misuse Abusive storage consumption Platform disruption Security threats Malicious automation. Where permitted by law, such actions may result in immediate suspension without refund.",
+      id: "availability",
+      num: 11,
+      title: "Availability",
+      tldr: "Availability terms and conditions.",
+      keywords: ["availability"],
+      searchContent: "We strive to provide reliable service but do not guarantee uninterrupted availability Scheduled maintenance infrastructure upgrades thirdparty outages or unforeseen circumstances may temporarily affect access",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            Archenos reserves the right to suspend or terminate accounts involved in:
-          </p>
-          <ul className="list-disc pl-6 space-y-2 text-text-secondary grid grid-cols-1 md:grid-cols-2 gap-1">
-            <li>• Fraudulent activity</li>
-            <li>• Excessive trial abuse</li>
-            <li>• Repeated chargebacks</li>
-            <li>• Unauthorized scraping</li>
-            <li>• Operational misuse</li>
-            <li>• Abusive storage consumption</li>
-            <li>• Platform disruption</li>
-            <li>• Security threats</li>
-            <li>• Malicious automation</li>
-          </ul>
-          <p className="leading-relaxed text-sm bg-status-urgent/10 border border-status-urgent/20 text-text-secondary rounded-lg p-3">
-            <strong>Critical:</strong> Where permitted by law, such actions may result in immediate workspace suspension without refund.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "customer-data",
-      num: 14,
-      title: "Customer Data & Content",
-      tldr: "You own your data. You grant us a limited license to process and display it to operate the platform.",
-      keywords: ["ownership", "license", "storage", "backup", "accuracy", "upload", "rights"],
-      searchContent: "You retain ownership of organizational data uploaded or created within TextileOps. You grant Archenos a limited license to: Host Process Store Transmit Backup Display such data solely for operating, supporting, securing, and improving the Services. You are solely responsible for: Uploaded content Operational records Data legality Data accuracy Obtaining required permissions.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            You retain ownership of organizational data uploaded or created within TextileOps.
-          </p>
-          <p className="leading-relaxed">
-            You grant Archenos a limited, worldwide license to host, process, store, transmit, backup, and display such data <strong className="text-white">solely</strong> for operating, supporting, securing, and improving the Services.
-          </p>
-          <p className="leading-relaxed font-semibold text-white">You are solely responsible for:</p>
-          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>All uploaded content and operational records.</li>
-            <li>The legality and accuracy of your data.</li>
-            <li>Obtaining all necessary permissions from third parties.</li>
-          </ul>
-        </div>
-      )
-    },
-    {
-      id: "documents-records",
-      num: 15,
-      title: "Documents, Reports & Operational Records",
-      tldr: "Workflow approvals and audit logs may remain immutable to maintain operational and audit integrity.",
-      keywords: ["approvals", "revisions", "audit logs", "immutable", "backups", "traceability", "compliance"],
-      searchContent: "TextileOps may generate or store: Approvals Revisions Reports Audit logs Workflow records Operational histories Documents Analytics snapshots. Some operational records may remain immutable for: Auditability Compliance Workflow traceability Operational integrity. Deleted records may temporarily persist within backups or archived infrastructure systems.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            TextileOps may generate or store approvals, revisions, reports, audit logs, workflow records, operational histories, documents, and analytics snapshots.
-          </p>
-          <p className="leading-relaxed bg-navy-800 border border-white/5 p-3 rounded-lg text-sm text-text-secondary">
-            <strong>Immutability Notice:</strong> Some operational records may remain immutable for auditability, compliance, workflow traceability, and operational integrity. Deleted records may temporarily persist within backups.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "infrastructure-providers",
-      num: 16,
-      title: "Infrastructure & Third-Party Services",
-      tldr: "We utilize robust cloud infrastructure, but no online service is 100% secure or guarantees continuous uptime.",
-      keywords: ["cloudflare", "vercel", "supabase", "aws", "storage", "email", "security", "safeguards"],
-      searchContent: "TextileOps may utilize third-party providers including: Cloudflare Vercel Supabase AWS-compatible storage providers Email delivery systems Monitoring services Analytics providers. While Archenos implements commercially reasonable safeguards, no online platform can guarantee complete security or uninterrupted availability.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            TextileOps may utilize third-party providers including:
-          </p>
-          <ul className="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm text-text-secondary pl-2 border-l-2 border-brand-teal/30 mb-4">
-            <li>
-              <a href="https://www.cloudflare.com?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" className="text-brand-teal hover:underline inline-flex items-center gap-1">Cloudflare <ArrowUpRight className="w-3.5 h-3.5" /></a>
-            </li>
-            <li>
-              <a href="https://vercel.com?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" className="text-brand-teal hover:underline inline-flex items-center gap-1">Vercel <ArrowUpRight className="w-3.5 h-3.5" /></a>
-            </li>
-            <li>
-              <a href="https://supabase.com?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" className="text-brand-teal hover:underline inline-flex items-center gap-1">Supabase <ArrowUpRight className="w-3.5 h-3.5" /></a>
-            </li>
-            <li>AWS S3 compatible storage</li>
-            <li>Email delivery systems</li>
-            <li>Monitoring providers</li>
-          </ul>
-          <p className="leading-relaxed text-sm text-text-muted">
-            While Archenos implements commercially reasonable safeguards, no online platform can guarantee complete security or uninterrupted availability.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "integrations-apis",
-      num: 17,
-      title: "Integrations & APIs",
-      tldr: "Integrations are provided for convenience. We are not responsible for third-party service failures or data loss.",
-      keywords: ["integrations", "apis", "external", "third-party tools", "failures", "downtime"],
-      searchContent: "TextileOps may support integrations with: Communication systems Email providers Automation platforms Storage systems APIs External enterprise tools. Archenos is not responsible for: Third-party downtime Integration failures External data loss Actions performed by external providers. Use of third-party integrations may also be governed by separate third-party terms.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            TextileOps may support integrations with communication systems, email providers, automation platforms, storage systems, APIs, and external enterprise tools.
-          </p>
-          <p className="leading-relaxed font-semibold text-white">Archenos is not responsible for:</p>
-          <ul className="list-disc pl-6 space-y-1 text-text-secondary">
-            <li>Third-party downtime or outages.</li>
-            <li>Integration failures.</li>
-            <li>External data loss.</li>
-            <li>Actions performed by external providers.</li>
-          </ul>
-          <p className="leading-relaxed text-sm text-text-muted mt-2">
-            Use of third-party integrations may also be governed by separate third-party terms.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "availability-changes",
-      num: 18,
-      title: "Availability & Service Changes",
-      tldr: "We continuously update features and perform maintenance. Downtime may occur.",
-      keywords: ["maintenance", "features", "updates", "upgrades", "availability", "downtime"],
-      searchContent: "Archenos may: Improve workflows Modify interfaces Add or remove features Update operational systems Perform maintenance Suspend portions of the Services. We do not guarantee uninterrupted or error-free operation. Infrastructure upgrades, maintenance, incidents, or provider outages may temporarily affect availability.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            Archenos may improve workflows, modify interfaces, add or remove features, update operational systems, perform maintenance, or suspend portions of the Services.
-          </p>
-          <p className="leading-relaxed text-text-secondary">
-            We do not guarantee uninterrupted or error-free operation. Infrastructure upgrades, scheduled maintenance, security incidents, or provider outages may temporarily affect availability.
-          </p>
+          <p className="leading-relaxed text-text-secondary">We strive to provide reliable service but do not guarantee uninterrupted availability.</p>
+          <p className="leading-relaxed text-text-secondary">Scheduled maintenance, infrastructure upgrades, third-party outages, or unforeseen circumstances may temporarily affect access.</p>
         </div>
       )
     },
     {
       id: "intellectual-property",
-      num: 19,
+      num: 12,
       title: "Intellectual Property",
-      tldr: "TextileOps codebase, designs, branding, and workflow structures are the sole property of Archenos.",
-      keywords: ["intellectual property", "trademarks", "copyright", "proprietary", "logos", "workflows", "branding"],
-      searchContent: "TextileOps and all related systems, including: Software Workflows Operational frameworks Branding Logos APIs Reports Interfaces Documentation Analytics systems are owned by Archenos and protected under applicable intellectual property laws. You may not: Reproduce Distribute Reverse engineer Resell Create derivative works Copy operational frameworks without prior written authorization.",
+      tldr: "Intellectual Property terms and conditions.",
+      keywords: ["intellectual", "property"],
+      searchContent: "TextileOps including its software workflows designs interfaces trademarks branding and documentation is owned by Archenos and protected by applicable intellectual property laws No rights are granted except those expressly provided in these Terms",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            TextileOps and all related systems (software, workflows, operational frameworks, branding, logos, APIs, reports, interfaces, documentation, and analytics systems) are owned by Archenos and protected under intellectual property laws.
-          </p>
-          <p className="leading-relaxed font-semibold text-white">You may not:</p>
-          <ul className="list-disc pl-6 space-y-1 text-text-secondary">
-            <li>Reproduce or distribute any part of the service.</li>
-            <li>Reverse engineer, decompile, or disassemble our code.</li>
-            <li>Resell or create derivative works.</li>
-            <li>Copy our operational frameworks or user interfaces.</li>
-          </ul>
+          <p className="leading-relaxed text-text-secondary">TextileOps, including its software, workflows, designs, interfaces, trademarks, branding, and documentation, is owned by Archenos and protected by applicable intellectual property laws.</p>
+          <p className="leading-relaxed text-text-secondary">No rights are granted except those expressly provided in these Terms.</p>
         </div>
       )
     },
     {
-      id: "confidentiality",
-      num: 20,
-      title: "Confidentiality",
-      tldr: "Both parties agree to protect proprietary business data, workflows, and technical details.",
-      keywords: ["confidential", "nda", "secrets", "manufacturing", "workflows", "pricing"],
-      searchContent: "Both parties agree to protect confidential information disclosed during use of the Services. Confidential information includes: Operational workflows Manufacturing processes Internal business information Technical infrastructure Pricing information Customer data Trade secrets. Confidentiality obligations survive termination of the agreement.",
+      id: "termination",
+      num: 13,
+      title: "Termination",
+      tldr: "Termination terms and conditions.",
+      keywords: ["termination"],
+      searchContent: "Organizations may cancel subscriptions at any time Archenos may suspend or terminate accounts for  Violations of these Terms  Fraudulent activity  Security threats  Abuse of platform resources  Nonpayment Following termination access to the Services may be removed and data may be deleted after applicable retention periods",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            Both parties agree to protect confidential information disclosed during use of the Services.
-          </p>
-          <p className="leading-relaxed font-semibold text-white">Confidential information includes:</p>
-          <ul className="list-disc pl-6 space-y-1 text-text-secondary">
-            <li>Operational workflows and manufacturing processes.</li>
-            <li>Internal business information and pricing plans.</li>
-            <li>Technical infrastructure and API frameworks.</li>
-            <li>Customer data and trade secrets.</li>
-          </ul>
-          <p className="leading-relaxed text-sm text-text-muted mt-2">
-            Confidentiality obligations survive termination of the agreement.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "audit-logs",
-      num: 21,
-      title: "Audit Logs & Monitoring",
-      tldr: "Audit logs are automatically generated for security, billing events, and workflow integrity.",
-      keywords: ["monitoring", "audit logs", "history", "compliance", "fraud prevention", "tracking"],
-      searchContent: "TextileOps may automatically generate audit logs relating to: Workflow actions Approvals Revisions Exports Document access Login activity Permissions Billing events API usage Operational activities. These logs may be used for: Security Compliance Fraud prevention Operational integrity Service improvement.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            TextileOps may automatically generate audit logs relating to:
-          </p>
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-1 text-sm text-text-secondary pl-2 border-l-2 border-brand-teal/30">
-            <li>• Workflow actions and approvals</li>
-            <li>• Revisions and exports</li>
-            <li>• Document access and permission changes</li>
-            <li>• Login activity and device identification</li>
-            <li>• Billing events and API usage</li>
-          </ul>
-          <p className="leading-relaxed text-sm text-text-muted mt-2">
-            These logs may be used for security, compliance, fraud prevention, operational integrity, and service improvement.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "suspension-termination",
-      num: 22,
-      title: "Suspension & Termination",
-      tldr: "Violating terms or missing payments can lead to suspension or data deletion.",
-      keywords: ["terminate", "suspend", "unpaid", "fraud", "deactivate", "data deletion"],
-      searchContent: "Archenos reserves the right to suspend or terminate access where: These Terms are violated Payment obligations remain unpaid Fraudulent activity occurs Abuse is detected Security risks are identified. Termination may result in: Restricted access Workspace deactivation Scheduled deletion of operational data after retention periods.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            Archenos reserves the right to suspend or terminate access where:
-          </p>
-          <ul className="list-disc pl-6 space-y-1 text-text-secondary">
-            <li>These Terms are violated.</li>
-            <li>Payment obligations remain unpaid.</li>
-            <li>Fraudulent activity occurs or abuse is detected.</li>
-            <li>Security risks or credential leaks are identified.</li>
-          </ul>
-          <p className="leading-relaxed mt-2">
-            Termination may result in restricted access, workspace deactivation, and scheduled deletion of operational data after retention periods.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "disclaimer-warranties",
-      num: 23,
-      title: "Disclaimer of Warranties",
-      tldr: "The platform is provided 'as is'. We disclaim all merchantability, availability, or operational outcome guarantees.",
-      keywords: ["disclaimer", "as is", "warranties", "guarantees", "outcomes", "merchantability"],
-      searchContent: "TextileOps is provided on an as is and as available basis. To the maximum extent permitted by law, Archenos disclaims all warranties including: Merchantability Fitness for a particular purpose Non-infringement Uninterrupted availability. Archenos does not guarantee: Operational outcomes Manufacturing results Continuous availability Error-free analytics Uninterrupted workflows.",
-      content: (
-        <div className="space-y-4 font-mono text-xs bg-navy-800 border border-white/5 rounded-lg p-3 text-text-secondary">
-          <p className="mb-2 uppercase font-bold tracking-wider text-white">Disclaimer of Warranties</p>
-          <p className="mb-2">
-            TEXTILEOPS IS PROVIDED ON AN &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot; BASIS. TO THE MAXIMUM EXTENT PERMITTED BY LAW, ARCHENOS DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, AND UNINTERRUPTED AVAILABILITY.
-          </p>
-          <p>
-            ARCHENOS DOES NOT GUARANTEE OPERATIONAL OUTCOMES, MANUFACTURING RESULTS, CONTINUOUS AVAILABILITY, ERROR-FREE ANALYTICS, OR UNINTERRUPTED WORKFLOWS.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "limitation-liability",
-      num: 24,
-      title: "Limitation of Liability",
-      tldr: "Our total liability is strictly capped at the amount paid by you over the preceding 12 months.",
-      keywords: ["liability", "cap", "damages", "consequential", "delays", "lost profits", "business interruption"],
-      searchContent: "To the maximum extent permitted by law, Archenos and TextileOps shall not be liable for: Indirect damages Operational delays Production losses Lost profits Lost data Business interruption Consequential damages. Our total liability relating to the Services shall not exceed the total amount paid by you to TextileOps during the 12 months preceding the event giving rise to liability.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            To the maximum extent permitted by law, Archenos and TextileOps shall not be liable for:
-          </p>
-          <ul className="list-disc pl-6 space-y-1 text-text-secondary">
-            <li>Indirect or consequential damages.</li>
-            <li>Operational delays or production losses.</li>
-            <li>Lost profits or lost data.</li>
-            <li>Business interruption.</li>
-          </ul>
-          <p className="leading-relaxed text-sm bg-brand-teal/10 border border-brand-teal/20 text-white rounded-lg p-3">
-            <strong>Liability Cap:</strong> Our total liability relating to the Services shall not exceed the total amount paid by you to TextileOps during the 12 months preceding the event giving rise to liability.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "indemnification",
-      num: 25,
-      title: "Indemnification",
-      tldr: "You agree to hold us harmless from claims arising out of your misuse of the platform or violation of terms.",
-      keywords: ["indemnify", "indemnity", "hold harmless", "claims", "misuse", "conduct"],
-      searchContent: "You agree to indemnify and hold harmless Archenos, TextileOps, affiliates, employees, contractors, and partners from claims arising from: Your misuse of the Services Violations of these Terms Uploaded content Illegal conduct Operational misuse.",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed">
-            You agree to indemnify and hold harmless Archenos, TextileOps, affiliates, employees, contractors, and partners from claims arising from:
-          </p>
+          <p className="leading-relaxed text-text-secondary">Organizations may cancel subscriptions at any time.</p>
+          <p className="leading-relaxed text-text-secondary">Archenos may suspend or terminate accounts for:</p>
           <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>Your misuse of the Services.</li>
-            <li>Violations of these Terms.</li>
-            <li>Uploaded content or intellectual property disputes.</li>
-            <li>Illegal conduct or operational misuse.</li>
+            <li>Violations of these Terms</li>
+            <li>Fraudulent activity</li>
+            <li>Security threats</li>
+            <li>Abuse of platform resources</li>
+            <li>Non-payment</li>
           </ul>
+          <p className="leading-relaxed text-text-secondary">Following termination, access to the Services may be removed and data may be deleted after applicable retention periods.</p>
         </div>
       )
     },
     {
-      id: "governing-law",
-      num: 26,
-      title: "Governing Law",
-      tldr: "Terms are governed by the laws of Archenos's jurisdiction, and disputes will be resolved in authorized courts.",
-      keywords: ["governing law", "jurisdiction", "disputes", "courts", "arbitration"],
-      searchContent: "These Terms shall be governed and interpreted in accordance with the laws applicable to Archenos operations, without regard to conflict of law principles. Disputes shall be resolved through authorized courts or dispute resolution procedures.",
+      id: "disclaimer-of-warranties",
+      num: 14,
+      title: "Disclaimer of Warranties",
+      tldr: "Disclaimer of Warranties terms and conditions.",
+      keywords: ["disclaimer", "of", "warranties"],
+      searchContent: "TextileOps is provided on an as is and as available basis To the maximum extent permitted by law Archenos disclaims all warranties including warranties of merchantability fitness for a particular purpose and noninfringement We do not guarantee specific business manufacturing or operational outcomes",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            These Terms shall be governed and interpreted in accordance with the laws applicable to Archenos operations, without regard to conflict of law principles.
-          </p>
-          <p className="leading-relaxed text-text-secondary">
-            Disputes shall be resolved through authorized courts or dispute resolution procedures within the relevant jurisdiction.
-          </p>
+          <p className="leading-relaxed text-text-secondary">TextileOps is provided on an "as is" and "as available" basis.</p>
+          <p className="leading-relaxed text-text-secondary">To the maximum extent permitted by law, Archenos disclaims all warranties, including warranties of merchantability, fitness for a particular purpose, and non-infringement.</p>
+          <p className="leading-relaxed text-text-secondary">We do not guarantee specific business, manufacturing, or operational outcomes.</p>
         </div>
       )
     },
     {
-      id: "changes-terms",
-      num: 27,
-      title: "Changes to These Terms",
-      tldr: "We may update these Terms at any time. Continued use of the platform constitutes agreement.",
-      keywords: ["updates", "changes", "modify", "notification", "announcement", "agreement"],
-      searchContent: "Archenos may modify these Terms periodically. Material updates may be communicated through: Platform notifications Email notices Website announcements. Continued use of TextileOps after updated Terms become effective constitutes acceptance of the revised Terms.",
+      id: "limitation-of-liability",
+      num: 15,
+      title: "Limitation of Liability",
+      tldr: "Limitation of Liability terms and conditions.",
+      keywords: ["limitation", "of", "liability"],
+      searchContent: "To the maximum extent permitted by law Archenos shall not be liable for  Indirect damages  Consequential damages  Loss of profits  Business interruption  Loss of production  Data loss  Vendor delays  Manufacturing errors Archenos total liability shall not exceed the amount paid by the organization during the twelve months preceding the event giving rise to liability",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            Archenos may modify these Terms periodically. Material updates may be communicated through:
-          </p>
-          <ul className="list-disc pl-6 space-y-1 text-text-secondary">
-            <li>Platform dashboard notifications.</li>
-            <li>Email notices directly to account administrators.</li>
-            <li>Website announcements on the login portal.</li>
+          <p className="leading-relaxed text-text-secondary">To the maximum extent permitted by law, Archenos shall not be liable for:</p>
+          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
+            <li>Indirect damages</li>
+            <li>Consequential damages</li>
+            <li>Loss of profits</li>
+            <li>Business interruption</li>
+            <li>Loss of production</li>
+            <li>Data loss</li>
+            <li>Vendor delays</li>
+            <li>Manufacturing errors</li>
           </ul>
-          <p className="leading-relaxed mt-2 text-sm text-text-muted">
-            Continued use of TextileOps after updated Terms become effective constitutes acceptance of the revised Terms.
-          </p>
+          <p className="leading-relaxed text-text-secondary">Archenos' total liability shall not exceed the amount paid by the organization during the twelve months preceding the event giving rise to liability.</p>
         </div>
       )
     },
     {
-      id: "contact-information",
-      num: 28,
-      title: "Contact Information",
-      tldr: "For billing, compliance, support, or legal inquiries, reach out to our dedicated email addresses.",
-      keywords: ["contact", "support", "legal", "address", "email", "archenos"],
-      searchContent: "For billing, operational, legal, or compliance inquiries: Archenos Website: Archenos Platform: TextileOps Support: textileops@archenos.com Legal: legal@archenos.com.",
+      id: "changes",
+      num: 16,
+      title: "Changes",
+      tldr: "Changes terms and conditions.",
+      keywords: ["changes"],
+      searchContent: "We may modify these Terms periodically Material updates may be communicated through  Email  Platform notifications  Website notices Continued use of TextileOps after updates become effective constitutes acceptance of the revised Terms",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed font-semibold text-white">For billing, operational, legal, or compliance inquiries:</p>
-          <div className="bg-navy-800 border border-white/5 rounded-lg p-5 space-y-3 text-sm text-text-secondary">
-            <p><strong>Archenos</strong></p>
-            <p>Website: <a href="https://archenos.com?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" className="text-brand-teal hover:underline font-bold">archenos.com</a></p>
-            <p>Platform: <a href="https://textileops.com?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" className="text-brand-teal hover:underline font-bold">textileops.com</a></p>
-            <p>Support: <a href="mailto:textileops@archenos.com" className="text-brand-teal hover:underline font-bold">textileops@archenos.com</a></p>
-            <p>Legal: <a href="mailto:legal@archenos.com" className="text-brand-teal hover:underline font-bold">legal@archenos.com</a></p>
-          </div>
+          <p className="leading-relaxed text-text-secondary">We may modify these Terms periodically.</p>
+          <p className="leading-relaxed text-text-secondary">Material updates may be communicated through:</p>
+          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
+            <li>Email</li>
+            <li>Platform notifications</li>
+            <li>Website notices</li>
+          </ul>
+          <p className="leading-relaxed text-text-secondary">Continued use of TextileOps after updates become effective constitutes acceptance of the revised Terms.</p>
         </div>
       )
     },
     {
-      id: "entire-agreement",
-      num: 29,
-      title: "Entire Agreement",
-      tldr: "These Terms constitute the entire agreement between you and Archenos regarding TextileOps.",
-      keywords: ["entire agreement", "supersede", "prior understandings", "arrangements"],
-      searchContent: "These Terms constitute the complete agreement between you and Archenos regarding the use of TextileOps and supersede prior agreements, communications, understandings, or arrangements relating to the Services.",
+      id: "contact",
+      num: 17,
+      title: "Contact",
+      tldr: "Contact terms and conditions.",
+      keywords: ["contact"],
+      searchContent: "Archenos Website httpswwwarchenoscom Platform httpswwwtextileopscom Legal legalarchenoscommailtolegalarchenoscom Support textileopsarchenoscommailtotextileopsarchenoscom",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed">
-            These Terms constitute the complete agreement between you and Archenos regarding the use of TextileOps and supersede all prior agreements, communications, understandings, or arrangements relating to the Services.
-          </p>
+          <p className="leading-relaxed text-text-secondary">Archenos</p>
+          <p className="leading-relaxed text-text-secondary">Website: https://www.archenos.com</p>
+          <p className="leading-relaxed text-text-secondary">Platform: https://www.textileops.com</p>
+          <p className="leading-relaxed text-text-secondary">Legal: <a href="mailto:legal@archenos.com" className="text-brand-teal hover:underline">legal@archenos.com</a></p>
+          <p className="leading-relaxed text-text-secondary">Support: <a href="mailto:textileops@archenos.com" className="text-brand-teal hover:underline">textileops@archenos.com</a></p>
         </div>
       )
     }
@@ -918,9 +553,9 @@ export default function TermsPage() {
             Terms of Service
           </h1>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-text-muted">
-            <p><strong>Effective Date:</strong> May 2026</p>
+            <p><strong>Effective Date:</strong> June 2026</p>
             <span className="text-white/20 hidden sm:inline">•</span>
-            <p><strong>Last Updated:</strong> May 2026</p>
+            <p><strong>Last Updated:</strong> June 2026</p>
           </div>
         </div>
 
@@ -1190,6 +825,7 @@ export default function TermsPage() {
                 <li><Link href="/#product" className="hover:text-brand-teal">Overview</Link></li>
                 <li><Link href="/#features" className="hover:text-brand-teal">Features</Link></li>
                 <li><Link href="/pricing" className="hover:text-brand-teal">Pricing</Link></li>
+                <li><Link href="/free-trial" className="hover:text-brand-teal">Free Trial</Link></li>
                 <li><Link href="/#demo" className="hover:text-brand-teal">Demo</Link></li>
               </ul>
             </div>
@@ -1205,6 +841,7 @@ export default function TermsPage() {
               <ul className="space-y-4 text-text-muted text-sm">
                 <li><Link href="/privacy" className="hover:text-brand-teal">Privacy</Link></li>
                 <li><Link href="/terms" className="text-brand-teal">Terms</Link></li>
+                <li><Link href="/refund-policy" className="hover:text-brand-teal">Refund Policy</Link></li>
               </ul>
             </div>
           </div>

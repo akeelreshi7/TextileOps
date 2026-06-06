@@ -39,6 +39,8 @@ export function ClientOnboardingWizard({ onClose }: ClientOnboardingWizardProps)
     contactName: '',
     email: '',
     phone: '',
+    jobTitle: '',
+    portalEnabled: true,
     coordinatorId: '',
     status: 'ACTIVE',
     health: 'HEALTHY',
@@ -138,6 +140,8 @@ export function ClientOnboardingWizard({ onClose }: ClientOnboardingWizardProps)
         coordinatorId: formData.coordinatorId || undefined,
         health: formData.health,
         notes: formData.notes || undefined,
+        portalEnabled: formData.portalEnabled,
+        jobTitle: formData.jobTitle || undefined,
       };
       createClientMutation.mutate(payload as any);
     }
@@ -345,7 +349,7 @@ export function ClientOnboardingWizard({ onClose }: ClientOnboardingWizardProps)
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
+                <div className="md:col-span-2">
                   <label className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2 block">
                     Contact Email Address <span className="text-brand-teal">*</span>
                   </label>
@@ -382,6 +386,72 @@ export function ClientOnboardingWizard({ onClose }: ClientOnboardingWizardProps)
                       placeholder="Enter phone number"
                       className="w-full bg-navy-950 border border-white/5 rounded-xl py-3 pl-10 pr-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50"
                     />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2 block">Job Title</label>
+                  <div className="relative">
+                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+                    <input
+                      type="text"
+                      name="jobTitle"
+                      value={formData.jobTitle}
+                      onChange={handleChange}
+                      placeholder="e.g. Sr. Buyer"
+                      className="w-full bg-navy-950 border border-white/5 rounded-xl py-3 pl-10 pr-4 text-sm text-white transition-all placeholder:text-text-muted/40 focus:outline-none focus:border-brand-teal/50"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2 border-t border-white/5 pt-4">
+                <label className="text-xs font-bold text-text-muted uppercase tracking-wider block">Portal Access Mode</label>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div 
+                    onClick={() => setFormData(prev => ({ ...prev, portalEnabled: true }))}
+                    className={cn(
+                      "p-4 rounded-xl border cursor-pointer transition-all duration-300 flex flex-col justify-between select-none",
+                      formData.portalEnabled 
+                        ? "bg-brand-teal/[0.03] border-brand-teal/30 shadow-lg shadow-brand-teal/5" 
+                        : "bg-navy-950 border-white/5 hover:border-white/10"
+                    )}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-black uppercase tracking-wider text-white">Invite to Portal</span>
+                      <div className={cn(
+                        "w-4 h-4 rounded-full border flex items-center justify-center transition-all",
+                        formData.portalEnabled ? "border-brand-teal bg-brand-teal text-navy-950" : "border-slate-500"
+                      )}>
+                        {formData.portalEnabled && <Check className="w-3 h-3 stroke-[3]" />}
+                      </div>
+                    </div>
+                    <p className="text-[10px] text-text-muted">
+                      Creates a portal account and sends an invitation email. Buyer can review, comment, and approve samples.
+                    </p>
+                  </div>
+
+                  <div 
+                    onClick={() => setFormData(prev => ({ ...prev, portalEnabled: false }))}
+                    className={cn(
+                      "p-4 rounded-xl border cursor-pointer transition-all duration-300 flex flex-col justify-between select-none",
+                      !formData.portalEnabled 
+                        ? "bg-slate-500/[0.03] border-slate-500/30 shadow-lg shadow-slate-500/5" 
+                        : "bg-navy-950 border-white/5 hover:border-white/10"
+                    )}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-black uppercase tracking-wider text-white">Save as Contact Only</span>
+                      <div className={cn(
+                        "w-4 h-4 rounded-full border flex items-center justify-center transition-all",
+                        !formData.portalEnabled ? "border-slate-400 bg-slate-400 text-navy-950" : "border-slate-500"
+                      )}>
+                        {!formData.portalEnabled && <Check className="w-3 h-3 stroke-[3]" />}
+                      </div>
+                    </div>
+                    <p className="text-[10px] text-text-muted">
+                      Save details to database only. No portal access will be granted, and reviews will be blocked until portal is enabled.
+                    </p>
                   </div>
                 </div>
               </div>

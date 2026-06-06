@@ -9,7 +9,15 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const status = searchParams.get('status') || 'ACTIVE';
-    const documents = await DocumentService.getDocumentsList(session.user.companyId, { status });
+
+    const isVendorUser = session.user.role?.toLowerCase() === 'vendor_user';
+    const filters: any = { status };
+    if (isVendorUser) {
+      filters.vendorId = session.user.vendorId;
+      filters.visibility = 'VENDOR_VISIBLE';
+    }
+
+    const documents = await DocumentService.getDocumentsList(session.user.companyId, filters);
     return NextResponse.json(documents);
   } catch (error) {
     console.error('GET Documents Error:', error);

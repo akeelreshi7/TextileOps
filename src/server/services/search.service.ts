@@ -10,13 +10,12 @@ export const SearchService = {
           companyId,
           OR: [
             { name: { contains: query, mode: 'insensitive' } },
-            { type: { contains: query, mode: 'insensitive' } },
             { composition: { contains: query, mode: 'insensitive' } },
             { color: { contains: query, mode: 'insensitive' } }
           ]
         },
         take: 5,
-        select: { id: true, name: true, type: true, status: true }
+        select: { id: true, name: true, type: true, stage: true }
       }),
       prisma.project.findMany({
         where: {
@@ -78,16 +77,32 @@ export const SearchService = {
 
     const results: any[] = [];
 
+    const stageToStatusMap: Record<string, string> = {
+      DRAFT: 'draft',
+      INTERNAL_QC: 'internal_review',
+      QA_REVIEW: 'qa_review',
+      READY_TO_SEND: 'ready_to_send',
+      BUYER_PENDING: 'client_review',
+      REVISION_REQUIRED: 'revision_requested',
+      BUYER_APPROVED: 'approved',
+      PRODUCTION_READY: 'production_ready',
+      ARCHIVED: 'archived',
+      REJECTED: 'rejected'
+    };
+
     if (samples.length > 0) {
       results.push({
         category: "Samples",
-        items: samples.map(s => ({
-          id: s.id,
-          name: s.name,
-          subtitle: `${s.type} • ${s.status}`,
-          href: `/samples/${s.id}`,
-          iconName: "Layers"
-        }))
+        items: samples.map(s => {
+          const status = stageToStatusMap[s.stage] || 'draft';
+          return {
+            id: s.id,
+            name: s.name,
+            subtitle: `${s.type} • ${status.replace('_', ' ')}`,
+            href: `/samples/${s.id}`,
+            iconName: "Layers"
+          };
+        })
       });
     }
 

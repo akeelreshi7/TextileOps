@@ -35,7 +35,10 @@ export const clientsService = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(client),
     });
-    if (!res.ok) throw new Error('Failed to create client');
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Failed to create client');
+    }
     const data = await res.json();
     return mapPrismaToUIClient(data);
   },

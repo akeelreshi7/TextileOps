@@ -12,20 +12,23 @@ import {
 const plans = [
   {
     name: "Starter",
-    price: "$99",
+    price: { monthly: "$99", annual: "$89" },
+    annualCharged: "$1,068/year",
     desc: "For small manufacturers starting to centralize workflows.",
     features: ["10 user seats", "5 active projects", "50 GB storage", "5,000 emails/mo", "5M API calls/mo", "Limited PDF exports"]
   },
   {
     name: "Growth",
-    price: "$299",
+    price: { monthly: "$299", annual: "$269" },
+    annualCharged: "$3,228/year",
     desc: "For mid-sized teams. Our most popular and recommended plan.",
     features: ["50 user seats", "20 active projects", "200 GB storage", "20,000 emails/mo", "50M API calls/mo", "Client & vendor portals", "Analytics & reports", "Full PDF exports"],
     featured: true
   },
   {
     name: "Enterprise",
-    price: "$799",
+    price: { monthly: "$799", annual: "$719" },
+    annualCharged: "$8,628/year",
     desc: "For larger manufacturers with multi-location operations.",
     features: ["200 user seats", "100 active projects", "500 GB storage", "100,000 emails/mo", "200M API calls/mo", "API access (API keys)", "Custom branding & SSO", "Priority 24/7 support"]
   }
@@ -33,6 +36,7 @@ const plans = [
 
 export default function PricingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAnnual, setIsAnnual] = useState(true);
 
   return (
     <div className="min-h-screen bg-navy-900 text-white selection:bg-brand-teal selection:text-navy-900">
@@ -105,7 +109,33 @@ export default function PricingPage() {
           <div className="text-center mb-20">
             <span className="inline-block px-3 py-1 bg-brand-teal/10 text-brand-teal rounded-full text-[10px] font-bold tracking-widest uppercase mb-4">Pricing Plans</span>
             <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-6">Built for Modern Manufacturing</h1>
-            <p className="text-lg text-text-muted max-w-2xl mx-auto">Choose the plan that best fits your production scale and team size.</p>
+            <p className="text-lg text-text-muted max-w-2xl mx-auto mb-10">Choose the plan that best fits your production scale and team size.</p>
+
+            <div className="flex items-center justify-center gap-4 text-sm font-medium">
+              <span className={!isAnnual ? "text-white" : "text-text-muted"}>Monthly</span>
+              <button
+                type="button"
+                className="relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-brand-teal focus:ring-offset-2 focus:ring-offset-navy-900"
+                onClick={() => setIsAnnual(!isAnnual)}
+              >
+                <span className="sr-only">Toggle annual billing</span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute h-full w-full rounded-md bg-transparent"
+                />
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute mx-auto h-6 w-12 rounded-full transition-colors duration-200 ease-in-out ${isAnnual ? 'bg-brand-teal' : 'bg-navy-600'}`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute left-0 inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition-transform duration-200 ease-in-out ${isAnnual ? 'translate-x-7' : 'translate-x-1'}`}
+                />
+              </button>
+              <span className={isAnnual ? "text-white" : "text-text-muted"}>
+                Annually <span className="text-brand-teal text-xs ml-1">(Save 10%)</span>
+              </span>
+            </div>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 mb-20">
@@ -113,7 +143,12 @@ export default function PricingPage() {
               <div key={i} className={`p-10 rounded-2xl border ${plan.featured ? 'border-brand-teal bg-brand-teal/5 scale-105 z-10' : 'border-navy-600 bg-navy-800'} relative flex flex-col transition-all duration-500 hover:translate-y-[-8px]`}>
                 {plan.featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-teal text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider">Most Popular</span>}
                 <h3 className="text-[20px] font-semibold mb-2">{plan.name}</h3>
-                <div className="text-5xl font-black mb-4">{plan.price}<span className="text-sm text-text-muted font-normal">/mo</span></div>
+                <div className="text-5xl font-black mb-1">{isAnnual ? plan.price.annual : plan.price.monthly}<span className="text-sm text-text-muted font-normal">/mo</span></div>
+                {isAnnual ? (
+                  <div className="text-sm text-brand-teal font-medium mb-4">{plan.annualCharged}</div>
+                ) : (
+                  <div className="text-sm text-transparent font-medium mb-4">Billed monthly</div>
+                )}
                 <p className="text-sm text-text-muted mb-10 leading-relaxed min-h-[48px]">{plan.desc}</p>
                 <ul className="space-y-5 mb-10 flex-1">
                   {plan.features.map((f, j) => (
@@ -168,6 +203,7 @@ export default function PricingPage() {
                 <li><Link href="/#product" className="hover:text-brand-teal">Overview</Link></li>
                 <li><Link href="/#features" className="hover:text-brand-teal">Features</Link></li>
                 <li><Link href="/pricing" className="hover:text-brand-teal">Pricing</Link></li>
+                <li><Link href="/free-trial" className="hover:text-brand-teal">Free Trial</Link></li>
                 <li><Link href="/#demo" className="hover:text-brand-teal">Demo</Link></li>
               </ul>
             </div>
@@ -183,6 +219,7 @@ export default function PricingPage() {
               <ul className="space-y-4 text-text-muted text-sm">
                 <li><Link href="/privacy" className="hover:text-brand-teal">Privacy</Link></li>
                 <li><Link href="/terms" className="hover:text-brand-teal">Terms</Link></li>
+                <li><Link href="/refund-policy" className="hover:text-brand-teal">Refund Policy</Link></li>
               </ul>
             </div>
           </div>

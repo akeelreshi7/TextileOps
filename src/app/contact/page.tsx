@@ -43,8 +43,8 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-navy-900 text-white selection:bg-brand-teal selection:text-navy-900">
-      <title>Contact Our Sales & Support Team | TextileOps</title>
-      <meta name="description" content="Get in touch with the TextileOps team. Ask questions, request customized demos, get customer support, or learn more about enterprise onboarding." />
+      <title>Contact Us | TextileOps</title>
+      <meta name="description" content="Get in touch with the TextileOps team for support and demos." />
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-navy-900/80 backdrop-blur-md border-b border-navy-600 h-[72px]">
         <div className="max-w-7xl mx-auto px-8 md:px-12 h-full flex justify-between items-center">
@@ -353,6 +353,7 @@ export default function ContactPage() {
                 <li><Link href="/#product" className="hover:text-brand-teal">Overview</Link></li>
                 <li><Link href="/#features" className="hover:text-brand-teal">Features</Link></li>
                 <li><Link href="/pricing" className="hover:text-brand-teal">Pricing</Link></li>
+                <li><Link href="/free-trial" className="hover:text-brand-teal">Free Trial</Link></li>
                 <li><Link href="/#demo" className="hover:text-brand-teal">Demo</Link></li>
               </ul>
             </div>
@@ -368,6 +369,7 @@ export default function ContactPage() {
               <ul className="space-y-4 text-text-muted text-sm">
                 <li><Link href="/privacy" className="hover:text-brand-teal">Privacy</Link></li>
                 <li><Link href="/terms" className="hover:text-brand-teal">Terms</Link></li>
+                <li><Link href="/refund-policy" className="hover:text-brand-teal">Refund Policy</Link></li>
               </ul>
             </div>
           </div>

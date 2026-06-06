@@ -41,18 +41,29 @@ export async function proxy(request: NextRequest) {
     pathname === "/about" ||
     pathname === "/contact" ||
     pathname === "/pricing" ||
+    pathname === "/pricing/trial" ||
     pathname === "/privacy" ||
     pathname === "/terms" ||
+    pathname === "/refund-policy" ||
     pathname === "/login" ||
-    pathname === "/signup";
+    pathname === "/trial" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password";
 
-  const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/signup");
+  const isAuthPage = 
+    pathname.startsWith("/login") || 
+    pathname.startsWith("/trial") || 
+    pathname.startsWith("/forgot-password") || 
+    pathname.startsWith("/reset-password");
   const isApiRoute = pathname.startsWith("/api");
+  const isInvitePage = pathname.startsWith("/invite/");
+  const isDev = process.env.NODE_ENV !== "production" || hostname.endsWith("localhost");
 
   // Rule 1: Public pages (homepage, about, contact, terms, privacy, pricing, login, signup)
   // MUST only be served on the root domain (textileops.com or localhost:3000).
   // If requested on any subdomain, redirect to the root domain.
-  if (isPublicPage && !isRootDomain) {
+  // Bypass in development to allow subdomain-specific logins.
+  if (isPublicPage && !isRootDomain && !isDev) {
     const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
     const protocol = request.nextUrl.protocol + "//";
     return NextResponse.redirect(new URL(`${protocol}${baseDomain}${pathname}`, request.url));
@@ -67,9 +78,9 @@ export async function proxy(request: NextRequest) {
     let finalUrl = "";
     
     if (role === "CLIENT_USER") {
-      finalUrl = `${protocol}clients.${baseDomain}/client`;
+      finalUrl = `${protocol}clients.${baseDomain}/`;
     } else if (role === "VENDOR_USER") {
-      finalUrl = `${protocol}vendors.${baseDomain}/vendor`;
+      finalUrl = `${protocol}vendors.${baseDomain}/`;
     } else {
       finalUrl = `${protocol}app.${baseDomain}/dashboard`;
     }
@@ -78,26 +89,41 @@ export async function proxy(request: NextRequest) {
   }
 
   // Rule 3: Guard private pages when not logged in.
-  // Unauthenticated requests to private routes redirect back to root domain login.
-  if (!session?.user && !isPublicPage && !isApiRoute) {
+  // Unauthenticated requests to private routes redirect back to login.
+  if (!session?.user && !isPublicPage && !isInvitePage && !isApiRoute) {
+    if (isDev) {
+      // Local development: Keep login redirect on the same subdomain
+      return NextResponse.redirect(new URL(`/login`, request.url));
+    } else {
+      const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
+      const protocol = request.nextUrl.protocol + "//";
+      return NextResponse.redirect(new URL(`${protocol}${baseDomain}/login`, request.url));
+    }
+  }
+
+  // Rule 3.5: Enforce Onboarding
+  if (session?.user && !session.user.onboardingCompleted && !isPublicPage && !isApiRoute && pathname !== "/onboarding") {
     const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
     const protocol = request.nextUrl.protocol + "//";
-    return NextResponse.redirect(new URL(`${protocol}${baseDomain}/login`, request.url));
+    // Only enforce for internal roles, clients and vendors shouldn't go through onboarding
+    if (session.user.role !== "CLIENT_USER" && session.user.role !== "VENDOR_USER") {
+      return NextResponse.redirect(new URL(`${protocol}app.${baseDomain}/onboarding`, request.url));
+    }
   }
 
   // Rule 4: Enforce correct portal subdomains for logged-in users on private pages.
-  if (session?.user && !isApiRoute) {
+  if (session?.user && !isApiRoute && !isInvitePage) {
     const role = session.user.role?.toUpperCase();
     const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
     const protocol = request.nextUrl.protocol + "//";
 
     if (role === "CLIENT_USER") {
       if (!isClientPortal) {
-        return NextResponse.redirect(new URL(`${protocol}clients.${baseDomain}/client`, request.url));
+        return NextResponse.redirect(new URL(`${protocol}clients.${baseDomain}/`, request.url));
       }
     } else if (role === "VENDOR_USER") {
       if (!isVendorPortal) {
-        return NextResponse.redirect(new URL(`${protocol}vendors.${baseDomain}/vendor`, request.url));
+        return NextResponse.redirect(new URL(`${protocol}vendors.${baseDomain}/`, request.url));
       }
     } else {
       // Internal roles (ADMIN, COORDINATOR, etc.)
@@ -116,7 +142,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Rule 5: Internal path rewrites for subdomains
-  if (isClientPortal) {
+  if (isClientPortal && !isAuthPage && !isApiRoute) {
     const targetPath = pathname.startsWith("/client") ? pathname : `/client${pathname}`;
     const url = request.nextUrl.clone();
     url.pathname = targetPath;
@@ -125,7 +151,7 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  if (isVendorPortal) {
+  if (isVendorPortal && !isApiRoute) {
     const targetPath = pathname.startsWith("/vendor") ? pathname : `/vendor${pathname}`;
     const url = request.nextUrl.clone();
     url.pathname = targetPath;

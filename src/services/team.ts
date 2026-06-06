@@ -17,14 +17,15 @@ export const teamService = {
     return response.json();
   },
 
-  async invite(email: string, role: string): Promise<TeamMember> {
+  async invite(email: string, role: string, fullName?: string, jobTitle?: string): Promise<TeamMember> {
     const response = await fetch("/api/team", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, role })
+      body: JSON.stringify({ email, role, fullName, jobTitle })
     });
     if (!response.ok) {
-      throw new Error("Failed to invite team member");
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error || "Failed to invite team member");
     }
     return response.json();
   },

@@ -18,11 +18,10 @@ export const vendorsService = {
   },
 
   async getById(id: string): Promise<Vendor | undefined> {
-    const res = await fetch('/api/vendors');
-    if (!res.ok) throw new Error('Failed to fetch vendors');
+    const res = await fetch(`/api/vendors/${id}`);
+    if (!res.ok) throw new Error('Failed to fetch vendor');
     const data = await res.json();
-    const found = data.find((v: any) => v.id === id);
-    return found ? mapPrismaToUIVendor(found) : undefined;
+    return mapPrismaToUIVendor(data);
   },
 
   async create(vendor: Partial<Vendor>): Promise<Vendor> {
@@ -31,7 +30,10 @@ export const vendorsService = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(vendor),
     });
-    if (!res.ok) throw new Error('Failed to create supplier');
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Failed to create supplier');
+    }
     const data = await res.json();
     return mapPrismaToUIVendor(data);
   },

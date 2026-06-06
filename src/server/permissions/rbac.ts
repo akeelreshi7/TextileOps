@@ -15,7 +15,7 @@ export type Role =
 
 export const PERMISSIONS = {
   // Samples
-  CREATE_SAMPLE: ["admin", "sales", "coordinator", "production", "ADMIN", "COORDINATOR", "TEAM_MEMBER"],
+  CREATE_SAMPLE: ["admin", "sales", "coordinator", "production", "qa", "ADMIN", "COORDINATOR", "TEAM_MEMBER", "QA_MANAGER"],
   EDIT_SAMPLE: ["admin", "coordinator", "production", "ADMIN", "COORDINATOR", "TEAM_MEMBER"],
   DELETE_SAMPLE: ["admin", "ADMIN"],
   VIEW_INTERNAL_NOTES: ["admin", "sales", "coordinator", "production", "qa", "ADMIN", "COORDINATOR", "QA_MANAGER", "TEAM_MEMBER"],
@@ -33,6 +33,7 @@ export const PERMISSIONS = {
   MANAGE_TEAM: ["admin", "ADMIN"],
   MANAGE_CLIENTS: ["admin", "sales", "coordinator", "ADMIN", "COORDINATOR"],
   MANAGE_VENDORS: ["admin", "coordinator", "production", "ADMIN", "COORDINATOR"],
+  MANAGE_PRODUCTION_ORDERS: ["admin", "coordinator", "production", "ADMIN", "COORDINATOR", "TEAM_MEMBER"],
   
   // Operational
   VIEW_AUDIT_LOGS: ["admin", "coordinator", "ADMIN", "COORDINATOR"],
@@ -41,7 +42,7 @@ export const PERMISSIONS = {
   // ─── Document Permissions ───────────────────────────────────────
   UPLOAD_DOCUMENT: [
     "admin", "coordinator", "sales", "production", "qa",
-    "ADMIN", "COORDINATOR", "TEAM_MEMBER", "QA_MANAGER",
+    "ADMIN", "COORDINATOR", "TEAM_MEMBER", "QA_MANAGER", "VENDOR_USER",
   ],
   DOWNLOAD_DOCUMENT: [
     "admin", "coordinator", "sales", "production", "qa", "client",
@@ -56,7 +57,8 @@ export const PERMISSIONS = {
 export function hasPermission(role: string | undefined, permission: keyof typeof PERMISSIONS): boolean {
   if (!role) return false;
   const allowedRoles = PERMISSIONS[permission];
-  return allowedRoles.includes(role as Role);
+  const normalizedRole = role.toUpperCase() as Role;
+  return allowedRoles.includes(role as Role) || allowedRoles.includes(normalizedRole);
 }
 
 export function isSameCompany(userCompanyId: string | undefined, resourceCompanyId: string): boolean {

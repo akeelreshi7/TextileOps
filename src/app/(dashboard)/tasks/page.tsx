@@ -5,11 +5,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { tasksService } from '@/services/tasks';
 import { teamService } from '@/services/team';
 import { projectsService } from '@/services/projects';
+import { vendorsService } from '@/services/vendors';
 import { useToast } from '@/hooks/use-toast';
 import {
   ListTodo, Plus, Calendar, AlertCircle, CheckCircle2, Clock, 
   Layers, ArrowUpCircle, ArrowRightCircle, ArrowDownCircle, Flame,
-  Briefcase, Search, Filter, ShieldCheck, Activity, ShieldAlert, FileText, Settings
+  Briefcase, Search, Filter, ShieldCheck, Activity, ShieldAlert, FileText, Settings, Truck
 } from 'lucide-react';
 import { Skeleton, TableSkeleton } from '@/components/ui/skeleton';
 import { Modal } from '@/components/ui/modal';
@@ -59,6 +60,7 @@ export default function TasksPage() {
     isClientVisible: false,
     assigneeId: '',
     projectId: '',
+    vendorId: '',
     blockedReason: ''
   });
 
@@ -77,6 +79,11 @@ export default function TasksPage() {
     queryFn: () => projectsService.getAll()
   });
 
+  const { data: vendors = [] } = useQuery({
+    queryKey: ['vendors'],
+    queryFn: () => vendorsService.getAll()
+  });
+
   const createMutation = useMutation({
     mutationFn: (data: any) => tasksService.create(data),
     onSuccess: () => {
@@ -93,6 +100,7 @@ export default function TasksPage() {
         isClientVisible: false,
         assigneeId: '',
         projectId: '',
+        vendorId: '',
         blockedReason: ''
       });
     },
@@ -117,6 +125,7 @@ export default function TasksPage() {
       isClientVisible: formData.isClientVisible,
       assigneeId: formData.assigneeId || null,
       projectId: formData.projectId || null,
+      vendorId: formData.vendorId || null,
       blockedReason: formData.status === 'BLOCKED' ? formData.blockedReason || null : null
     });
   };
@@ -219,12 +228,17 @@ export default function TasksPage() {
                             <Briefcase className="w-3 h-3" /> {task.project.name}
                           </span>
                         )}
+                        {task.vendor && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20 w-fit">
+                            <Truck className="w-3 h-3" /> {task.vendor.name}
+                          </span>
+                        )}
                         {task.sample && (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brand-teal bg-brand-teal/10 px-2 py-0.5 rounded border border-brand-teal/20 w-fit">
                             <Layers className="w-3 h-3" /> {task.sample.sku || task.sample.name}
                           </span>
                         )}
-                        {!task.project && !task.sample && <span className="text-xs text-text-muted">—</span>}
+                        {!task.project && !task.vendor && !task.sample && <span className="text-xs text-text-muted">—</span>}
                       </div>
                     </td>
 
@@ -316,7 +330,7 @@ export default function TasksPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Linked Project</label>
               <select
@@ -327,6 +341,19 @@ export default function TasksPage() {
                 <option value="">-- None --</option>
                 {projects.map((p: any) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Linked Vendor</label>
+              <select
+                value={formData.vendorId}
+                onChange={(e) => setFormData({ ...formData, vendorId: e.target.value })}
+                className="w-full bg-navy-955 border border-white/10 rounded-xl py-2.5 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold h-11 text-text-secondary"
+              >
+                <option value="">-- None --</option>
+                {vendors.map((v: any) => (
+                  <option key={v.id} value={v.id}>{v.name}</option>
                 ))}
               </select>
             </div>

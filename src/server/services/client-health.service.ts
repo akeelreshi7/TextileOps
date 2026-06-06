@@ -17,7 +17,7 @@ export const ClientHealthService = {
       where: { id: clientId, companyId },
       include: {
         approvals: {
-          where: { status: 'client_reviewing' },
+          where: { status: 'BUYER_PENDING' },
         },
         projects: {
           include: {

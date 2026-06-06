@@ -2,9 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSession } from 'next-auth/react';
 import { 
   ChevronLeft, 
+  ChevronRight,
   Download, 
   CheckCircle2, 
   Tag as TagIcon, 
@@ -21,27 +24,36 @@ import {
   Globe,
   Plus,
   Trash2,
-  MessageSquare
+  MessageSquare,
+  SlidersHorizontal
 } from 'lucide-react';
-import Link from 'next/link';
+import { Modal } from '@/components/ui/modal';
 import { DetailSkeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { LockedButton } from '@/components/ui/locked-button';
 
 // Services
 import { samplesService } from '@/services/samples';
 import { clientsService } from '@/services/clients';
 import { projectsService } from '@/services/projects';
 import { vendorsService } from '@/services/vendors';
+import { inviteClientUser } from '@/app/actions/clients';
+
+// Modals
+import { ProductionOrderModal } from './production-order-modal';
+
 
 const statusColors: Record<string, string> = {
   draft: 'bg-slate-400/10 text-slate-400 border border-slate-500/25',
   internal_review: 'bg-blue-400/10 text-blue-400 border border-blue-500/25',
   qa_review: 'bg-purple-400/10 text-purple-400 border border-purple-500/25',
+  ready_to_send: 'bg-indigo-400/10 text-indigo-400 border border-indigo-500/25',
   client_review: 'bg-amber-400/10 text-amber-400 border border-amber-500/25',
   revision_requested: 'bg-orange-400/10 text-orange-400 border border-orange-500/25',
   approved: 'bg-emerald-400/10 text-emerald-400 border border-emerald-500/25',
   production_ready: 'bg-teal-400/10 text-brand-teal border border-brand-teal/25',
+  rejected: 'bg-rose-400/10 text-rose-400 border border-rose-500/25',
   archived: 'bg-gray-400/10 text-gray-500 border border-gray-600/25',
 };
 
@@ -49,10 +61,12 @@ const statusLabels: Record<string, string> = {
   draft: 'Spec Draft',
   internal_review: 'Internal QC Review',
   qa_review: 'Fabric QA Inspection',
+  ready_to_send: 'Ready to Send',
   client_review: 'Buyer Approval Pending',
   revision_requested: 'Fabric Revision Required',
   approved: 'Buyer Approved',
   production_ready: 'Production Cleared',
+  rejected: 'Buyer Rejected',
   archived: 'Archived',
 };
 
@@ -74,10 +88,12 @@ const statusSteps = [
   { value: 'draft', label: 'Spec Draft' },
   { value: 'internal_review', label: 'Internal QC' },
   { value: 'qa_review', label: 'Fabric QA' },
+  { value: 'ready_to_send', label: 'Ready to Send' },
   { value: 'client_review', label: 'Buyer Pending' },
   { value: 'revision_requested', label: 'Revision Required' },
   { value: 'approved', label: 'Buyer Approved' },
   { value: 'production_ready', label: 'Production Cleared' },
+  { value: 'rejected', label: 'Rejected' },
   { value: 'archived', label: 'Archived' },
 ];
 
@@ -86,15 +102,39 @@ export default function SampleDetailPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { addToast } = useToast();
+  const { data: session } = useSession();
+  const userRole = session?.user?.role || 'coordinator';
 
   const [activeTab, setActiveTab] = useState<'overview' | 'revisions' | 'approvals' | 'documents' | 'activity' | 'comments' | 'audit'>('overview');
   const [isExporting, setIsExporting] = useState(false);
   const [commentText, setCommentText] = useState('');
   const [isInternalComment, setIsInternalComment] = useState(true);
+  const [transitionComment, setTransitionComment] = useState('');
+  const [transitionDeadline, setTransitionDeadline] = useState('');
+
+  // Send to Buyer modal states
+  const [isSendToBuyerOpen, setIsSendToBuyerOpen] = useState(false);
+  const [buyerModalTab, setBuyerModalTab] = useState<'existing' | 'new'>('existing');
+  const [selectedClientId, setSelectedClientId] = useState('');
+  const [newClientName, setNewClientName] = useState('');
+  const [newClientContact, setNewClientContact] = useState('');
+  const [newClientEmail, setNewClientEmail] = useState('');
+  const [newClientJobTitle, setNewClientJobTitle] = useState('');
+  const [expiresAtDate, setExpiresAtDate] = useState('');
+  const [isEnablingPortal, setIsEnablingPortal] = useState(false);
+
+  // Production Order Modal State
+  const [isPoModalOpen, setIsPoModalOpen] = useState(false);
 
   // Edit Mode state
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState<any>({});
+
+  // Image Carousel state
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  // Delete Modal state
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   // Queries
   const { data: sample, isLoading, refetch } = useQuery({
@@ -122,6 +162,7 @@ export default function SampleDetailPage() {
         pattern: sample.pattern || 'Solid',
         priority: sample.priority || 'medium',
         clientVisible: sample.clientVisible ?? false,
+        clientId: sample.client_id || '',
         // Textile-specific fields
         sampleType: sample.sampleType || 'proto',
         knitType: sample.knitType || '',
@@ -153,6 +194,29 @@ export default function SampleDetailPage() {
     }
   });
 
+  const transitionMutation = useMutation({
+    mutationFn: async (payload: any) => {
+      const res = await fetch(`/api/samples/${id}/transition`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Transition failed');
+      }
+      return res.json();
+    },
+    onSuccess: (data) => {
+      addToast(data.timelineEvent?.action || 'Stage transitioned successfully.', 'success');
+      queryClient.invalidateQueries({ queryKey: ['sample', id] });
+      queryClient.invalidateQueries({ queryKey: ['samples'] });
+    },
+    onError: (error: any) => {
+      addToast(error.message || 'Failed to transition stage.', 'error');
+    }
+  });
+
   const updateSpecMutation = useMutation({
     mutationFn: (updates: any) => samplesService.update(id as string, updates),
     onSuccess: () => {
@@ -161,8 +225,8 @@ export default function SampleDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['sample', id] });
       queryClient.invalidateQueries({ queryKey: ['samples'] });
     },
-    onError: () => {
-      addToast('Failed to update specifications.', 'error');
+    onError: (error: any) => {
+      addToast(error.message || 'Failed to update specifications.', 'error');
     }
   });
 
@@ -191,10 +255,7 @@ export default function SampleDetailPage() {
   });
 
   const handleDelete = () => {
-    if (!sample) return;
-    if (window.confirm(`WARNING: Deleting sample "${sample.name}" will completely hard-delete it and all its revisions, approvals, tasks, comments, and files from both the database and Cloudflare R2 storage.\n\nAre you sure you want to proceed?`)) {
-      deleteMutation.mutate();
-    }
+    deleteMutation.mutate();
   };
 
   const addCommentMutation = useMutation({
@@ -252,6 +313,10 @@ export default function SampleDetailPage() {
     const payload = {
       ...editForm,
       gsm: Number(editForm.gsm),
+      shrinkageWarp: editForm.shrinkageWarp === '' ? null : Number(editForm.shrinkageWarp),
+      shrinkageWeft: editForm.shrinkageWeft === '' ? null : Number(editForm.shrinkageWeft),
+      stretchPercent: editForm.stretchPercent === '' ? null : Number(editForm.stretchPercent),
+      clientId: editForm.clientId || null,
     };
     updateSpecMutation.mutate(payload);
   };
@@ -303,7 +368,7 @@ export default function SampleDetailPage() {
           </button>
 
           <button 
-            onClick={handleDelete}
+            onClick={() => setIsDeleteModalOpen(true)}
             disabled={deleteMutation.isPending}
             className="px-4 py-2 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-rose-400 rounded-lg text-xs font-bold flex items-center gap-2 transition-all disabled:opacity-50"
             title="Delete this sample spec sheet"
@@ -312,16 +377,23 @@ export default function SampleDetailPage() {
             Delete Spec
           </button>
           
-          <button 
-            onClick={() => setIsEditing(!isEditing)}
-            className={cn(
-              "px-4 py-2 border rounded-lg text-xs font-bold flex items-center gap-2 transition-all",
-              isEditing ? "bg-brand-teal text-navy-900 border-brand-teal font-black" : "border-white/10 hover:bg-white/5 text-white"
-            )}
-          >
-            <Edit3 className="w-3.5 h-3.5" />
-            {isEditing ? 'Cancel Edit' : 'Edit Spec'}
-          </button>
+          {['BUYER_APPROVED', 'PRODUCTION_READY'].includes(sample.stage || '') ? (
+            <div className="px-4 py-2 bg-navy-900/50 border border-white/5 rounded-lg text-xs font-bold text-text-muted flex items-center gap-2" title="Specifications are locked for production. Edit is disabled.">
+              <Lock className="w-3.5 h-3.5 text-amber-500" />
+              Specs Locked
+            </div>
+          ) : (
+            <button 
+              onClick={() => setIsEditing(!isEditing)}
+              className={cn(
+                "px-4 py-2 border rounded-lg text-xs font-bold flex items-center gap-2 transition-all",
+                isEditing ? "bg-brand-teal text-navy-900 border-brand-teal font-black" : "border-white/10 hover:bg-white/5 text-white"
+              )}
+            >
+              <Edit3 className="w-3.5 h-3.5" />
+              {isEditing ? 'Cancel Edit' : 'Edit Spec'}
+            </button>
+          )}
 
           <button 
             onClick={handleExportPDF}
@@ -345,7 +417,31 @@ export default function SampleDetailPage() {
             <div className="md:col-span-2 space-y-3">
               <div className="bg-navy-900 rounded-xl border border-white/5 overflow-hidden aspect-[4/3] flex items-center justify-center relative group">
                 {sample.images && sample.images.length > 0 ? (
-                  <img src={sample.images[0]} alt={sample.name} className="w-full h-full object-cover" />
+                  <>
+                    <img 
+                      src={sample.images[currentImageIndex].startsWith('data:image') ? sample.images[currentImageIndex] : `/api/images?key=${sample.images[currentImageIndex]}`} 
+                      alt={`${sample.name} - Image ${currentImageIndex + 1}`} 
+                      className="w-full h-full object-cover transition-opacity duration-300" 
+                    />
+                    
+                    {/* Navigation Arrows */}
+                    {sample.images.length > 1 && (
+                      <>
+                        <button 
+                          onClick={() => setCurrentImageIndex(prev => prev === 0 ? sample.images.length - 1 : prev - 1)}
+                          className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/70"
+                        >
+                          <ChevronLeft className="w-5 h-5" />
+                        </button>
+                        <button 
+                          onClick={() => setCurrentImageIndex(prev => prev === sample.images.length - 1 ? 0 : prev + 1)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/70"
+                        >
+                          <ChevronRight className="w-5 h-5" />
+                        </button>
+                      </>
+                    )}
+                  </>
                 ) : (
                   <div className="text-center p-6 text-text-muted">
                     <ImageIcon className="w-8 h-8 text-white/5 mx-auto mb-2" />
@@ -354,17 +450,27 @@ export default function SampleDetailPage() {
                 )}
               </div>
               
-              <div className="flex gap-2 justify-center">
-                <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-                <span className="w-1.5 h-1.5 rounded-full bg-white/10" />
-                <span className="w-1.5 h-1.5 rounded-full bg-white/10" />
-              </div>
+              {/* Dynamic Dots */}
+              {sample.images && sample.images.length > 1 && (
+                <div className="flex gap-2 justify-center mt-3">
+                  {sample.images.map((_, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setCurrentImageIndex(idx)}
+                      className={cn(
+                        "w-1.5 h-1.5 rounded-full transition-all duration-300",
+                        idx === currentImageIndex ? "bg-brand-teal w-3" : "bg-white/20 hover:bg-white/40"
+                      )}
+                    />
+                  ))}
+                </div>
+              )}
 
               {/* Relations Pills */}
               <div className="pt-2 divide-y divide-white/5 text-[11px] space-y-1.5 font-medium text-text-secondary">
                 <div className="flex justify-between py-1">
                   <span>Client Partner</span>
-                  <span className="text-white font-bold">{clients?.find(c => c.id === sample.client_id)?.name || 'Internal Dev'}</span>
+                  <span className="text-white font-bold">{clients?.find(c => c.id === sample.client_id || c.id === sample.clientId)?.name || 'Internal Dev'}</span>
                 </div>
                 <div className="flex justify-between py-1">
                   <span>Assigned Project</span>
@@ -375,6 +481,45 @@ export default function SampleDetailPage() {
                   <span className="text-white font-bold">{vendors?.find(v => v.id === sample.vendor_id)?.name || 'Standard mill'}</span>
                 </div>
               </div>
+
+              {/* Latest Buyer Approval Summary */}
+              {sample.approvals && sample.approvals.length > 0 && (() => {
+                const latestApp = sample.approvals[0];
+                const createdDate = new Date(latestApp.createdAt);
+                const agingDays = Math.floor((Date.now() - createdDate.getTime()) / (1000 * 60 * 60 * 24));
+                return (
+                  <div className="mt-4 p-3.5 bg-navy-950/40 rounded-xl border border-white/5 text-[11px] space-y-2">
+                    <span className="text-[9px] font-black uppercase text-brand-teal tracking-widest block border-b border-white/5 pb-1 flex items-center gap-1">
+                      <Lock className="w-3 h-3 text-brand-teal" /> Latest Sign-Off Details
+                    </span>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Round:</span>
+                      <span className="text-white font-bold">Round {latestApp.approvalRound}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Buyer Name:</span>
+                      <span className="text-white font-bold truncate max-w-[120px]">{latestApp.buyerNameSnapshot || latestApp.client?.name || 'Client Buyer'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Approval Status:</span>
+                      <span className={cn(
+                        "font-black uppercase tracking-wider",
+                        latestApp.status === 'APPROVED' && 'text-emerald-400',
+                        latestApp.status === 'REVISION_REQUESTED' && 'text-orange-400',
+                        latestApp.status === 'REJECTED' && 'text-rose-400',
+                        latestApp.status === 'VIEWED' && 'text-blue-400',
+                        latestApp.status === 'client_reviewing' && 'text-amber-400'
+                      )}>
+                        {latestApp.status.replace('_', ' ')}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Aging:</span>
+                      <span className="text-slate-300 font-medium">{agingDays} Days</span>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* High-Density Specification Specs */}
@@ -547,6 +692,19 @@ export default function SampleDetailPage() {
                     <div className="flex items-center gap-2 pt-4">
                       <input type="checkbox" id="clientVisibleEdit" checked={editForm.clientVisible} onChange={(e) => setEditForm({ ...editForm, clientVisible: e.target.checked })} className="rounded border-white/20 bg-navy-900 text-brand-teal" />
                       <label htmlFor="clientVisibleEdit" className="text-[10px] font-bold text-white cursor-pointer">Buyer Visible</label>
+                    </div>
+                    <div>
+                      <label className="block text-[9px] text-text-muted uppercase font-bold mb-1">Client Partner</label>
+                      <select 
+                        value={editForm.clientId || ''} 
+                        onChange={(e) => setEditForm({ ...editForm, clientId: e.target.value })} 
+                        className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-1.5 text-white"
+                      >
+                        <option value="">-- No Client Assigned --</option>
+                        {clients?.map(c => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
@@ -736,7 +894,7 @@ export default function SampleDetailPage() {
             </div>
           </div>
 
-          {/* INTERACTIVE TIMELINE: Status Pipeline */}
+          {/* INTERACTIVE TIMELINE: Status Pipeline (Read-Only) */}
           <div className="bg-navy-800 p-6 rounded-xl border border-white/5">
             <h3 className="text-xs font-bold text-brand-teal uppercase tracking-widest font-mono mb-4">
               Operational Manufacturing Timeline
@@ -749,14 +907,9 @@ export default function SampleDetailPage() {
                 const isFuture = idx > currentStatusIndex;
 
                 return (
-                  <button
+                  <div
                     key={step.value}
-                    onClick={() => {
-                      if (window.confirm(`Transition this sample to ${step.label} stage?`)) {
-                        updateStatusMutation.mutate(step.value);
-                      }
-                    }}
-                    className="flex flex-col items-center focus:outline-none flex-1 group min-w-[70px]"
+                    className="flex flex-col items-center flex-1 group min-w-[70px]"
                   >
                     {/* Ring and line indicator */}
                     <div className="flex items-center w-full justify-center relative">
@@ -764,7 +917,7 @@ export default function SampleDetailPage() {
                         "w-5 h-5 rounded-full border-2 flex items-center justify-center text-[8px] font-black z-10 transition-all shadow-md",
                         isActive && "bg-brand-teal text-navy-900 border-brand-teal scale-110 ring-4 ring-brand-teal/10",
                         isCompleted && "bg-navy-900 border-emerald-500 text-emerald-400",
-                        isFuture && "bg-navy-900 border-white/10 text-text-muted hover:border-white/20"
+                        isFuture && "bg-navy-900 border-white/10 text-text-muted"
                       )}>
                         {isCompleted ? '✓' : (idx + 1)}
                       </div>
@@ -774,11 +927,11 @@ export default function SampleDetailPage() {
                       "text-[9px] font-bold mt-2 text-center truncate max-w-[80px] block transition-colors",
                       isActive && "text-brand-teal font-black",
                       isCompleted && "text-emerald-400",
-                      isFuture && "text-text-muted group-hover:text-white"
+                      isFuture && "text-text-muted"
                     )}>
                       {step.label}
                     </span>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -794,6 +947,7 @@ export default function SampleDetailPage() {
                 { key: 'documents', label: 'Documents' },
                 { key: 'activity', label: 'Activity Logs' },
                 { key: 'comments', label: 'Full Discussion' },
+                { key: 'audit', label: 'Audit Trail' },
               ].map(tb => (
                 <button
                   key={tb.key}
@@ -977,6 +1131,65 @@ export default function SampleDetailPage() {
                   </div>
                 </div>
               )}
+
+              {/* Audit Trail Tab */}
+              {activeTab === 'audit' && (
+                <div className="space-y-4 animate-fade-in text-xs">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-[10px] font-bold text-text-muted uppercase">Timeline Transition Audit Trail</span>
+                  </div>
+                  {sample.timelineEvents && sample.timelineEvents.length > 0 ? (
+                    <div className="relative border-l border-white/10 pl-6 ml-3 space-y-6">
+                      {sample.timelineEvents.map((evt: any) => {
+                        const actorTypeColor: Record<string, string> = {
+                          USER: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+                          BUYER: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+                          SYSTEM: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+                        };
+
+                        return (
+                          <div key={evt.id} className="relative group">
+                            {/* Dot indicator */}
+                            <div className="absolute -left-[31px] top-1.5 w-2.5 h-2.5 rounded-full bg-brand-teal border-2 border-navy-800 ring-4 ring-navy-800" />
+                            
+                            <div className="bg-navy-900/60 p-4 rounded-xl border border-white/5 space-y-2">
+                              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-bold text-white text-[12px]">{evt.action}</span>
+                                  <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase border tracking-wider ${actorTypeColor[evt.actorType] || 'bg-slate-500/10 text-slate-400 border-white/5'}`}>
+                                    {evt.actorName} ({evt.actorType})
+                                  </span>
+                                </div>
+                                <span className="text-[10px] text-text-muted font-medium">
+                                  {new Date(evt.createdAt).toLocaleString()}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-2 text-[10px] text-text-secondary font-mono bg-navy-950 px-2 py-1.5 rounded border border-white/5 w-fit">
+                                <span className="text-slate-400">{evt.previousStage || 'DRAFT'}</span>
+                                <span className="text-text-muted">➔</span>
+                                <span className="text-brand-teal font-bold">{evt.newStage}</span>
+                              </div>
+
+                              {evt.comment && (
+                                <p className="text-[11px] text-text-secondary italic leading-relaxed pl-2 border-l border-white/10 mt-2">
+                                  "{evt.comment}"
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="p-8 text-center bg-navy-900/40 border border-dashed border-white/5 rounded-xl text-text-muted">
+                      <Clock className="w-8 h-8 mx-auto mb-2 text-white/5" />
+                      <p className="font-bold text-white text-xs">No audit logs registered.</p>
+                      <p className="text-[10px] mt-1">Actions performed on the sample will generate detailed transition logs.</p>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -984,41 +1197,262 @@ export default function SampleDetailPage() {
         {/* Right Sidebar (Workflow, Collaboration, Quick actions) */}
         <div className="space-y-6 lg:col-span-1">
           
-          {/* Quick Approval Decision Box */}
-          {(sample.status === 'internal_review' || sample.status === 'qa_review' || sample.status === 'client_review') && (
-            <div className="bg-navy-800 p-5 rounded-xl border border-white/5 space-y-4 shadow-xl">
+          {/* System-Controlled Workflow Controls Panel */}
+          <div className="bg-navy-800 p-5 rounded-xl border border-white/5 space-y-4 shadow-xl">
+            <div className="flex justify-between items-center border-b border-white/5 pb-2">
               <h3 className="text-xs font-bold text-white uppercase tracking-widest font-mono flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-400" />
-                Action Decision Required
+                <SlidersHorizontal className="w-4 h-4 text-brand-teal" />
+                Workflow Actions
               </h3>
-              <p className="text-[10px] text-text-secondary leading-relaxed">
-                This fabric standard is currently in <span className="font-bold text-white">{statusLabels[sample.status]}</span>. Please perform the calibration review and issue your approval or revision request.
-              </p>
-              <div className="flex flex-col gap-2 pt-2">
-                <button
-                  onClick={() => {
-                    if (window.confirm("Approve these sample specifications for staging/production?")) {
-                      updateStatusMutation.mutate('approved');
-                    }
-                  }}
-                  className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-navy-950 rounded-lg text-xs font-black transition-colors flex items-center justify-center gap-2"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  Approve Specification
-                </button>
-                <button
-                  onClick={() => {
-                    if (window.confirm("Request revision details from coordinators?")) {
-                      updateStatusMutation.mutate('revision_requested');
-                    }
-                  }}
-                  className="w-full py-2.5 bg-white/5 hover:bg-white/10 text-white rounded-lg text-xs font-bold border border-white/10 transition-colors"
-                >
-                  Request Variation/Revision
-                </button>
-              </div>
+              <span className="text-[8px] bg-brand-teal/20 text-brand-teal border border-brand-teal/20 px-2 py-0.5 rounded font-black">SYSTEM</span>
             </div>
-          )}
+
+            {/* Current Stage Display */}
+            <div className="bg-navy-950 p-3 rounded-lg border border-white/5 flex flex-col gap-1">
+              <span className="text-[9px] uppercase font-bold text-text-muted font-mono">Current Stage</span>
+              <span className={cn(
+                "text-xs font-black uppercase tracking-wider",
+                sample.stage === 'DRAFT' && 'text-slate-400',
+                sample.stage === 'INTERNAL_QC' && 'text-blue-400',
+                sample.stage === 'QA_REVIEW' && 'text-purple-400',
+                sample.stage === 'READY_TO_SEND' && 'text-indigo-400',
+                sample.stage === 'BUYER_PENDING' && 'text-amber-400',
+                sample.stage === 'REVISION_REQUIRED' && 'text-orange-400',
+                sample.stage === 'BUYER_APPROVED' && 'text-emerald-400',
+                sample.stage === 'PRODUCTION_READY' && 'text-brand-teal',
+                sample.stage === 'REJECTED' && 'text-rose-400',
+                sample.stage === 'ARCHIVED' && 'text-gray-400',
+              )}>
+                {sample.stage ? sample.stage.replace('_', ' ') : 'DRAFT'}
+              </span>
+            </div>
+
+            {/* Transition UI based on current stage */}
+            <div className="space-y-3 pt-2">
+              {/* Draft stage */}
+              {(!sample.stage || sample.stage === 'DRAFT') && (
+                <div className="space-y-2">
+                  <p className="text-[10px] text-text-secondary leading-relaxed">
+                    Submit specification sheet for internal check. Only coordinator / QA can authorize approval.
+                  </p>
+                  <button
+                    onClick={() => transitionMutation.mutate({ action: 'SUBMIT_TO_INTERNAL_QC' })}
+                    disabled={transitionMutation.isPending}
+                    className="w-full py-2.5 bg-brand-teal hover:bg-brand-teal-hover text-navy-950 rounded-lg text-xs font-black transition-colors"
+                  >
+                    Submit to Internal QC
+                  </button>
+                </div>
+              )}
+
+              {/* Internal QC stage */}
+              {sample.stage === 'INTERNAL_QC' && (
+                <div className="space-y-2">
+                  <p className="text-[10px] text-text-secondary leading-relaxed">
+                    Verify physical fabric specs. Approved specs advance to QA Lab Inspection.
+                  </p>
+                  
+                  {/* Coordinator check */}
+                  {['coordinator', 'qa', 'admin'].includes(userRole.toLowerCase()) ? (
+                    <div className="flex flex-col gap-2">
+                      <input 
+                        type="text" 
+                        placeholder="Optional review notes..." 
+                        value={transitionComment}
+                        onChange={(e) => setTransitionComment(e.target.value)}
+                        className="w-full bg-navy-950 border border-white/5 rounded px-2.5 py-1.5 text-[11px] text-white focus:border-brand-teal outline-none"
+                      />
+                      <button
+                        onClick={() => {
+                          transitionMutation.mutate({ action: 'APPROVE_QC', comment: transitionComment });
+                          setTransitionComment('');
+                        }}
+                        disabled={transitionMutation.isPending}
+                        className="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-navy-950 rounded-lg text-xs font-black transition-colors"
+                      >
+                        Approve QC
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (window.confirm("Send back to Draft for corrections?")) {
+                            transitionMutation.mutate({ action: 'REQUEST_CORRECTIONS', comment: transitionComment });
+                            setTransitionComment('');
+                          }
+                        }}
+                        disabled={transitionMutation.isPending}
+                        className="w-full py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 rounded-lg text-xs font-bold transition-colors"
+                      >
+                        Request Corrections
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="p-3 bg-white/[0.02] border border-white/5 rounded text-[10px] text-text-muted text-center italic">
+                      Awaiting coordinator or Admin QC verification.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* QA Review stage */}
+              {sample.stage === 'QA_REVIEW' && (
+                <div className="space-y-2">
+                  <p className="text-[10px] text-text-secondary leading-relaxed">
+                    Perform shade inspection and fabric fastness test.
+                  </p>
+                  {['qa', 'admin'].includes(userRole.toLowerCase()) ? (
+                    <div className="flex flex-col gap-2">
+                      <input 
+                        type="text" 
+                        placeholder="Optional QA comments..." 
+                        value={transitionComment}
+                        onChange={(e) => setTransitionComment(e.target.value)}
+                        className="w-full bg-navy-950 border border-white/5 rounded px-2.5 py-1.5 text-[11px] text-white focus:border-brand-teal outline-none"
+                      />
+                      <button
+                        onClick={() => {
+                          transitionMutation.mutate({ action: 'PASS_QA', comment: transitionComment });
+                          setTransitionComment('');
+                        }}
+                        disabled={transitionMutation.isPending}
+                        className="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-navy-950 rounded-lg text-xs font-black transition-colors"
+                      >
+                        Pass QA Inspection
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (window.confirm("Fail QA inspection and return specifications to Draft?")) {
+                            transitionMutation.mutate({ action: 'FAIL_QA', comment: transitionComment });
+                            setTransitionComment('');
+                          }
+                        }}
+                        disabled={transitionMutation.isPending}
+                        className="w-full py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 rounded-lg text-xs font-bold transition-colors"
+                      >
+                        Fail QA (Reset Spec)
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="p-3 bg-white/[0.02] border border-white/5 rounded text-[10px] text-text-muted text-center italic">
+                      Awaiting QA or Admin inspection.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Ready to Send stage */}
+              {sample.stage === 'READY_TO_SEND' && (
+                <div className="space-y-3">
+                  <p className="text-[10px] text-text-secondary leading-relaxed">
+                    Fabric specifications are approved internally. Open selection to route this request to the client buyer portal.
+                  </p>
+                  <button
+                    onClick={() => setIsSendToBuyerOpen(true)}
+                    className="w-full py-2.5 bg-brand-teal hover:bg-brand-teal-hover text-navy-950 rounded-lg text-xs font-black transition-colors"
+                  >
+                    Send to Buyer Portal
+                  </button>
+                </div>
+              )}
+
+              {/* Buyer Pending stage */}
+              {sample.stage === 'BUYER_PENDING' && (
+                <div className="space-y-3">
+                  <p className="text-[10px] text-text-secondary leading-relaxed">
+                    Awaiting decision signature from external client buyer.
+                  </p>
+                  {(() => {
+                    // Find active client portal approval record
+                    const activeApp = sample.approvals?.find((a: any) => a.status === 'client_reviewing');
+                    if (activeApp) {
+                      const clientDomain = window.location.origin.replace("app.", "clients.");
+                      const secureUrl = `${clientDomain}/client/approvals/${activeApp.id}?token=${activeApp.clientToken}`;
+                      return (
+                        <div className="space-y-2">
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(secureUrl);
+                              addToast("Secure sign-off link copied to clipboard!", "success");
+                            }}
+                            className="w-full py-2 bg-navy-900 hover:bg-navy-950 text-white rounded-lg text-[11px] font-bold border border-white/5 transition-colors flex items-center justify-center gap-1.5"
+                          >
+                            <Copy className="w-3.5 h-3.5 text-brand-teal" />
+                            Copy Portal Link
+                          </button>
+                          <div className="text-[8px] text-text-muted font-mono break-all bg-navy-950 p-2 rounded border border-white/5">
+                            {secureUrl}
+                          </div>
+                        </div>
+                      );
+                    }
+                    return null;
+                  })()}
+                </div>
+              )}
+
+              {/* Revision Required stage */}
+              {sample.stage === 'REVISION_REQUIRED' && (
+                <div className="space-y-2">
+                  <p className="text-[10px] text-text-secondary leading-relaxed">
+                    Buyer requested modifications. Edit the specifications card above to draft updates, then click resubmit.
+                  </p>
+                  <button
+                    onClick={() => transitionMutation.mutate({ action: 'RESUBMIT_REVISION' })}
+                    disabled={transitionMutation.isPending}
+                    className="w-full py-2.5 bg-brand-teal hover:bg-brand-teal-hover text-navy-950 rounded-lg text-xs font-black transition-colors"
+                  >
+                    Resubmit Revision Specs
+                  </button>
+                </div>
+              )}
+
+              {/* Buyer Approved stage */}
+              {sample.stage === 'BUYER_APPROVED' && (
+                <div className="space-y-2">
+                  <p className="text-[10px] text-text-secondary leading-relaxed">
+                    Buyer signed off! Cost sheets and loom locks should be cleared.
+                  </p>
+                  {['coordinator', 'admin'].includes(userRole.toLowerCase()) ? (
+                    <LockedButton
+                      onClick={() => setIsPoModalOpen(true)}
+                      className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-navy-950 rounded-lg text-xs font-black transition-colors flex items-center justify-center gap-2"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      Create Production Order
+                    </LockedButton>
+                  ) : (
+                    <div className="p-3 bg-white/[0.02] border border-white/5 rounded text-[10px] text-text-muted text-center italic">
+                      Awaiting coordinator to create PO.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Production Ready stage */}
+              {sample.stage === 'PRODUCTION_READY' && (
+                <div className="space-y-3">
+                  <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-[10px] text-emerald-400 text-center leading-relaxed">
+                    ✓ Specifications are cleared and locked for production.
+                  </div>
+                  {['coordinator', 'admin'].includes(userRole.toLowerCase()) && (
+                    <button
+                      onClick={() => transitionMutation.mutate({ action: 'RELEASE_TO_VENDOR' })}
+                      disabled={transitionMutation.isPending}
+                      className="w-full py-2.5 bg-brand-teal hover:bg-brand-teal-hover text-navy-950 rounded-lg text-xs font-black transition-colors flex items-center justify-center gap-2"
+                    >
+                      Release To Vendor
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Rejected stage */}
+              {sample.stage === 'REJECTED' && (
+                <div className="p-3 bg-rose-500/10 border border-rose-500/25 rounded-lg text-[10px] text-rose-400 text-center leading-relaxed">
+                  ⚠ Buyer rejected these specifications. You can duplicate this spec sheet to create a new layout run.
+                </div>
+              )}
+            </div>
+          </div>
 
           {/* Color Approval Workflow Card */}
           <div className="bg-navy-800 p-5 rounded-xl border border-white/5 space-y-4 shadow-xl">
@@ -1214,6 +1648,268 @@ export default function SampleDetailPage() {
           </div>
         </div>
       </div>
+
+      <Modal isOpen={isSendToBuyerOpen} onClose={() => setIsSendToBuyerOpen(false)} title="Send Specifications to Buyer Portal">
+        <div className="space-y-4 text-xs">
+          {/* Tabs */}
+          <div className="flex bg-navy-955 p-1 rounded-xl border border-white/5">
+            <button
+              type="button"
+              onClick={() => setBuyerModalTab('existing')}
+              className={cn(
+                "flex-1 py-2 text-center rounded-lg font-bold transition-all text-xs cursor-pointer",
+                buyerModalTab === 'existing' ? "bg-brand-teal/15 text-brand-teal border border-brand-teal/10" : "text-slate-400 hover:text-white"
+              )}
+            >
+              Select Existing Client
+            </button>
+            <button
+              type="button"
+              onClick={() => setBuyerModalTab('new')}
+              className={cn(
+                "flex-1 py-2 text-center rounded-lg font-bold transition-all text-xs cursor-pointer",
+                buyerModalTab === 'new' ? "bg-brand-teal/15 text-brand-teal border border-brand-teal/10" : "text-slate-400 hover:text-white"
+              )}
+            >
+              Create New Client
+            </button>
+          </div>
+
+          {buyerModalTab === 'existing' ? (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">Select Client</label>
+                <select
+                  value={selectedClientId}
+                  onChange={(e) => setSelectedClientId(e.target.value)}
+                  className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 focus:border-brand-teal outline-none text-white text-xs"
+                >
+                  <option value="">-- Choose Client Company --</option>
+                  {clients?.map((c: any) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {selectedClientId && (() => {
+                const selectedClient = clients?.find((c: any) => c.id === selectedClientId);
+                if (!selectedClient) return null;
+                const portalEnabled = selectedClient.portalEnabled;
+                return (
+                  <div className="space-y-3">
+                    <div className="bg-navy-950 p-3 rounded-lg border border-white/5 space-y-2 text-xs">
+                      <div className="flex justify-between border-b border-white/5 pb-1.5">
+                        <span className="text-slate-400">Company Name:</span>
+                        <span className="font-bold text-white">{selectedClient.name}</span>
+                      </div>
+                      <div className="flex justify-between border-b border-white/5 pb-1.5">
+                        <span className="text-slate-400">Primary Contact:</span>
+                        <span className="font-bold text-white">{selectedClient.contactName || '--'}</span>
+                      </div>
+                      <div className="flex justify-between border-b border-white/5 pb-1.5">
+                        <span className="text-slate-400">Email:</span>
+                        <span className="font-bold text-white">{selectedClient.email || '--'}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Portal Access:</span>
+                        <span className={cn("font-bold", portalEnabled ? "text-emerald-400" : "text-amber-400")}>
+                          {portalEnabled ? "🟢 Enabled" : "⚪ Disabled (Contact Only)"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {!portalEnabled && (
+                      <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 space-y-2">
+                        <p className="text-xs text-amber-200">
+                          This client does not have portal access enabled. Enable portal access before requesting sample reviews.
+                        </p>
+                        <button
+                          type="button"
+                          disabled={isEnablingPortal}
+                          onClick={async () => {
+                            if (!selectedClient.email || !selectedClient.contactName) {
+                              addToast("Client contact name and email are required to enable portal access.", "error");
+                              return;
+                            }
+                            setIsEnablingPortal(true);
+                            try {
+                              await inviteClientUser({
+                                email: selectedClient.email,
+                                name: selectedClient.contactName,
+                                clientId: selectedClient.id
+                              });
+                              addToast("Portal access enabled and invitation sent.", "success");
+                              queryClient.invalidateQueries({ queryKey: ['clients'] });
+                            } catch (err: any) {
+                              addToast(err.message || "Failed to enable portal access.", "error");
+                            } finally {
+                              setIsEnablingPortal(false);
+                            }
+                          }}
+                          className="w-full bg-amber-500 hover:bg-amber-600 text-navy-950 font-bold py-1.5 px-3 rounded text-xs transition-colors"
+                        >
+                          {isEnablingPortal ? "Enabling..." : "Enable Portal Access"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[9px] uppercase font-bold text-text-muted mb-1">Company Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Nordstrom Inc."
+                  value={newClientName}
+                  onChange={(e) => setNewClientName(e.target.value)}
+                  className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-2 text-white outline-none focus:border-brand-teal text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[9px] uppercase font-bold text-text-muted mb-1">Contact Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="John Smith"
+                    value={newClientContact}
+                    onChange={(e) => setNewClientContact(e.target.value)}
+                    className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-2 text-white outline-none focus:border-brand-teal text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[9px] uppercase font-bold text-text-muted mb-1">Job Title</label>
+                  <input
+                    type="text"
+                    placeholder="Sr. Buyer"
+                    value={newClientJobTitle}
+                    onChange={(e) => setNewClientJobTitle(e.target.value)}
+                    className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-2 text-white outline-none focus:border-brand-teal text-xs"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[9px] uppercase font-bold text-text-muted mb-1">Email Address</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="john.smith@nordstrom.com"
+                  value={newClientEmail}
+                  onChange={(e) => setNewClientEmail(e.target.value)}
+                  className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-2 text-white outline-none focus:border-brand-teal text-xs"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Common Fields */}
+          <div className="border-t border-white/5 pt-3 space-y-3">
+            <div>
+              <label className="block text-[9px] uppercase font-bold text-text-muted mb-1">Response Expiration Date (Default 14 days)</label>
+              <input
+                type="date"
+                value={expiresAtDate}
+                onChange={(e) => setExpiresAtDate(e.target.value)}
+                className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-2 text-white outline-none focus:border-brand-teal text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[9px] uppercase font-bold text-text-muted mb-1">Message to Buyer / Instructions</label>
+              <textarea
+                placeholder="e.g. Please review composition and GSM fastness and sign off..."
+                value={transitionComment}
+                onChange={(e) => setTransitionComment(e.target.value)}
+                className="w-full bg-navy-900 border border-white/10 rounded px-2.5 py-2 text-white outline-none focus:border-brand-teal min-h-[70px] resize-none text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsSendToBuyerOpen(false)}
+              className="flex-1 py-2.5 bg-white/5 border border-white/10 hover:border-white/20 text-slate-300 hover:text-white rounded-lg font-bold text-xs cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={
+                transitionMutation.isPending || 
+                (buyerModalTab === 'existing' 
+                  ? (!selectedClientId || !clients?.find((c: any) => c.id === selectedClientId)?.portalEnabled) 
+                  : (!newClientName || !newClientContact || !newClientEmail))
+              }
+              onClick={() => {
+                const payload: any = {
+                  action: 'SEND_TO_BUYER',
+                  comment: transitionComment,
+                  expiresAt: expiresAtDate || undefined
+                };
+                if (buyerModalTab === 'existing') {
+                  payload.clientId = selectedClientId;
+                } else {
+                  payload.newClientName = newClientName;
+                  payload.contactName = newClientContact;
+                  payload.email = newClientEmail;
+                  payload.jobTitle = newClientJobTitle;
+                }
+                transitionMutation.mutate(payload, {
+                  onSuccess: () => {
+                    setIsSendToBuyerOpen(false);
+                    setSelectedClientId('');
+                    setNewClientName('');
+                    setNewClientContact('');
+                    setNewClientEmail('');
+                    setNewClientJobTitle('');
+                    setTransitionComment('');
+                    setExpiresAtDate('');
+                  }
+                });
+              }}
+              className="flex-1 py-2.5 bg-brand-teal hover:bg-brand-teal-hover text-navy-950 rounded-lg font-black text-xs cursor-pointer"
+            >
+              {transitionMutation.isPending ? 'Sending...' : 'Send to Buyer'}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} title="Delete Sample" size="sm">
+        <div className="space-y-4">
+          <p className="text-text-secondary text-sm">
+            Are you sure you want to delete this sample? This action cannot be undone.
+          </p>
+          <div className="flex gap-3 justify-end pt-4">
+            <button
+              onClick={() => setIsDeleteModalOpen(false)}
+              className="px-4 py-2 bg-white/5 hover:bg-white/10 rounded-xl text-sm font-semibold transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleDelete}
+              className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-semibold transition-colors"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Modals */}
+      <ProductionOrderModal
+        isOpen={isPoModalOpen}
+        onClose={() => setIsPoModalOpen(false)}
+        sampleId={sample.id}
+        sampleName={sample.name}
+        vendors={vendors || []}
+      />
+
     </div>
   );
 }

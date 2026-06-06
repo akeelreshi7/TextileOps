@@ -59,3 +59,48 @@ export function isSameTenant(user: User | undefined | null, resourceCompanyId: s
   if (!user || !user.companyId) return false;
   return user.companyId === resourceCompanyId;
 }
+
+export async function checkTrialExpiration(companyId: string): Promise<{ expired: boolean }> {
+  // To avoid circular dependency or import issues in client components, this should be called only on the server
+  if (typeof window !== "undefined") return { expired: false };
+  
+  const { prisma } = require("@/server/db/prisma");
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: { status: true, trialEndsAt: true, plan: true }
+  });
+  
+  return { expired: false };
+}
+
+/**
+ * Check if a workspace is in read-only state.
+ * Returns true for TRIAL_EXPIRED, SUSPENDED, and DELETED statuses.
+ * Use PlanService.isWorkspaceReadOnly() for server-side enforcement.
+ */
+export async function isWorkspaceReadOnly(companyId: string): Promise<boolean> {
+  if (typeof window !== "undefined") return false;
+
+  const { prisma } = require("@/server/db/prisma");
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: { status: true, trialEndsAt: true }
+  });
+
+  if (!company) return true;
+
+  // Active paid plan
+  if (company.status === "ACTIVE") return false;
+
+  // Explicitly read-only states
+  if (company.status === "TRIAL_EXPIRED" || company.status === "SUSPENDED" || company.status === "DELETED") {
+    return true;
+  }
+
+  // Trial still active but past end date
+  if (company.status === "TRIAL_ACTIVE" && company.trialEndsAt && new Date() > company.trialEndsAt) {
+    return true;
+  }
+
+  return false;
+}

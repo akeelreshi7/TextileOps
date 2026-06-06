@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-sans), 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-heading: var(--font-heading), 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
   --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
 
   /* Typography scale overrides to make base/xs/sm match sidebar texts (14px) */

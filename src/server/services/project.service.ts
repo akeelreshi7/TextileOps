@@ -2,7 +2,8 @@ import { ProjectRepository } from '../repositories/project.repository';
 import { AuditService } from '../audit/audit.service';
 import { ProjectHealthService } from './project-health.service';
 import { prisma } from '../db/prisma';
-import { PlanService } from './plan.service';
+import { PlanGuard } from './plan-guard';
+import { PlanService } from "./plan.service";
 
 export const ProjectService = {
   async getProjects(companyId: string) {
@@ -27,7 +28,7 @@ export const ProjectService = {
     companyId: string,
     data: any
   ) {
-    // Check project limit
+    await PlanService.assertWorkspaceWritable(companyId);
     await PlanService.checkProjectLimit(companyId);
 
     const project = await ProjectRepository.create({

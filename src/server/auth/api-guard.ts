@@ -19,28 +19,49 @@ export function withApiGuard(handler: (req: Request, context: AuthenticatedConte
       const resolvedParams = await params;
       // 1. Try Session Auth (Internal Dashboard)
       const session = await auth();
+      let companyIdToUse: string | null = null;
+      let authTypeToUse: 'session' | 'api_key' | null = null;
+      let userIdToUse: string | undefined = undefined;
+      let roleToUse: string | undefined = undefined;
+
       if (session?.user?.companyId) {
+        companyIdToUse = session.user.companyId;
+        authTypeToUse = 'session';
+        userIdToUse = session.user.id;
+        roleToUse = session.user.role;
+      }
+
+      // 2. Try API Key Auth (External Integration)
+      if (!companyIdToUse) {
+        const authHeader = req.headers.get("x-api-key");
+        if (authHeader) {
+          const validatedCompanyId = await ApiKeyService.validateKey(authHeader);
+          if (validatedCompanyId) {
+            companyIdToUse = validatedCompanyId;
+            authTypeToUse = 'api_key';
+          }
+        }
+      }
+
+      if (companyIdToUse && authTypeToUse) {
+        // Enforce Trial Limits for Mutations
+        if (req.method !== 'GET') {
+          const { checkTrialExpiration } = require("@/lib/permissions");
+          const trialCheck = await checkTrialExpiration(companyIdToUse);
+          if (trialCheck.expired) {
+            return NextResponse.json({ error: "Trial Expired. Your workspace is read-only. Please upgrade to continue creating or editing data." }, { status: 403 });
+          }
+        }
+
         return handler(req, { 
-          companyId: session.user.companyId, 
-          userId: session.user.id,
-          role: session.user.role,
-          authType: 'session',
+          companyId: companyIdToUse, 
+          userId: userIdToUse,
+          role: roleToUse,
+          authType: authTypeToUse,
           params: resolvedParams
         });
       }
 
-      // 2. Try API Key Auth (External Integration)
-      const authHeader = req.headers.get("x-api-key");
-      if (authHeader) {
-        const companyId = await ApiKeyService.validateKey(authHeader);
-        if (companyId) {
-          return handler(req, { 
-            companyId, 
-            authType: 'api_key',
-            params: resolvedParams
-          });
-        }
-      }
 
       return NextResponse.json(
         { error: "Unauthorized. Valid session or x-api-key header required." }, 

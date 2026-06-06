@@ -2,6 +2,8 @@
 
 import { prisma } from "@/server/db/prisma";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
+import { sendVerificationEmail } from "@/lib/email";
 
 interface SignupResult {
   success: boolean;
@@ -13,15 +15,13 @@ interface SignupResult {
  * Creates a User + Company in a single transaction.
  */
 export async function registerUser(
-  firstName: string,
-  lastName: string,
-  companyName: string,
+  fullName: string,
   email: string,
   password: string
 ): Promise<SignupResult> {
   try {
     // Validate inputs
-    if (!firstName || !lastName || !companyName || !email || !password) {
+    if (!fullName || !email || !password) {
       return { success: false, error: "All fields are required." };
     }
 
@@ -40,26 +40,67 @@ export async function registerUser(
 
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 12);
+    
+    // Generate verification token
+    const token = crypto.randomBytes(32).toString('hex');
+    const expires = new Date();
+    expires.setHours(expires.getHours() + 24); // 24 hours expiry
+    
+    const now = new Date();
+    const trialEndsAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days from now
 
-    // Create user + company in a transaction
+    // Create user + company + subscription + usage metrics + verification token in a transaction
     await prisma.$transaction(async (tx) => {
       const company = await tx.company.create({
         data: {
-          name: companyName.trim(),
-          plan: "trial",
+          name: `${fullName.trim()}'s Workspace`, // Placeholder, updated in onboarding
+          plan: "TRIAL",
+          status: "TRIAL_ACTIVE",
+          trialStartedAt: now,
+          trialEndsAt: trialEndsAt,
         },
       });
 
       await tx.user.create({
         data: {
-          name: `${firstName.trim()} ${lastName.trim()}`,
+          name: fullName.trim(),
           email: email.toLowerCase().trim(),
           password: hashedPassword,
           role: "admin", // First user of a company is always admin
           companyId: company.id,
+          onboardingCompleted: false,
+        },
+      });
+
+      // Create Subscription record for trial lifecycle tracking
+      await tx.subscription.create({
+        data: {
+          companyId: company.id,
+          plan: "TRIAL",
+          status: "TRIAL_ACTIVE",
+          startedAt: now,
+          trialStartedAt: now,
+          trialEndsAt: trialEndsAt,
+        },
+      });
+
+      // Create UsageMetrics record for resource tracking
+      await tx.usageMetrics.create({
+        data: { companyId: company.id },
+      });
+
+      await tx.verificationToken.create({
+        data: {
+          identifier: email.toLowerCase().trim(),
+          token,
+          expires,
         },
       });
     });
+
+    // Send Verification Email
+    const verifyUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/verify-email?token=${token}&email=${encodeURIComponent(email.toLowerCase().trim())}`;
+    await sendVerificationEmail(email.toLowerCase().trim(), verifyUrl);
 
     return { success: true };
   } catch (error: any) {

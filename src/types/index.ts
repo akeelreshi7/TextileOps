@@ -88,12 +88,18 @@ export interface Sample {
   colorRef?: string;
   washTreatment?: string;
   supplierBatch?: string;
+  sampleCategory?: string;
+  buyerStyleCode?: string;
+  buyerReference?: string;
+  season?: string;
+  collection?: string;
   colorApprovalStatus?: ColorApprovalStatus;
   
   vendor_id?: string;
   vendor_name?: string;
   project_id?: string;
   client_id?: string;
+  clientId?: string;
   current_version: number;
   tags: string[];
   internal_notes?: string;
@@ -113,6 +119,8 @@ export interface Sample {
   documents?: any[];
   tasks?: any[];
   comments?: any[];
+  stage?: string;
+  timelineEvents?: any[];
 }
 
 export interface SampleRevision {
@@ -170,6 +178,18 @@ export interface Approval {
   client?: any;
   comments?: number;
   versions?: number;
+  approvalRound?: number;
+  expiresAt?: string;
+  buyerNameSnapshot?: string;
+  buyerEmailSnapshot?: string;
+  emailSentAt?: string;
+  emailDeliveredAt?: string;
+  emailOpenedAt?: string;
+  viewedAt?: string;
+  viewedBy?: string;
+  reminderSentAt?: string;
+  reminderCount?: number;
+  decisionDate?: string;
 }
 
 export interface ApprovalHistoryItem {
@@ -193,6 +213,7 @@ export interface Client {
   name: string;
   industry: string;
   contact?: string;
+  contactName?: string;
   email?: string;
   phone?: string;
   location?: string;
@@ -202,6 +223,14 @@ export interface Client {
   approvals?: any[];
   projects?: any[];
   health?: string;
+  
+  users?: any[];
+  clientInvitations?: any[];
+  
+  portalEnabled?: boolean;
+  invitedAt?: string;
+  acceptedAt?: string;
+  lastLoginAt?: string;
   
   // Legacy stubs
   projectsCount?: number;
@@ -221,6 +250,7 @@ export interface Vendor {
   id: string;
   name: string;
   contact_person?: string;
+  contactName?: string;
   email?: string;
   phone?: string;
   category?: string;
@@ -233,7 +263,12 @@ export interface Vendor {
   health?: string;
   samples?: any[];
   tasks?: any[];
+  documents?: any[];
   leadTimeDays?: number;
+  createdAt?: string;
+  
+  users?: any[];
+  vendorInvitations?: any[];
   
   // Legacy / UI helpers
   samples_count?: number;

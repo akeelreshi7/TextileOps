@@ -49,14 +49,14 @@ export default function LandingPage() {
             <Link href="#product" className="hover:text-brand-teal transition-colors">Product</Link>
             <Link href="#features" className="hover:text-brand-teal transition-colors">Features</Link>
             <Link href="#pricing" className="hover:text-brand-teal transition-colors">Pricing</Link>
-            <Link href="#demo" className="hover:text-brand-teal transition-colors">Demo</Link>
+            <Link href="#trial" className="hover:text-brand-teal transition-colors">Free Trial</Link>
           </nav>
 
           <div className="flex items-center gap-4">
             <div className="hidden lg:flex items-center gap-6">
               <Link href="/login" className="text-[15px] font-semibold hover:text-brand-teal transition-colors">Login</Link>
-              <Link href="#demo" className="bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-5 py-2.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all transform hover:scale-105">
-                Book Demo
+              <Link href="/trial" className="bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-5 py-2.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all transform hover:scale-105">
+                Start Free Trial
               </Link>
             </div>
 
@@ -77,16 +77,16 @@ export default function LandingPage() {
               <Link href="#product" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Product</Link>
               <Link href="#features" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Features</Link>
               <Link href="#pricing" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Pricing</Link>
-              <Link href="#demo" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Demo</Link>
+              <Link href="#trial" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Free Trial</Link>
               <hr className="border-navy-600" />
               <Link href="/login" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Login</Link>
             </nav>
             <Link
-              href="#demo"
+              href="/trial"
               onClick={() => setIsMenuOpen(false)}
               className="block w-full bg-gradient-to-r from-brand-teal to-[#2563EB] text-white text-center py-3 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8]"
             >
-              Book Demo
+              Start Free Trial
             </Link>
           </div>
         )}
@@ -103,11 +103,11 @@ export default function LandingPage() {
               Stop chasing emails and lost samples. Manage requests, approvals, and revisions in one place — and close deals faster.
             </p>
             <div className="flex flex-col sm:flex-row gap-5 justify-center">
-              <Link href="#demo" className="bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all transform hover:scale-105">
-                Book Demo
+              <Link href="/trial" className="bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all transform hover:scale-105">
+                Start 7-Day Free Trial
               </Link>
-              <Link href="/signup" className="border border-navy-600 bg-transparent text-text-primary px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:bg-navy-800 transition-all">
-                Start Free Trial
+              <Link href="/pricing/trial" className="border border-navy-600 bg-transparent text-text-primary px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:bg-navy-800 transition-all">
+                Learn More
               </Link>
             </div>
           </div>
@@ -277,16 +277,16 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Demo Section */}
-        <section id="demo" className="py-20 bg-navy-800/50">
+        {/* Free Trial Section */}
+        <section id="trial" className="py-20 bg-navy-800/50">
           <div className="max-w-4xl mx-auto px-8 md:px-12">
             <div className="bg-navy-700 p-10 md:p-14 rounded-2xl border border-navy-600 text-center">
-              <span className="inline-block px-3 py-1 bg-brand-teal/10 text-brand-teal rounded-full text-[10px] font-bold tracking-widest uppercase mb-6">See it live</span>
-              <h2 className="text-2xl md:text-3xl font-bold mb-6">Ready to transform your workflow?</h2>
-              <p className="text-base text-text-muted mb-8 max-w-xl mx-auto">Experience how TextileOps can transform your sampling workflow in a brief, tailored walkthrough.</p>
-              <Link href="#demo" className="inline-flex items-center gap-2.5 bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-7 py-3.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all transform hover:scale-105">
-                <CalendarDays className="w-5 h-5" />
-                Book a live demo
+              <span className="inline-block px-3 py-1 bg-brand-teal/10 text-brand-teal rounded-full text-[10px] font-bold tracking-widest uppercase mb-6">Start for free</span>
+              <h2 className="text-2xl md:text-3xl font-bold mb-6">7-Day Free Trial</h2>
+              <p className="text-base text-text-muted mb-8 max-w-xl mx-auto">Experience the complete TextileOps workflow before committing to a paid subscription. No credit card required.</p>
+              <Link href="/trial" className="inline-flex items-center gap-2.5 bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-7 py-3.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all transform hover:scale-105">
+                <Rocket className="w-5 h-5" />
+                Start Free Trial
               </Link>
             </div>
           </div>
@@ -301,11 +301,11 @@ export default function LandingPage() {
               <span>Start using TextileOps today.</span>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="#demo" className="bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all">
-                Book Demo
+              <Link href="/trial" className="bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all">
+                Start Free Trial
               </Link>
-              <Link href="/signup" className="border border-navy-600 bg-transparent text-text-primary px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:bg-navy-800 transition-all">
-                Start Trial
+              <Link href="/pricing/trial" className="border border-navy-600 bg-transparent text-text-primary px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:bg-navy-800 transition-all">
+                Learn More
               </Link>
             </div>
           </div>
@@ -338,7 +338,7 @@ export default function LandingPage() {
                 <li><Link href="#product" className="hover:text-brand-teal">Overview</Link></li>
                 <li><Link href="#features" className="hover:text-brand-teal">Features</Link></li>
                 <li><Link href="#pricing" className="hover:text-brand-teal">Pricing</Link></li>
-                <li><Link href="#demo" className="hover:text-brand-teal">Demo</Link></li>
+                <li><Link href="/pricing/trial" className="hover:text-brand-teal">Free Trial</Link></li>
               </ul>
             </div>
             <div>
@@ -354,6 +354,7 @@ export default function LandingPage() {
               <ul className="space-y-4 text-text-muted text-sm">
                 <li><Link href="/privacy" className="hover:text-brand-teal">Privacy</Link></li>
                 <li><Link href="/terms" className="hover:text-brand-teal">Terms</Link></li>
+                <li><Link href="/refund-policy" className="hover:text-brand-teal">Refund Policy</Link></li>
               </ul>
             </div>
           </div>

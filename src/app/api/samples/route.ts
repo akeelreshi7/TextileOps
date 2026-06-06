@@ -7,8 +7,10 @@ export const GET = withApiGuard(async (req, { companyId }) => {
   try {
     const samples = await SampleService.getSamples(companyId);
     return NextResponse.json(samples);
-  } catch (error) {
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  } catch (error: any) {
+    const message = error?.name === "PlanLimitError" ? error.message : "Internal Server Error";
+    const status = error?.name === "PlanLimitError" ? 403 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
 });
 
@@ -26,7 +28,9 @@ export const POST = withApiGuard(async (req, { companyId, authType, userId, role
     const actorId = userId || 'system-api'; 
     const sample = await SampleService.createSample(actorId, companyId, data);
     return NextResponse.json(sample, { status: 201 });
-  } catch (error) {
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  } catch (error: any) {
+    const message = error?.name === "PlanLimitError" ? error.message : "Internal Server Error";
+    const status = error?.name === "PlanLimitError" ? 403 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
 });

@@ -3,7 +3,7 @@ import { Notification } from '@/types';
 function mapPrismaToUINotification(n: any): Notification {
   return {
     ...n,
-    created_at: n.createdAt?.toISOString() || n.createdAt,
+    created_at: typeof n.createdAt?.toISOString === 'function' ? n.createdAt.toISOString() : n.createdAt,
     entity_id: n.entityId,
     entity_type: n.entityType,
   };
