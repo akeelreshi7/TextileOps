@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'sales' | 'coordinator' | 'production' | 'qa' | 'client';
+export type UserRole = 'admin' | 'sales' | 'coordinator' | 'production' | 'qa' | 'client' | 'vendor';
 
 export type SampleType = 
   | 'proto'
