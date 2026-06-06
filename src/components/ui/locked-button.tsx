@@ -6,14 +6,14 @@ import Link from "next/link";
 import React from "react";
 import { cn } from "@/lib/utils";
 
-interface LockedButtonProps {
+interface LockedButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   href?: string;
   onClick?: () => void;
   className?: string;
   children: React.ReactNode;
 }
 
-export function LockedButton({ href, onClick, className, children }: LockedButtonProps) {
+export function LockedButton({ href, onClick, className, children, ...props }: LockedButtonProps) {
   const { isReadOnly } = useReadonly();
 
   if (isReadOnly) {
@@ -39,14 +39,14 @@ export function LockedButton({ href, onClick, className, children }: LockedButto
 
   if (href) {
     return (
-      <Link href={href} className={className}>
+      <Link href={href} className={className} {...(props as any)}>
         {children}
       </Link>
     );
   }
 
   return (
-    <button onClick={onClick} className={className}>
+    <button onClick={onClick} className={className} {...props}>
       {children}
     </button>
   );

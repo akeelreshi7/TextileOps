@@ -311,7 +311,7 @@ export async function acceptClientInvitation(token: string, password: string, na
         data: {
           name: name.trim(),
           password: hashedPassword,
-          role: "CLIENT_USER",
+          role: "CLIENT" as any,
           companyId: companyId,
           clientId: clientId,
           isActive: true,
@@ -325,7 +325,7 @@ export async function acceptClientInvitation(token: string, password: string, na
           name: name.trim(),
           email: email.toLowerCase().trim(),
           password: hashedPassword,
-          role: "CLIENT_USER",
+          role: "CLIENT" as any,
           companyId: companyId,
           clientId: clientId,
           isActive: true,

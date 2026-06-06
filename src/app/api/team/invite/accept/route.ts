@@ -51,7 +51,7 @@ export async function POST(req: Request) {
           ...(userId ? { id: userId } : {}),
           email: invitation.email,
           password: hashedPassword,
-          role: invitation.role,
+          role: invitation.role as any,
           companyId: invitation.companyId,
           jobTitle: invitation.jobTitle,
           isActive: true,

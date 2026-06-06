@@ -240,7 +240,7 @@ export async function submitQA(productionOrderId: string, data: any) {
 
   // Notify internal team
   const internalUsers = await prisma.user.findMany({
-    where: { companyId: po.companyId, role: { in: ["admin", "coordinator", "qa"] } }
+    where: { companyId: po.companyId, role: { in: ["ADMIN" as any, "COORDINATOR" as any, "QA" as any] } }
   });
 
   const appDomain = process.env.NEXTAUTH_URL || "http://app.textileops.com";

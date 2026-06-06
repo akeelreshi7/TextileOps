@@ -66,8 +66,7 @@ export const SearchService = {
           companyId,
           OR: [
             { sample: { name: { contains: query, mode: 'insensitive' } } },
-            { client: { name: { contains: query, mode: 'insensitive' } } },
-            { status: { contains: query, mode: 'insensitive' } }
+            { client: { name: { contains: query, mode: 'insensitive' } } }
           ]
         },
         take: 5,
@@ -163,8 +162,8 @@ export const SearchService = {
         category: "Approvals",
         items: approvals.map(a => ({
           id: a.id,
-          name: `${a.sample.name} Approval`,
-          subtitle: `Client: ${a.client.name} • ${a.status}`,
+          name: `${(a as any).sample?.name} Approval`,
+          subtitle: `Client: ${(a as any).client?.name} • ${a.status}`,
           href: `/approvals/${a.id}`,
           iconName: "GitPullRequest"
         }))

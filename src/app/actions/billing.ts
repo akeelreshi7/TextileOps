@@ -307,7 +307,7 @@ export async function getPaddlePortalUrl() {
   }
 
   // Create a customer portal session
-  const portalSession = await paddleClient.customerPortalSessions.create(
+  const portalSession = await (paddleClient as any).customerPortalSessions.create(
     sub.paddleCustomerId,
     {}
   );

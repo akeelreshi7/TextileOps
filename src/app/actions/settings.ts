@@ -165,7 +165,7 @@ export async function inviteUser(email: string, name: string, role: string) {
     data: {
       email,
       name,
-      role,
+      role: role as any,
       companyId,
       isActive: true,
     }
@@ -258,7 +258,7 @@ export async function updateUserRole(userId: string, role: string) {
 
   const updatedUser = await prisma.user.update({
     where: { id: userId },
-    data: { role }
+    data: { role: role as any }
   });
 
   // Log audit (Important permission change!)

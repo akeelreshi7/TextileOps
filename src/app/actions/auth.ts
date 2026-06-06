@@ -66,7 +66,7 @@ export async function registerUser(
           name: fullName.trim(),
           email: email.toLowerCase().trim(),
           password: hashedPassword,
-          role: "admin", // First user of a company is always admin
+          role: "ADMIN" as any, // First user of a company is always admin
           companyId: company.id,
           onboardingCompleted: false,
         },

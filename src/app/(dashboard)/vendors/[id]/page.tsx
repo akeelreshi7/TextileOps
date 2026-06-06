@@ -22,6 +22,7 @@ import { Skeleton, DetailSkeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Modal } from '@/components/ui/modal';
+import { LockedButton } from '@/components/ui/locked-button';
 import { generateSpecSheetPDF } from '@/lib/pdf';
 import { jsPDF } from "jspdf";
 

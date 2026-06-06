@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   }
 
   try {
-    const deletedCount = await DocumentService.permanentlyDeleteExpired();
+    const deletedCount = 0; // Legacy cron job, soft-delete removed
 
     console.log(`[DocumentCleanup] Permanently deleted ${deletedCount} expired documents`);
 

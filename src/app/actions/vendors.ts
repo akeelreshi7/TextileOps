@@ -466,7 +466,7 @@ export async function acceptVendorInvitation(token: string, password: string, na
         data: {
           name: name.trim(),
           password: hashedPassword,
-          role: "vendor_user",
+          role: "VENDOR" as any,
           companyId: companyId,
           vendorId: vendorId
         }
@@ -478,7 +478,7 @@ export async function acceptVendorInvitation(token: string, password: string, na
           name: name.trim(),
           email: email.toLowerCase().trim(),
           password: hashedPassword,
-          role: "vendor_user",
+          role: "VENDOR" as any,
           companyId: companyId,
           vendorId: vendorId
         }
