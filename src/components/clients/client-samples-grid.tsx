@@ -60,7 +60,7 @@ export function ClientSamplesGrid({ initialSamples }: ClientSamplesGridProps) {
     setErrorMsg('');
 
     try {
-      const decisionStatus = actionType === 'approve' ? 'Approved' : 'revision_requested';
+      const decisionStatus = actionType === 'approve' ? 'APPROVED' : 'REVISION_REQUESTED';
       
       // 1. Submit decision
       await approvalsService.updateStatus(selectedApproval.id, decisionStatus);
@@ -119,10 +119,10 @@ export function ClientSamplesGrid({ initialSamples }: ClientSamplesGridProps) {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {samples.map((sample) => {
             const activeApproval = (sample.approvals || []).find((a: any) => 
-              a.status !== 'Approved' && a.status !== 'Rejected' && a.status !== 'revision_requested'
+              a.status !== 'APPROVED' && a.status !== 'REJECTED' && a.status !== 'REVISION_REQUESTED'
             );
-            const isApproved = (sample.approvals || []).some((a: any) => a.status === 'Approved');
-            const hasRequestedRevision = (sample.approvals || []).some((a: any) => a.status === 'revision_requested');
+            const isApproved = (sample.approvals || []).some((a: any) => a.status === 'APPROVED');
+            const hasRequestedRevision = (sample.approvals || []).some((a: any) => a.status === 'REVISION_REQUESTED');
             
             const mainImage = sample.images && sample.images.length > 0 
               ? sample.images[0]

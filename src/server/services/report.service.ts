@@ -58,8 +58,8 @@ export const ReportService = {
       });
       compiledPayload = {
         total: approvals.length,
-        approved: approvals.filter(a => a.status === 'approved').length,
-        pending: approvals.filter(a => a.status !== 'approved').length,
+        approved: approvals.filter(a => a.status === 'APPROVED').length,
+        pending: approvals.filter(a => a.status !== 'APPROVED').length,
         items: approvals.map(a => ({
           id: a.id,
           sample: a.sample?.name,

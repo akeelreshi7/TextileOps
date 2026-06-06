@@ -70,11 +70,11 @@ export const NotificationService = {
     // Logic for cron job to find overdue approvals/tasks
     const overdueApprovals = await prisma.approval.findMany({
       where: {
-        status: { notIn: ['approved', 'archived'] },
+        status: { notIn: ['APPROVED', 'EXPIRED', 'REJECTED'] as import('@prisma/client').ApprovalStatus[] },
         deadline: { lt: new Date() }
       },
       include: {
-        company: { include: { users: { where: { role: 'admin' } } } },
+        company: { include: { users: { where: { role: 'ADMIN' } } } },
         sample: true
       }
     });

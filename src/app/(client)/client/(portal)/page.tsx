@@ -87,7 +87,7 @@ export default async function ClientPortalDashboard() {
   });
 
   // Calculate stats
-  const pendingApprovalsCount = approvals.filter(a => a.status !== 'Approved' && a.status !== 'Rejected').length;
+  const pendingApprovalsCount = approvals.filter(a => a.status !== 'APPROVED' && a.status !== 'REJECTED').length;
   const totalSamplesCount = samples.length;
   const totalDocsCount = documents.length;
 
@@ -175,8 +175,8 @@ export default async function ClientPortalDashboard() {
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                      approval.status === 'Approved' ? 'bg-emerald-500/10 text-emerald-400' :
-                      approval.status === 'revision_requested' ? 'bg-rose-500/10 text-rose-400' :
+                      approval.status === 'APPROVED' ? 'bg-emerald-500/10 text-emerald-400' :
+                      approval.status === 'REVISION_REQUESTED' ? 'bg-rose-500/10 text-rose-400' :
                       'bg-amber-500/10 text-amber-400'
                     }`}>
                       {approval.status.replace('_', ' ')}

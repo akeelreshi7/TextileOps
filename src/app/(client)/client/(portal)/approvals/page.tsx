@@ -43,8 +43,8 @@ export default async function ClientApprovalsPage() {
       ) : (
         <div className="grid gap-4">
           {approvals.map((approval) => {
-            const isApproved = approval.status === 'Approved';
-            const isRejected = approval.status === 'revision_requested';
+            const isApproved = approval.status === 'APPROVED';
+            const isRejected = approval.status === 'REVISION_REQUESTED';
             const isPending = !isApproved && !isRejected;
 
             return (

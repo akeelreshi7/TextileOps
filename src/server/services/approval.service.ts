@@ -49,7 +49,7 @@ export const ApprovalService = {
         buyerEmailSnapshot,
         expiresAt,
         emailSentAt: new Date(),
-        status: "client_reviewing", // Initial active buyer status
+        status: "BUYER_PENDING", // Initial active buyer status
       },
       include: {
         sample: true,
@@ -164,7 +164,7 @@ export const ApprovalService = {
   ) {
     // 1. Map input status safely
     const statusLower = status.toLowerCase();
-    let finalStatus = status;
+    let finalStatus = status as import("@prisma/client").ApprovalStatus;
     let sampleStage: SampleStage | null = null;
     let actionLabel = "";
     let isRevision = false;
@@ -321,13 +321,11 @@ export const ApprovalService = {
     if (!approval) throw new Error("Approval not found");
 
     // Only update viewed status if the approval hasn't already been viewed or decided
-    if (!approval.viewedAt && (approval.status === "client_reviewing" || approval.status === "internal_review")) {
+    if (!approval.viewedAt && (approval.status === "BUYER_PENDING" || approval.status === "INTERNAL_REVIEW")) {
       const updated = await prisma.approval.update({
         where: { id },
         data: {
-          viewedAt: new Date(),
-          viewedBy: viewerName,
-          status: "VIEWED"
+          viewedBy: viewerName
         },
         include: { sample: true }
       });
@@ -542,7 +540,7 @@ export const ApprovalService = {
     const companyUsers = await prisma.user.findMany({
       where: {
         companyId: approval.companyId,
-        role: { in: ["admin", "coordinator"] }
+        role: { in: ["ADMIN", "COORDINATOR"] }
       }
     });
     for (const u of companyUsers) {
@@ -609,7 +607,7 @@ export const ApprovalService = {
       await ApprovalRepository.updateStep(nextStep.id, "active");
       await ApprovalRepository.update(approvalId, companyId, { status: `step_${nextStep.stepOrder}` } as any);
     } else {
-      await this.updateStatus(approvalId, userId, companyId, "approved");
+      await this.updateStatus(approvalId, userId, companyId, "APPROVED");
     }
   },
 
@@ -621,6 +619,6 @@ export const ApprovalService = {
     reason: string
   ) {
     await ApprovalRepository.updateStep(stepId, "rejected", reason);
-    await this.updateStatus(approvalId, userId, companyId, "revision_requested");
+    await this.updateStatus(approvalId, userId, companyId, "REVISION_REQUESTED");
   }
 };
