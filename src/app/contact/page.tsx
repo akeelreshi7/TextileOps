@@ -44,7 +44,7 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-navy-900 text-white selection:bg-brand-teal selection:text-navy-900">
       <title>Contact Us | TextileOps</title>
-      <meta name="description" content="Get in touch with the TextileOps team for support and demos." />
+      <meta name="description" content="Get in touch with the TextileOps team for support." />
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-navy-900/80 backdrop-blur-md border-b border-navy-600 h-[72px]">
         <div className="max-w-7xl mx-auto px-8 md:px-12 h-full flex justify-between items-center">
@@ -118,7 +118,7 @@ export default function ContactPage() {
               Get in touch with <span className="text-brand-teal">TextileOps</span>
             </h1>
             <p className="text-lg text-text-muted max-w-2xl mx-auto">
-              Have questions, want a demo, or exploring if TextileOps fits your workflow? We’re here to help.
+              Have questions, or exploring if TextileOps fits your workflow? We’re here to help.
             </p>
           </div>
 

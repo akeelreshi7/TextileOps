@@ -32,14 +32,14 @@ export default function PrivacyPage() {
             <Link href="/#product" className="hover:text-brand-teal transition-colors">Product</Link>
             <Link href="/#features" className="hover:text-brand-teal transition-colors">Features</Link>
             <Link href="/pricing" className="hover:text-brand-teal transition-colors">Pricing</Link>
-            <Link href="/#demo" className="hover:text-brand-teal transition-colors">Demo</Link>
+            <Link href="/trial" className="hover:text-brand-teal transition-colors">Free Trial</Link>
           </nav>
 
           <div className="flex items-center gap-4">
             <div className="hidden lg:flex items-center gap-6">
               <Link href="/login" className="text-[15px] font-semibold hover:text-brand-teal transition-colors">Login</Link>
-              <Link href="/#demo" className="bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-5 py-2.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all transform hover:scale-105">
-                Book Demo
+              <Link href="/trial" className="bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-5 py-2.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all transform hover:scale-105">
+                Start Free Trial
               </Link>
             </div>
 
@@ -59,16 +59,16 @@ export default function PrivacyPage() {
               <Link href="/#product" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Product</Link>
               <Link href="/#features" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Features</Link>
               <Link href="/pricing" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Pricing</Link>
-              <Link href="/#demo" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Demo</Link>
+              <Link href="/trial" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Free Trial</Link>
               <hr className="border-navy-600" />
               <Link href="/login" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Login</Link>
             </nav>
             <Link
-              href="/#demo"
+              href="/trial"
               onClick={() => setIsMenuOpen(false)}
               className="block w-full bg-gradient-to-r from-brand-teal to-[#2563EB] text-white text-center py-3 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8]"
             >
-              Book Demo
+              Start Free Trial
             </Link>
           </div>
         )}
@@ -317,7 +317,7 @@ export default function PrivacyPage() {
                 <li><Link href="/#features" className="hover:text-brand-teal">Features</Link></li>
                 <li><Link href="/pricing" className="hover:text-brand-teal">Pricing</Link></li>
                 <li><Link href="/free-trial" className="hover:text-brand-teal">Free Trial</Link></li>
-                <li><Link href="/#demo" className="hover:text-brand-teal">Demo</Link></li>
+                <li><Link href="/pricing/trial" className="hover:text-brand-teal">Free Trial</Link></li>
               </ul>
             </div>
             <div>
