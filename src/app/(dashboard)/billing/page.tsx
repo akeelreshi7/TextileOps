@@ -138,11 +138,21 @@ export default function BillingPage() {
           </div>
           <div>
             {billing.status === 'TRIAL_ACTIVE' || billing.status === 'TRIAL_EXPIRED' ? (
-              <button onClick={() => window.scrollTo({top: 800, behavior: 'smooth'})} className="bg-brand-teal text-navy-900 px-6 py-2.5 rounded-xl font-black text-xs hover:bg-brand-teal-hover transition-all">
+              <button onClick={() => document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth' })} className="bg-brand-teal text-navy-900 px-6 py-2.5 rounded-xl font-black text-xs hover:bg-brand-teal-hover transition-all">
                 Upgrade Plan
               </button>
             ) : (
-              <button onClick={async () => { const url = await getPaddlePortalUrl(); window.open(url, "_blank"); }} className="bg-white/10 text-white border border-white/20 px-6 py-2.5 rounded-xl font-black text-xs hover:bg-white/15 transition-all">
+              <button 
+                onClick={async () => { 
+                  try {
+                    const url = await getPaddlePortalUrl(); 
+                    window.open(url, "_blank"); 
+                  } catch (e: any) {
+                    addToast(e.message || "Failed to open subscription portal", "error");
+                  }
+                }} 
+                className="bg-white/10 text-white border border-white/20 px-6 py-2.5 rounded-xl font-black text-xs hover:bg-white/15 transition-all"
+              >
                 Manage Subscription
               </button>
             )}
