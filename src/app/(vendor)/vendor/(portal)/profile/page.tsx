@@ -79,7 +79,6 @@ export default function VendorProfilePage() {
 
   return (
     <div className="space-y-8 max-w-2xl mx-auto">
-      <title>My Profile | TextileOps Supplier Portal</title>
 
       <div>
         <h2 className="text-xl font-bold text-white flex items-center gap-2">

@@ -83,9 +83,7 @@ export default function TeamMemberDetailPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-fade-in pb-20">
-      <title>Staff Profile & Workload Utilization | TextileOps</title>
-      <meta name="description" content="Analyze staff workload status, open tasks counts, RBAC permissions matrix, and coordination feed." />
-      
+
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div className="flex items-center gap-5">
@@ -159,10 +157,10 @@ export default function TeamMemberDetailPage() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        
+
         {/* LEFT PANE */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           {/* TABS */}
           <div className="bg-navy-900 border border-white/5 rounded-2xl p-1 flex flex-wrap gap-1">
             {[
@@ -387,13 +385,13 @@ export default function TeamMemberDetailPage() {
 
         {/* RIGHT SIDEBAR */}
         <div className="space-y-6">
-          
+
           <div className="bg-navy-900 border border-white/5 rounded-2xl p-6">
             <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 mb-6 text-white">
               <UserCog className="w-4.5 h-4.5 text-brand-teal" />
               Operational Controls
             </h3>
-            
+
             <div className="space-y-4">
               <div>
                 <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Availability State</label>

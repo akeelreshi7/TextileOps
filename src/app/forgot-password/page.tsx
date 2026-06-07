@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-navy-900 p-4">
-      <title>Forgot Password | TextileOps</title>
+
       <meta name="robots" content="noindex, nofollow" />
       <div className="w-full max-w-md">
         <div className="text-center mb-10">

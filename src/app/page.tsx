@@ -27,8 +27,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-navy-900 text-white selection:bg-brand-teal selection:text-navy-900">
-      <title>TextileOps — Fabric Sampling & Workflow OS</title>
-      <meta name="description" content="Stop chasing emails and lost samples. Manage requests, approvals, and revisions in one place — and close deals faster with TextileOps." />
+
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-navy-900/80 backdrop-blur-md border-b border-navy-600 h-[72px]">
         <div className="max-w-7xl mx-auto px-8 md:px-12 h-full flex justify-between items-center">

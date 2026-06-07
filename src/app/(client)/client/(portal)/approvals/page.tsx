@@ -4,6 +4,13 @@ import { prisma } from '@/server/db/prisma';
 import { GitPullRequest, Clock, CheckCircle2, XCircle, ChevronRight, Calendar } from 'lucide-react';
 import Link from 'next/link';
 
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Fabric Approvals | TextileOps Portal",
+  description: "",
+};
+
 export default async function ClientApprovalsPage() {
   const session = await auth();
   const companyId = session?.user?.companyId;
@@ -26,8 +33,7 @@ export default async function ClientApprovalsPage() {
 
   return (
     <div className="space-y-6">
-      <title>Fabric Approvals | TextileOps Portal</title>
-      
+
       <div>
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
           <GitPullRequest className="w-5 h-5 text-brand-teal" />

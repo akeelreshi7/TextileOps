@@ -244,12 +244,12 @@ const shortcuts = [
 
 export default function HelpCenterPage() {
   const { addToast } = useToast();
-  
+
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedRole, setSelectedRole] = useState<string>('all');
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
-  
+
   // Support modal trigger
   const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [supportForm, setSupportForm] = useState({
@@ -266,9 +266,9 @@ export default function HelpCenterPage() {
         art.title.toLowerCase().includes(search.toLowerCase()) ||
         art.summary.toLowerCase().includes(search.toLowerCase()) ||
         art.content.toLowerCase().includes(search.toLowerCase());
-      
+
       const matchesCategory = selectedCategory === 'all' || art.category === selectedCategory;
-      
+
       const matchesRole = selectedRole === 'all' || art.role === 'all' || art.role === selectedRole;
 
       return matchesSearch && matchesCategory && matchesRole;
@@ -286,7 +286,7 @@ export default function HelpCenterPage() {
       addToast("Please fill in the subject and description", "warning");
       return;
     }
-    
+
     addToast("Ticket successfully generated! Support will respond within 4 hours.", "success");
     setSupportForm({
       type: 'bug',
@@ -299,8 +299,7 @@ export default function HelpCenterPage() {
 
   return (
     <div className="space-y-6 animate-fade-in text-xs font-semibold text-text-secondary">
-      <title>Documentation Help Center | TextileOps</title>
-      <meta name="description" content="Browse how-to guides, FAQ documentation, API specifications, and platform tutorials." />
+
       <PageHeader
         title="Help Center"
         icon={HelpCircle}
@@ -310,7 +309,7 @@ export default function HelpCenterPage() {
       {/* Top Filter Bar */}
       <div className="bg-navy-800 p-4 rounded-2xl border border-white/5 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          
+
           {/* Search Box */}
           <div className="relative md:col-span-2">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
@@ -376,10 +375,10 @@ export default function HelpCenterPage() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        
+
         {/* Main Content Pane */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           {/* Quick Start Guides Grid */}
           {selectedCategory === 'all' && !search && (
             <div className="space-y-3">
@@ -438,7 +437,7 @@ export default function HelpCenterPage() {
                         </span>
                       )}
                     </div>
-                    
+
                     <div className="space-y-1">
                       <h4 className="font-bold text-white text-xs group-hover:text-brand-teal transition-colors">
                         {art.title}
@@ -462,14 +461,14 @@ export default function HelpCenterPage() {
 
         {/* Sidebar Info Panels */}
         <div className="space-y-6">
-          
+
           {/* Quick Support Ticket Widget */}
           <div className="p-5 bg-navy-800 border border-white/5 rounded-2xl space-y-4">
             <div className="flex items-center gap-2">
               <MessageCircle className="w-4.5 h-4.5 text-brand-teal" />
               <h4 className="font-black text-white uppercase tracking-wider text-[10px]">On-Demand Support Portal</h4>
             </div>
-            
+
             <p className="text-[10px] text-text-muted font-normal leading-relaxed">
               Encountering a bottleneck or stuck approval status? Reach out to support operations. Typical resolution time: <strong>under 4 hours</strong>.
             </p>
@@ -533,7 +532,7 @@ export default function HelpCenterPage() {
       >
         {selectedArticle && (
           <div className="grid lg:grid-cols-3 gap-6 text-xs text-text-secondary font-medium">
-            
+
             {/* Left Column - Article content and instructions */}
             <div className="lg:col-span-2 space-y-5">
               <div className="bg-navy-900 p-4 border border-white/5 rounded-2xl space-y-3">
@@ -593,7 +592,7 @@ export default function HelpCenterPage() {
             {/* Right Column - Related Help and troubleshooting context */}
             <div className="bg-navy-900 border border-white/5 p-4 rounded-2xl space-y-5">
               <h4 className="text-[10px] font-black uppercase tracking-wider text-text-muted">Workflow Context</h4>
-              
+
               {/* Linked Platform module */}
               <div className="space-y-1">
                 <span className="block text-[9px] uppercase tracking-wider text-text-muted font-bold">Related Platform Workspace</span>
@@ -657,7 +656,7 @@ export default function HelpCenterPage() {
         size="md"
       >
         <form onSubmit={handleContactSubmit} className="space-y-4 text-xs font-semibold text-text-secondary">
-          
+
           {/* Issue Type */}
           <div className="space-y-1">
             <label className="block text-[9px] uppercase tracking-wider text-text-muted">Classification</label>

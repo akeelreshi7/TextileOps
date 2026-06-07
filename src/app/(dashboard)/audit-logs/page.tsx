@@ -90,7 +90,7 @@ const severityColors: Record<string, { bg: string; border: string; text: string;
 
 export default function AuditLogsPage() {
   const { addToast } = useToast();
-  
+
   // Data loading
   const [logs, setLogs] = useState<any[]>([]);
   const [team, setTeam] = useState<any[]>([]);
@@ -160,7 +160,7 @@ export default function AuditLogsPage() {
         } catch {
           detailsText = log.details || "";
         }
-        
+
         return [
           log.id,
           new Date(log.createdAt).toISOString(),
@@ -178,7 +178,7 @@ export default function AuditLogsPage() {
 
       const csvContent = "data:text/csv;charset=utf-8," 
         + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
-      
+
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement("a");
       link.setAttribute("href", encodedUri);
@@ -186,7 +186,7 @@ export default function AuditLogsPage() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
+
       addToast("Compliance CSV snapshot exported.", "success");
     } catch (err: any) {
       addToast("Failed to compile CSV", "error");
@@ -223,8 +223,7 @@ export default function AuditLogsPage() {
 
   return (
     <div className="space-y-5 animate-fade-in">
-      <title>Forensic Compliance Audit Logs | TextileOps</title>
-      <meta name="description" content="Immutable ledger tracking configuration, workspace, security, and administrative actions." />
+
       <PageHeader
         title="Forensic Compliance Audit"
         icon={Shield}
@@ -235,7 +234,7 @@ export default function AuditLogsPage() {
       {/* Toolbar / Filters Panel */}
       <div className="bg-navy-800 p-4 rounded-xl border border-white/5 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-          
+
           {/* Search Logs */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
@@ -327,7 +326,7 @@ export default function AuditLogsPage() {
             >
               <Download className="w-3.5 h-3.5 text-brand-teal" /> Export CSV
             </button>
-            
+
             <button 
               onClick={fetchLogs}
               disabled={loading}
@@ -508,10 +507,10 @@ export default function AuditLogsPage() {
 
           return (
             <div className="grid lg:grid-cols-3 gap-6 text-xs text-text-secondary font-medium">
-              
+
               {/* Left Column - Details Drawer */}
               <div className="lg:col-span-2 space-y-5">
-                
+
                 {/* Event header info */}
                 <div className="bg-navy-900 p-4 border border-white/5 rounded-2xl space-y-3">
                   <div className="flex justify-between items-center">
@@ -523,7 +522,7 @@ export default function AuditLogsPage() {
                       {new Date(selectedLog.createdAt).toISOString()}
                     </div>
                   </div>
-                  
+
                   <div className="space-y-1">
                     <h4 className="text-sm font-black text-white font-mono">{selectedLog.action}</h4>
                     <p className="text-[10px] text-text-muted">Forensic identifier: <span className="font-mono text-white select-all">{selectedLog.id}</span></p>
@@ -535,7 +534,7 @@ export default function AuditLogsPage() {
                   <div className="space-y-2">
                     <h5 className="text-[10px] font-black uppercase text-text-muted tracking-wider">Before & After State Diff</h5>
                     <div className="grid sm:grid-cols-2 gap-3">
-                      
+
                       {/* Before Box */}
                       <div className="bg-red-400/[0.02] border border-red-400/10 p-4 rounded-xl space-y-2">
                         <div className="text-[9px] font-black uppercase tracking-wider text-red-400">Previous State (Before)</div>
@@ -603,7 +602,7 @@ export default function AuditLogsPage() {
               {/* Right Column - Security & Context */}
               <div className="bg-navy-900 border border-white/5 p-4 rounded-2xl space-y-5">
                 <h4 className="text-[10px] font-black uppercase tracking-wider text-text-muted">Security context</h4>
-                
+
                 {/* IP Address */}
                 <div className="space-y-1">
                   <span className="block text-[9px] uppercase tracking-wider text-text-muted font-bold">Client IP Address</span>

@@ -123,9 +123,7 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-fade-in pb-20">
-      <title>Executive Report Snapshots | TextileOps</title>
-      <meta name="description" content="Central archive of compiled operational summaries, audit files, and PDF snapshots." />
-      
+
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div>
@@ -332,7 +330,7 @@ export default function ReportsPage() {
 
               <div className="border-t border-white/5 pt-4 space-y-4">
                 <h4 className="text-[10px] font-black text-text-muted uppercase tracking-widest">Filter parameters</h4>
-                
+
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-[9px] font-black text-text-muted uppercase tracking-widest mb-1.5">Client Context</label>

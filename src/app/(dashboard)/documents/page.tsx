@@ -146,9 +146,7 @@ export default function DocumentsPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-fade-in pb-20">
-      <title>Document Control Center | TextileOps</title>
-      <meta name="description" content="Central archive for CAD files, spec sheets, origin certificates, and version history logs." />
-      
+
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div>
@@ -372,7 +370,7 @@ export default function DocumentsPage() {
                 ✕
               </button>
             </div>
-            
+
             <form onSubmit={handleUploadSubmit} className="p-6 space-y-4">
               <div>
                 <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Document Control Name</label>
@@ -414,7 +412,7 @@ export default function DocumentsPage() {
 
               <hr className="border-white/5 my-2" />
               <p className="text-[9px] font-black tracking-widest text-brand-teal uppercase">Workflow Integrity Connections (Optional)</p>
-              
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Sample ID Link</label>

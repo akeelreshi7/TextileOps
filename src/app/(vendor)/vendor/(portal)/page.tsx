@@ -3,6 +3,13 @@ import Link from 'next/link';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/server/db/prisma';
 import { 
+
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "{title} | TextileOps Portal",
+  description: "Manage fabric operations, QA guidelines, and submit verification updates securely.",
+};
   ListTodo, 
   Layers, 
   FileText, 
@@ -144,10 +151,10 @@ export default async function VendorPortalDashboard() {
 
       {/* Main Content Grid */}
       <div className="grid lg:grid-cols-3 gap-8">
-        
+
         {/* Left Column: Assigned Tasks & Requests (Span 2) */}
         <div className="lg:col-span-2 space-y-8">
-          
+
           {/* Active Tasks & Requests */}
           <div className="bg-navy-800 border border-white/5 rounded-2xl p-6 space-y-6">
             <div className="flex justify-between items-center border-b border-white/5 pb-4">
@@ -241,7 +248,7 @@ export default async function VendorPortalDashboard() {
 
         {/* Right Column: Deadlines & Documents (Span 1) */}
         <div className="space-y-8">
-          
+
           {/* Upcoming Deadlines */}
           <div className="bg-navy-800 border border-white/5 rounded-2xl p-6 space-y-6">
             <h3 className="font-bold text-base text-white flex items-center gap-2 border-b border-white/5 pb-4">
@@ -278,12 +285,12 @@ export default async function VendorPortalDashboard() {
               <UploadCloud className="w-4 h-4 text-brand-teal" />
               Quick Documentation
             </h3>
-            
+
             <div className="space-y-4">
               <p className="text-xs text-slate-400 leading-relaxed">
                 Need to submit fabric testing records or specification revisions? Use the upload portal to safely share documents.
               </p>
-              
+
               <Link
                 href="/documents"
                 className="w-full py-3 bg-brand-teal hover:bg-brand-teal/90 text-navy-950 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer text-center"
@@ -318,8 +325,7 @@ export default async function VendorPortalDashboard() {
 function titleTag(title: string) {
   return (
     <>
-      <title>{title} | TextileOps Portal</title>
-      <meta name="description" content="Manage fabric operations, QA guidelines, and submit verification updates securely." />
+
     </>
   );
 }

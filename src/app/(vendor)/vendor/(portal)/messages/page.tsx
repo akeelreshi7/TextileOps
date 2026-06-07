@@ -50,7 +50,6 @@ export default function VendorMessagesPage() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <title>Coordinator Messages | TextileOps Supplier Portal</title>
 
       <div>
         <h2 className="text-xl font-bold text-white flex items-center gap-2">

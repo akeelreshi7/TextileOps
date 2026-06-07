@@ -100,9 +100,7 @@ export default function TeamPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-fade-in pb-20">
-      <title>Workforce & Accountability | TextileOps</title>
-      <meta name="description" content="Manage coordinator staff accounts, role designations, dynamic workload capacity, and availability." />
-      
+
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div>

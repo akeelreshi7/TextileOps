@@ -140,9 +140,7 @@ export default function TasksPage() {
 
   return (
     <div className="space-y-6 p-6 max-w-[1600px] mx-auto animate-fade-in">
-      <title>Execution Engine Tasks | TextileOps</title>
-      <meta name="description" content="Checklist of operational actions, task status, due dates, and assignee coordinators." />
-      
+
       {/* HEADER */}
       <PageHeader
         title="Execution Engine"
@@ -205,7 +203,7 @@ export default function TasksPage() {
 
                 return (
                   <tr key={task.id} className={cn("hover:bg-white/[0.02] transition-colors group", isUrgent && "bg-rose-500/[0.02]")}>
-                    
+
                     {/* Task Title & Type */}
                     <td className="px-6 py-4">
                       <Link href={`/tasks/${task.id}`} className="block">
@@ -304,7 +302,7 @@ export default function TasksPage() {
           </table>
         </div>
       </div>
-      
+
       {/* Modal */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Initialize Execution Action">
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">

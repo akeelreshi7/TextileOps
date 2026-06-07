@@ -56,7 +56,7 @@ export default function ApprovalsDashboard() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState('all');
-  
+
   // Advanced Filter Drawer State
   const [showFilters, setShowFilters] = useState(false);
   const [filterStage, setFilterStage] = useState('all');
@@ -86,21 +86,21 @@ export default function ApprovalsDashboard() {
   // Calculate comprehensive KPIs (Monitoring Center Deck)
   const kpiStats = useMemo(() => {
     if (!approvals) return { pendingBuyer: 0, viewedNoResponse: 0, approved: 0, revisionRequested: 0, rejected: 0, averageResponseTime: "0.0 days", overdue: 0 };
-    
+
     let totalResponseTimeMs = 0;
     let responseCount = 0;
-    
+
     const stats = approvals.reduce((acc, app) => {
       const statusKey = app.rawStatus || '';
-      
+
       // Overdue: using expiresAt if present, or if created > 7 days ago and not decided
       const isOverdue = app.expiresAt 
         ? (new Date(app.expiresAt) < new Date() && statusKey !== 'approved' && statusKey !== 'production_ready' && statusKey !== 'rejected')
         : (statusKey !== 'approved' && statusKey !== 'production_ready' && statusKey !== 'rejected' && 
            (new Date().getTime() - new Date(app.created_at).getTime()) > 7 * 24 * 60 * 60 * 1000);
-           
+
       if (isOverdue) acc.overdue += 1;
-      
+
       if (statusKey === 'client_reviewing' || statusKey === 'VIEWED') {
         acc.pendingBuyer += 1;
       }
@@ -116,7 +116,7 @@ export default function ApprovalsDashboard() {
       if (statusKey === 'rejected') {
         acc.rejected += 1;
       }
-      
+
       // Calculate response time for decided approvals (approved, revision_requested, rejected)
       if (app.decisionDate && app.created_at) {
         const timeDiff = new Date(app.decisionDate).getTime() - new Date(app.created_at).getTime();
@@ -125,14 +125,14 @@ export default function ApprovalsDashboard() {
           responseCount += 1;
         }
       }
-      
+
       return acc;
     }, { pendingBuyer: 0, viewedNoResponse: 0, approved: 0, revisionRequested: 0, rejected: 0, overdue: 0 });
 
     const avgDays = responseCount > 0 
       ? (totalResponseTimeMs / (1000 * 60 * 60 * 24) / responseCount).toFixed(1) 
       : "0.0";
-      
+
     return {
       ...stats,
       averageResponseTime: `${avgDays} days`
@@ -170,8 +170,6 @@ export default function ApprovalsDashboard() {
       console.error(err);
     }
   };
-
-
 
   // Client-side dynamic filtering & sorting logic
   const filteredApprovals = useMemo(() => {
@@ -243,8 +241,7 @@ export default function ApprovalsDashboard() {
 
   return (
     <div className="space-y-6 animate-fade-in text-white antialiased">
-      <title>Approval Monitoring Center | TextileOps</title>
-      <meta name="description" content="Review pending client approvals, QA checks, status pipeline transitions, and overdue SLA warnings." />
+
       {/* Page Header */}
       <PageHeader
         title="Approval Monitoring Center"

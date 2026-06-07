@@ -4,6 +4,13 @@ import { prisma } from '@/server/db/prisma';
 import { Layers } from 'lucide-react';
 import { ClientSamplesGrid } from '@/components/clients/client-samples-grid';
 
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Fabric Samples Directory | TextileOps Portal",
+  description: "",
+};
+
 export default async function ClientSamplesPage() {
   const session = await auth();
   const companyId = session?.user?.companyId;
@@ -59,8 +66,7 @@ export default async function ClientSamplesPage() {
 
   return (
     <div className="space-y-6">
-      <title>Fabric Samples Directory | TextileOps Portal</title>
-      
+
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">

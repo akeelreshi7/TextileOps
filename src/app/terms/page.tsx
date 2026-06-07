@@ -462,8 +462,7 @@ export default function TermsPage() {
 
   return (
     <div className="min-h-screen bg-navy-900 text-white selection:bg-brand-teal selection:text-navy-900 relative overflow-hidden">
-      <title>Terms of Service | TextileOps</title>
-      <meta name="description" content="Review the TextileOps Terms of Service, billing agreement, user terms, and legal governance rules for using the platform." />
+
       {/* Background Orbs */}
       <div className="absolute top-[8%] left-[-10%] w-[35rem] h-[35rem] bg-brand-teal/5 rounded-full blur-[140px] pointer-events-none animate-pulse duration-[8s]" />
       <div className="absolute top-[40%] right-[-10%] w-[45rem] h-[45rem] bg-indigo-500/5 rounded-full blur-[160px] pointer-events-none" />

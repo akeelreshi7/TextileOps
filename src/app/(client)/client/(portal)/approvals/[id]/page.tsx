@@ -60,7 +60,7 @@ export default function ClientApprovalPortal() {
 
   // Client has access if the API returned the approval successfully (role checks are enforced in the API)
   const hasAccess = !!approval;
-  
+
   const isClosed = approval && (
     approval.rawStatus === 'approved' || 
     approval.rawStatus === 'revision_requested' || 
@@ -143,8 +143,7 @@ export default function ClientApprovalPortal() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-navy-900">
-        <title>Client Sign-Off Portal | TextileOps</title>
-        <meta name="description" content="Secure external portal for client buyers to review specifications, submit change feedback, or sign off approvals." />
+
         <DetailSkeleton />
       </div>
     );
@@ -195,7 +194,7 @@ export default function ClientApprovalPortal() {
 
       {/* Main Responsive Grid */}
       <main className="max-w-6xl w-full mx-auto p-4 sm:p-6 flex-1 grid lg:grid-cols-2 gap-8 items-start">
-        
+
         {/* Left Column: Visual Fabric Card */}
         <div className="space-y-6">
           <div className="bg-navy-800 rounded-2xl border border-white/5 overflow-hidden">

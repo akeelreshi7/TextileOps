@@ -16,8 +16,8 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "TextileOps — Streamline Textile Sampling & Approvals",
-  description: "The operating system for fabric sampling, approvals, and revisions. Built for professional textile and upholstery manufacturers.",
+  title: "TextileOps — Fabric Sampling & Workflow OS",
+  description: "Stop chasing emails and lost samples. Manage requests, approvals, and revisions in one place — and close deals faster with TextileOps.",
   icons: {
     icon: "/logo.svg",
   },

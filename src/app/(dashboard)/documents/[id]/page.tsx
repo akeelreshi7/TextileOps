@@ -152,9 +152,7 @@ export default function DocumentDetailPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-fade-in pb-20">
-      <title>Document Controls & Metadata | TextileOps</title>
-      <meta name="description" content="Inspect document file scopes, creator records, version iterations, and attached relations." />
-      
+
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div className="flex items-center gap-5">
@@ -175,7 +173,7 @@ export default function DocumentDetailPage() {
             </p>
           </div>
         </div>
-        
+
         <div className="flex flex-wrap gap-2">
           <button 
             onClick={handleDownload}
@@ -193,14 +191,14 @@ export default function DocumentDetailPage() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        
+
         {/* LEFT DECK (DOCUMENT CONTROL CONTENT) */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           {/* PREVIEW & METADATA CARD */}
           <div className="bg-navy-900 rounded-2xl border border-white/5 p-6">
             <h3 className="text-xs font-black uppercase tracking-widest text-text-muted mb-4">Metadata Registry Specs</h3>
-            
+
             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 mb-6">
               <div className="p-4 bg-navy-955 rounded-xl border border-white/5">
                 <span className="text-[9px] font-black uppercase tracking-widest text-text-muted block mb-1">Mime Type</span>
@@ -236,7 +234,7 @@ export default function DocumentDetailPage() {
           <div className="bg-navy-900 rounded-2xl border border-white/5 p-6">
             <h3 className="text-sm font-black uppercase tracking-widest text-white mb-6">Workflow Traceability Map</h3>
             <div className="grid sm:grid-cols-2 gap-4">
-              
+
               {doc.project && (
                 <div className="p-4 bg-navy-955 rounded-xl border border-white/5 flex justify-between items-center">
                   <div>
@@ -297,7 +295,7 @@ export default function DocumentDetailPage() {
             <h3 className="text-sm font-black uppercase tracking-widest text-white mb-6 flex items-center gap-2">
               <History className="w-4.5 h-4.5 text-brand-teal" /> Immutable Version Tree
             </h3>
-            
+
             <div className="space-y-4 relative before:absolute before:left-[17px] before:top-2 before:bottom-2 before:w-0.5 before:bg-white/5">
               {(doc.lineage || []).map((ver: any, index: number) => (
                 <div key={ver.id} className="flex gap-4 relative">
@@ -309,7 +307,7 @@ export default function DocumentDetailPage() {
                   )}>
                     v{ver.version}
                   </div>
-                  
+
                   <div className="flex-1 bg-navy-955 p-4 rounded-xl border border-white/5 flex justify-between items-center">
                     <div>
                       <p className="font-bold text-xs text-white">{ver.name}</p>
@@ -334,11 +332,11 @@ export default function DocumentDetailPage() {
 
         {/* RIGHT SIDEBAR (ACTIONS & TIMELINE COMMENTS) */}
         <div className="space-y-6">
-          
+
           {/* SECURITY & SHARING SETTINGS */}
           <div className="bg-navy-900 border border-white/5 rounded-2xl p-6">
             <h3 className="text-sm font-black uppercase tracking-widest text-white mb-6">Security & Visibility</h3>
-            
+
             <div className="space-y-4">
               <div>
                 <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Visibility Access Boundaries</label>
@@ -380,7 +378,7 @@ export default function DocumentDetailPage() {
                 <option value="168">168 Hours (7 days)</option>
               </select>
             </div>
-            
+
             <button
               onClick={handleGenerateShareLink}
               className="w-full py-2.5 bg-navy-955 hover:bg-white/5 border border-white/5 rounded-xl text-xs font-black uppercase tracking-wider transition-all text-white"
@@ -476,7 +474,7 @@ export default function DocumentDetailPage() {
                 ✕
               </button>
             </div>
-            
+
             <form onSubmit={handleVersionSubmit} className="p-6 space-y-4">
               <div>
                 <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">New Version Title</label>

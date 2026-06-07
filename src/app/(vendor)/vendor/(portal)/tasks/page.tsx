@@ -35,25 +35,25 @@ export default function VendorTasksPage() {
   const { addToast } = useToast();
   const [tasks, setTasks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  
+
   // Expanded task ID
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
-  
+
   // Comments state for expanded task
   const [comments, setComments] = useState<any[]>([]);
   const [loadingComments, setLoadingComments] = useState(false);
   const [commentInput, setCommentInput] = useState('');
-  
+
   // Deliverables state for expanded task
   const [deliverables, setDeliverables] = useState<any[]>([]);
   const [loadingDeliverables, setLoadingDeliverables] = useState(false);
-  
+
   // Status changing state
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  
+
   // Uploading state
   const [uploading, setUploading] = useState(false);
-  
+
   // Filter state
   const [filterStatus, setFilterStatus] = useState<'ALL' | 'PENDING' | 'COMPLETED'>('ALL');
 
@@ -86,13 +86,13 @@ export default function VendorTasksPage() {
     if (expandedTaskId) {
       setLoadingComments(true);
       setLoadingDeliverables(true);
-      
+
       // Fetch comments
       getTaskComments(expandedTaskId)
         .then(setComments)
         .catch(err => addToast('Failed to load comments.', 'error'))
         .finally(() => setLoadingComments(false));
-        
+
       // Fetch deliverables
       getTaskDeliverables(expandedTaskId)
         .then(setDeliverables)
@@ -109,7 +109,7 @@ export default function VendorTasksPage() {
     try {
       await updateTaskStatus(taskId, newStatus);
       addToast(`Task status updated to ${newStatus.replace('_', ' ')}.`, 'success');
-      
+
       // Update local task state
       setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: newStatus } : t));
     } catch (err: any) {
@@ -122,7 +122,7 @@ export default function VendorTasksPage() {
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!commentInput.trim() || !expandedTaskId) return;
-    
+
     try {
       const newComment = await createTaskComment(expandedTaskId, commentInput, false);
       setComments(prev => [...prev, newComment]);
@@ -174,8 +174,7 @@ export default function VendorTasksPage() {
 
   return (
     <div className="space-y-6">
-      <title>Supplier Portal Tasks | TextileOps</title>
-      
+
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
@@ -299,7 +298,7 @@ export default function VendorTasksPage() {
                 {/* Task Details Content */}
                 {isExpanded && (
                   <div className="border-t border-white/5 bg-navy-950/30 p-6 space-y-6 animate-fade-in">
-                    
+
                     {/* Description & Status Actions */}
                     <div className="grid md:grid-cols-3 gap-6">
                       <div className="md:col-span-2 space-y-3">
@@ -333,7 +332,7 @@ export default function VendorTasksPage() {
 
                     {/* Chat Comments & Upload Deliverables Row */}
                     <div className="grid md:grid-cols-2 gap-6 pt-4 border-t border-white/5">
-                      
+
                       {/* Comments feed */}
                       <div className="space-y-4">
                         <h5 className="font-bold text-xs flex items-center gap-2 border-b border-white/5 pb-2 text-white">

@@ -42,7 +42,7 @@ export default function VendorLoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-navy-900 p-4">
-      <title>Vendor Portal Sign In | TextileOps</title>
+
       <div className="w-full max-w-md">
         <div className="text-center mb-10">
           <img src="/logo.svg" alt="TextileOps Logo" className="w-20 h-auto mx-auto mb-6" />

@@ -33,7 +33,7 @@ export default function ApprovalDetailPage() {
   const { id } = useParams();
   const router = useRouter();
   const queryClient = useQueryClient();
-  
+
   const { data: approval, isLoading } = useQuery({
     queryKey: ['approval', id],
     queryFn: () => approvalsService.getById(id as string),
@@ -42,13 +42,13 @@ export default function ApprovalDetailPage() {
 
   const [activeCommentTab, setActiveCommentTab] = useState<'internal' | 'client'>('internal');
   const [commentText, setCommentText] = useState('');
-  
+
   const [isActionOpen, setIsActionOpen] = useState<'approve' | 'revision' | 'block' | 'assign' | 'deadline' | null>(null);
   const [revisionReason, setRevisionReason] = useState('');
   const [blockedReason, setBlockedReason] = useState('');
   const [assignedReviewer, setAssignedReviewer] = useState('');
   const [newDeadline, setNewDeadline] = useState('');
-  
+
   const [isProcessing, setIsProcessing] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -99,7 +99,7 @@ export default function ApprovalDetailPage() {
     try {
       // Update main workflow status
       await approvalsService.updateStatus(id as string, newStatus);
-      
+
       // Auto-insert system status log as a comment
       if (newStatus === 'revision_requested') {
         await approvalsService.addComment(id as string, {
@@ -238,8 +238,7 @@ export default function ApprovalDetailPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 text-white pb-16">
-      <title>Client Approval Case File | TextileOps</title>
-      <meta name="description" content="Review details, comments history, decision checklists, and status transitions for this approval." />
+
       {/* Workspace Header Command Bar */}
       <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
         <div className="flex items-center gap-5">
@@ -290,7 +289,7 @@ export default function ApprovalDetailPage() {
             {copiedLink ? <Check className="w-4 h-4 text-brand-teal" /> : <Link2 className="w-4 h-4 text-brand-teal" />}
             {copiedLink ? 'Copied portal URL' : 'Copy Client Portal Link'}
           </button>
-          
+
           <button 
             disabled={isDownloading}
             onClick={handleDownloadReport}
@@ -319,7 +318,7 @@ export default function ApprovalDetailPage() {
             <Flag className="w-4 h-4" />
             Set Blockage
           </button>
-          
+
           <button 
             onClick={() => setIsActionOpen('revision')}
             className="bg-white/5 hover:bg-rose-500/10 text-rose-400 px-5 py-3.5 rounded-xl font-bold text-xs transition-all flex items-center gap-2 border border-white/5"
@@ -327,7 +326,7 @@ export default function ApprovalDetailPage() {
             <XCircle className="w-4 h-4" />
             Request Revision (Shift+R)
           </button>
-          
+
           <button 
             onClick={() => setIsActionOpen('approve')}
             className="bg-brand-teal text-navy-900 px-6 py-3.5 rounded-xl font-black text-xs hover:bg-brand-teal-hover transition-all flex items-center gap-2 shadow-[0_4px_20px_rgba(31,169,113,0.25)]"
@@ -434,16 +433,16 @@ export default function ApprovalDetailPage() {
 
       {/* Main Double Deck Grid */}
       <div className="grid lg:grid-cols-3 gap-8">
-        
+
         {/* Left Columns (Details, Diff Comparisons, Workflow Progress nodes) */}
         <div className="lg:col-span-2 space-y-8">
-          
+
           {/* 1. VISUAL STEP-BY-STEP WORKFLOW TRACKER */}
           <div className="bg-navy-800 rounded-3xl border border-white/5 p-6">
             <span className="text-[10px] uppercase font-black text-slate-500 tracking-wider block mb-4">Pipeline Workflow Nodes</span>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 relative">
               <div className="absolute left-4 top-4 right-4 h-0.5 bg-white/5 hidden sm:block z-0" />
-              
+
               {[
                 { key: 'created', name: 'Created', desc: 'Approval Initialized' },
                 { key: 'sent', name: 'Email Sent', desc: 'Dispatched to Buyer' },
@@ -591,7 +590,7 @@ export default function ApprovalDetailPage() {
 
         {/* Right Columns (Activity Trays, Comments internal/client tabs) */}
         <div className="space-y-8">
-          
+
           {/* ROUND/REVISION HISTORY SIDEBAR WIDGET */}
           <div className="bg-navy-800 rounded-3xl border border-white/5 p-6 space-y-4 shadow-2xl">
             <h4 className="font-bold text-xs flex items-center gap-2 border-b border-white/5 pb-3">
@@ -625,7 +624,7 @@ export default function ApprovalDetailPage() {
                           {app.status}
                         </span>
                       </div>
-                      
+
                       <div className="flex justify-between text-[10px] text-slate-400">
                         <span>Buyer: {buyerName}</span>
                         {isCurrent && <span className="text-brand-teal font-bold">Active</span>}

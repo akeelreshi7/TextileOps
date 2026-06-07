@@ -104,37 +104,37 @@ export default function ProjectDetailPage() {
     let score = 0;
     const samples = proj.samples || [];
     const hasSamples = samples.length > 0;
-    
+
     // 1. All fabric specs approved
     const allSpecsApproved = hasSamples && samples.every((s: any) => s.status === 'approved' || s.status === 'production_ready');
     if (allSpecsApproved) score += 20;
-    
+
     // 2. Color/shade approved
     const allColorsApproved = hasSamples && samples.every((s: any) => s.colorApprovalStatus === 'shade_approved');
     if (allColorsApproved) score += 15;
-    
+
     // 3. Buyer approval received
     const approvals = samples.flatMap((s: any) => s.approvals || []);
     const hasApprovals = approvals.length > 0;
     const allApprovalsApproved = hasApprovals && approvals.every((a: any) => a.status === 'approved' || a.status === 'production_ready');
     if (allApprovalsApproved || (hasSamples && !hasApprovals)) score += 20;
-    
+
     // 4. QA clearance
     const qaCleared = hasSamples && samples.every((s: any) => ['client_review', 'approved', 'production_ready'].includes(s.status));
     if (qaCleared) score += 15;
-    
+
     // 5. Vendor confirmed
     const allVendorsAssigned = hasSamples && samples.every((s: any) => s.vendorId != null);
     if (allVendorsAssigned) score += 10;
-    
+
     // 6. No active blockers
     const unresolvedBlockers = (proj.productionBlockers || []).filter((b: any) => !b.isResolved);
     if (unresolvedBlockers.length === 0) score += 10;
-    
+
     // 7. TNA milestones on track
     const delayedMilestones = (proj.tnaMilestones || []).filter((m: any) => m.status === 'delayed');
     if (delayedMilestones.length === 0) score += 10;
-    
+
     return score;
   };
 
@@ -152,17 +152,15 @@ export default function ProjectDetailPage() {
     pendingApprovals += s.approvals?.filter((a: any) => a.status !== 'approved' && a.status !== 'production_ready').length || 0;
     totalRevisions += s.revisions?.length || 0;
   });
-  
+
   const now = new Date();
   const overdueTasks = (project.tasks || []).filter((t: any) => t.status !== 'done' && t.dueDate && new Date(t.dueDate) < now).length;
-  
+
   const currentStageIndex = stages.indexOf(project.stage || 'PLANNING');
 
   return (
     <div className="space-y-6 p-6 max-w-[1600px] mx-auto animate-fade-in pb-20">
-      <title>Project Specification Hub | TextileOps</title>
-      <meta name="description" content="Detailed workspace for tracking technical fabric specifications, approval logs, and coordinator tasks for this project." />
-      
+
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div className="flex items-center gap-5">
@@ -187,7 +185,7 @@ export default function ProjectDetailPage() {
             </p>
           </div>
         </div>
-        
+
         {/* Production Readiness Score Gauge */}
         {project && (
           <div className="flex items-center gap-3 bg-navy-900 px-4 py-2.5 rounded-xl border border-white/5 shadow-inner select-none">
@@ -299,10 +297,10 @@ export default function ProjectDetailPage() {
 
       {/* MISSION CONTROL SPLIT LAYOUT */}
       <div className="grid lg:grid-cols-3 gap-6">
-        
+
         {/* LEFT PANE: DEEP EMBEDDED LISTS */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           {/* Tabs */}
           <div className="flex space-x-2 bg-navy-900 p-1.5 rounded-xl border border-white/5 overflow-x-auto no-scrollbar">
             {tabs.map((tab) => (
@@ -328,7 +326,7 @@ export default function ProjectDetailPage() {
               <div className="space-y-6">
                 <h3 className="text-sm font-black uppercase tracking-widest text-text-muted border-b border-white/5 pb-3">Project Summary</h3>
                 <p className="text-sm text-text-secondary leading-relaxed">{project.description || 'No description provided for this project operation.'}</p>
-                
+
                 <div className="grid grid-cols-2 gap-4 mt-6">
                   <div className="bg-navy-950 border border-white/5 p-4 rounded-xl">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted block mb-1">Target Deadline</span>
@@ -410,7 +408,7 @@ export default function ProjectDetailPage() {
                         const planned = new Date(m.plannedDate);
                         const actual = m.actualDate ? new Date(m.actualDate) : null;
                         const isOverdue = !actual && planned < new Date() && m.status !== 'completed';
-                        
+
                         return (
                           <div key={m.id} className="relative flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-navy-950/40 p-4 rounded-xl border border-white/5 hover:border-white/10 transition-all">
                             {/* Timeline Node Dot */}
@@ -526,7 +524,7 @@ export default function ProjectDetailPage() {
                 )) || <p className="text-text-muted text-sm text-center py-10">No pending approvals.</p>}
               </div>
             )}
-            
+
             {['revisions', 'tasks', 'vendors'].includes(activeTab) && (
               <div className="h-full flex flex-col items-center justify-center text-center space-y-3 opacity-50 py-20">
                 <ListTodo className="w-12 h-12 text-text-muted" />
@@ -671,7 +669,7 @@ export default function ProjectDetailPage() {
               Activity Stream
               <span className="bg-white/10 text-white px-2 py-0.5 rounded text-[9px]">{project.timelineEvents?.length || 0}</span>
             </h3>
-            
+
             <div className="space-y-6 relative before:absolute before:inset-0 before:ml-2.5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-white/10 before:to-transparent">
               {project.timelineEvents?.map((evt: any, i: number) => (
                 <div key={evt.id} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">

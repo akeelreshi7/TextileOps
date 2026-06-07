@@ -40,7 +40,7 @@ export default function RevisionDetailPage() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      
+
       if (e.shiftKey && e.key === 'A') {
         e.preventDefault();
         approveMutation.mutate();
@@ -119,7 +119,7 @@ export default function RevisionDetailPage() {
   const renderDiffRow = (field: string, label: string) => {
     const prevVal = prevRevision ? (prevRevision as any)[field] : null;
     const currVal = (revision as any)[field];
-    
+
     const isAdded = !prevVal && currVal;
     const isRemoved = prevVal && !currVal;
     const isModified = prevVal && currVal && prevVal !== currVal;
@@ -135,8 +135,7 @@ export default function RevisionDetailPage() {
 
     return (
       <tr key={field} className={cn("border-b border-white/5", cellColor)}>
-        <title>Specification Comparison Diff | TextileOps</title>
-        <meta name="description" content="Investigate spec sheet modifications, compare version differences side-by-side, and lock revisions." />
+
         <td className="py-4 px-6 font-semibold text-white">{label}</td>
         <td className="py-4 px-6 text-text-muted">{prevText}</td>
         <td className="py-4 px-6">{currText}</td>
@@ -152,7 +151,7 @@ export default function RevisionDetailPage() {
 
   return (
     <div className="space-y-6 p-6 max-w-7xl mx-auto">
-      
+
       {/* TOP NAVIGATION HEADER */}
       <div className="flex items-center gap-4">
         <Link
@@ -182,7 +181,7 @@ export default function RevisionDetailPage() {
 
       {/* DOUBLE DECK SPLIT WORKSPACE */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         {/* LEFT COLUMN: SPEC DIFF & IMAGE COMPARISON */}
         <div className="lg:col-span-2 space-y-6">
 
@@ -267,7 +266,7 @@ export default function RevisionDetailPage() {
               </h4>
               <p className="text-xs text-text-muted mt-0.5">Side-by-side high-resolution macro closeup for woven alignment analysis.</p>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Before snapshot */}
               <div className="bg-navy-950 rounded-2xl overflow-hidden border border-white/5 relative group">
@@ -403,7 +402,7 @@ export default function RevisionDetailPage() {
 
           {/* DISCUSSION COMMENT TRAY (Tied specifically to THIS revision) */}
           <div className="bg-navy-900 border border-white/5 rounded-2xl flex flex-col h-[400px]">
-            
+
             {/* Header Tabs (Confidential notes toggle) */}
             <div className="p-4 border-b border-white/5 bg-navy-950 flex items-center justify-between">
               <span className="text-xs font-black text-white flex items-center gap-2">

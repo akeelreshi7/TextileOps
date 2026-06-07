@@ -109,9 +109,9 @@ export default function VendorDetailPage() {
     const now = new Date();
     return t.dueDate && new Date(t.dueDate).getTime() < now.getTime();
   });
-  
+
   const qaFlags = activeTasks.filter((t: any) => t.type === 'QA');
-  
+
   const activeProjectIds = new Set<string>();
   const activeProjects: any[] = [];
   (vendor.samples || []).forEach((s: any) => {
@@ -391,12 +391,12 @@ export default function VendorDetailPage() {
     const doc = new jsPDF();
     doc.setFillColor(15, 23, 42); // Navy-900
     doc.rect(0, 0, 210, 40, 'F');
-    
+
     doc.setTextColor(0, 209, 193); // Brand Teal
     doc.setFontSize(22);
     doc.setFont("helvetica", "bold");
     doc.text("TEXTILEOPS", 20, 25);
-    
+
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
@@ -448,8 +448,7 @@ export default function VendorDetailPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-fade-in pb-20">
-      <title>{vendor.name} — Supplier Workspace | TextileOps</title>
-      
+
       {/* HEADER */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 border-b border-white/5 pb-6">
         <div className="flex items-center gap-5">
@@ -535,10 +534,10 @@ export default function VendorDetailPage() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        
+
         {/* LEFT WORKSPACE TABS */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           <div className="bg-navy-900 border border-white/5 rounded-2xl p-1 flex flex-wrap gap-1">
             {[
               { id: 'overview', label: 'Overview', icon: Activity },
@@ -826,7 +825,7 @@ export default function VendorDetailPage() {
                     {invitations.map((invite: any) => {
                       const isExpired = new Date(invite.expiresAt).getTime() < Date.now();
                       const isAccepted = invite.status === "ACCEPTED" || !!invite.acceptedAt;
-                      
+
                       return (
                         <div key={invite.id} className="py-3 flex justify-between items-center text-xs">
                           <div>
@@ -871,7 +870,7 @@ export default function VendorDetailPage() {
             <div className="space-y-6 animate-fade-in">
               <div className="bg-navy-900 rounded-2xl border border-white/5 p-6 space-y-6">
                 <h3 className="text-sm font-black uppercase tracking-widest text-white border-b border-white/5 pb-3">Vendor Portal Communication Feed</h3>
-                
+
                 {/* Chat messages */}
                 <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2 divide-y divide-white/[0.03]">
                   {comments.length === 0 ? (

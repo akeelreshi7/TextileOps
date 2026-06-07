@@ -1,24 +1,20 @@
 "use client";
-
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Mail, Lock, User, Loader2, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 import { registerUser } from '@/app/actions/auth';
 import Image from 'next/image';
-
 export default function TrialRegistrationPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreePrivacy, setAgreePrivacy] = useState(false);
-
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!agreeTerms || !agreePrivacy) {
@@ -29,13 +25,10 @@ export default function TrialRegistrationPage() {
       setError('Passwords do not match.');
       return;
     }
-    
     setIsLoading(true);
     setError('');
-
     try {
       const result = await registerUser(fullName, email, password);
-
       if (!result.success) {
         setError(result.error || 'Registration failed. Please try again.');
       } else {
@@ -47,11 +40,8 @@ export default function TrialRegistrationPage() {
       setIsLoading(false);
     }
   };
-
   return (
     <div className="min-h-screen bg-navy-900 text-white selection:bg-brand-teal selection:text-navy-900 flex flex-col">
-      <title>Start Your 7-Day Free Trial | TextileOps</title>
-      
       <header className="border-b border-white/10 h-[72px]">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 md:px-12 h-full flex justify-between items-center">
           <Link href="/" className="flex items-center gap-2.5 text-[24px] font-bold tracking-tight shrink-0">
@@ -65,9 +55,7 @@ export default function TrialRegistrationPage() {
           </Link>
         </div>
       </header>
-
       <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-8 md:px-12 py-8 md:py-16 grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
-        
         {/* Left Side: Benefits */}
         <div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-6">
@@ -78,7 +66,6 @@ export default function TrialRegistrationPage() {
             <br/><br/>
             <strong className="text-white">No credit card required.</strong>
           </p>
-
           <div className="space-y-10">
             <div>
               <h3 className="text-xl font-bold mb-6 text-brand-teal">Included During Trial</h3>
@@ -91,7 +78,6 @@ export default function TrialRegistrationPage() {
                 ))}
               </ul>
             </div>
-
             <div className="grid sm:grid-cols-2 gap-10">
               <div>
                 <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
@@ -106,7 +92,6 @@ export default function TrialRegistrationPage() {
                   ))}
                 </ul>
               </div>
-              
               <div>
                 <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-red-400"></span> Features Not Included
@@ -123,18 +108,15 @@ export default function TrialRegistrationPage() {
             </div>
           </div>
         </div>
-
         {/* Right Side: Form */}
         <div className="bg-navy-800 p-6 sm:p-8 md:p-10 rounded-3xl border border-white/10 shadow-2xl">
           <h2 className="text-xl sm:text-2xl font-bold mb-6 sm:mb-8">Create your workspace</h2>
-          
           {error && (
             <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-3">
               <AlertCircle className="w-5 h-5 shrink-0" />
               {error}
             </div>
           )}
-
           <form onSubmit={handleSignup} className="space-y-5">
             <div>
               <label className="block text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Full Name *</label>
@@ -150,7 +132,6 @@ export default function TrialRegistrationPage() {
                 />
               </div>
             </div>
-
             <div>
               <label className="block text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Work Email *</label>
               <div className="relative">
@@ -165,7 +146,6 @@ export default function TrialRegistrationPage() {
                 />
               </div>
             </div>
-
             <div>
               <label className="block text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Password *</label>
               <div className="relative">
@@ -181,7 +161,6 @@ export default function TrialRegistrationPage() {
                 />
               </div>
             </div>
-
             <div>
               <label className="block text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Confirm Password *</label>
               <div className="relative">
@@ -197,7 +176,6 @@ export default function TrialRegistrationPage() {
                 />
               </div>
             </div>
-
             <div className="space-y-3 pt-2">
               <label className="flex items-start gap-3 cursor-pointer">
                 <input type="checkbox" required className="mt-1 accent-brand-teal" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} />
@@ -208,7 +186,6 @@ export default function TrialRegistrationPage() {
                 <span className="text-sm text-text-secondary">I agree to the <Link href="/privacy" className="text-brand-teal hover:underline">Privacy Policy</Link> *</span>
               </label>
             </div>
-
             <button
               type="submit"
               disabled={isLoading}

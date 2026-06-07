@@ -4,6 +4,13 @@ import InviteFormClient from "./invite-form-client";
 import { AlertTriangle } from "lucide-react";
 import Link from "next/link";
 
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Invalid Invitation | TextileOps Portal",
+  description: "",
+};
+
 interface ClientInvitePageProps {
   params: Promise<{ token: string }>;
   searchParams: Promise<{ redirect?: string }>;
@@ -20,7 +27,7 @@ export default async function ClientInvitePage({ params, searchParams }: ClientI
   if (!result.valid || !result.invite) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-navy-900 p-4">
-        <title>Invalid Invitation | TextileOps Portal</title>
+
         <div className="w-full max-w-md bg-navy-800 p-8 rounded-3xl border border-red-500/20 shadow-2xl text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-red-500/10 text-red-500 mb-6">
             <AlertTriangle className="w-8 h-8" />

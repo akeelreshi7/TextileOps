@@ -31,7 +31,7 @@ import { TableSkeleton } from '@/components/ui/skeleton';
 
 export default function RevisionsPage() {
   const queryClient = useQueryClient();
-  
+
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSampleId, setSelectedSampleId] = useState('all');
@@ -129,9 +129,7 @@ export default function RevisionsPage() {
 
   return (
     <div className="space-y-8 p-6 max-w-7xl mx-auto">
-      <title>Version Control & Revisions | TextileOps</title>
-      <meta name="description" content="Trace exact spec sheet snapshots, revision reasons, version number increments, and locked states." />
-      
+
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-6">
         <div>
@@ -175,7 +173,7 @@ export default function RevisionsPage() {
       {/* SEARCH AND FILTERS */}
       <div className="bg-navy-900 border border-white/5 p-5 rounded-2xl space-y-4">
         <div className="flex flex-col md:flex-row gap-4">
-          
+
           {/* Search bar */}
           <div className="relative flex-1">
             <Search className="absolute left-4 top-3.5 w-4 h-4 text-text-muted" />
@@ -262,10 +260,10 @@ export default function RevisionsPage() {
               <tbody className="divide-y divide-white/5">
                 {filteredRevisions.map((rev) => {
                   const hasSpecDiff = rev.gsm || rev.composition || rev.weaveType || rev.finishType || rev.color;
-                  
+
                   return (
                     <tr key={rev.id} className="hover:bg-white/[0.02] transition-colors group">
-                      
+
                       {/* Version Number */}
                       <td className="py-5 px-6">
                         <div className="flex items-center gap-2">
@@ -394,7 +392,7 @@ export default function RevisionsPage() {
       {isDrawerOpen && (
         <div className="fixed inset-0 z-50 overflow-hidden bg-navy-950/70 backdrop-blur-sm flex justify-end">
           <div className="w-full max-w-xl bg-navy-900 border-l border-white/5 h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-250">
-            
+
             {/* Drawer Header */}
             <div className="p-6 border-b border-white/5 bg-navy-950 flex items-center justify-between">
               <div>
@@ -414,7 +412,7 @@ export default function RevisionsPage() {
 
             {/* Drawer Form */}
             <form onSubmit={handleCreate} className="flex-1 overflow-y-auto p-6 space-y-5">
-              
+
               {/* Select Sample */}
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-text-muted">Target Fabric Spec *</label>
@@ -458,7 +456,7 @@ export default function RevisionsPage() {
                     <option value="VENDOR">Vendor Revision</option>
                   </select>
                 </div>
-                
+
                 <div className="space-y-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-text-muted">Color Spec</label>
                   <input
@@ -474,7 +472,7 @@ export default function RevisionsPage() {
               {/* Spec Parameters */}
               <div className="bg-navy-950/50 p-4 rounded-2xl border border-white/5 space-y-4">
                 <span className="text-xs font-black uppercase text-brand-teal tracking-widest block mb-1">Fabric Specifications Snapshot</span>
-                
+
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Fiber Composition</label>
@@ -486,7 +484,7 @@ export default function RevisionsPage() {
                       className="w-full px-3 py-2.5 bg-navy-950 border border-white/5 rounded-lg text-xs text-white focus:border-brand-teal/50 focus:outline-none"
                     />
                   </div>
-                  
+
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">GSM (Weight)</label>
                     <input
@@ -510,7 +508,7 @@ export default function RevisionsPage() {
                       className="w-full px-3 py-2.5 bg-navy-950 border border-white/5 rounded-lg text-xs text-white focus:border-brand-teal/50 focus:outline-none"
                     />
                   </div>
-                  
+
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Finish Treatment</label>
                     <input

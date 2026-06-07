@@ -30,7 +30,7 @@ export default function ClientsPage() {
   const [search, setSearch] = useState('');
   const [isOnboardModalOpen, setIsOnboardModalOpen] = useState(false);
   const [inviteClient, setInviteClient] = useState<any>(null);
-  
+
   // Invitation Form state
   const [inviteName, setInviteName] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
@@ -112,12 +112,12 @@ export default function ClientsPage() {
     const doc = new jsPDF();
     doc.setFillColor(15, 23, 42); // Navy-900
     doc.rect(0, 0, 210, 40, 'F');
-    
+
     doc.setTextColor(0, 209, 193); // Brand Teal
     doc.setFontSize(22);
     doc.setFont("helvetica", "bold");
     doc.text("TEXTILEOPS", 20, 25);
-    
+
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
@@ -193,9 +193,7 @@ export default function ClientsPage() {
 
   return (
     <div className="space-y-6 p-6 max-w-[1600px] mx-auto animate-fade-in pb-24">
-      <title>Relationship Operations Directory | TextileOps</title>
-      <meta name="description" content="List of active buyer client partner accounts, overall account health status, and active project counts." />
-      
+
       {/* HEADER */}
       <PageHeader
         title="Client Operations"
@@ -253,11 +251,11 @@ export default function ClientsPage() {
               {filtered.map((client: any) => {
                 const health = client.health || 'HEALTHY';
                 const hc = healthConfig[health] || healthConfig['HEALTHY'];
-                
+
                 // Aggregations
                 const activeProjects = (client.projects || []).filter((p: any) => p.status !== 'COMPLETED' && p.status !== 'ARCHIVED');
                 const pendingApprovals = (client.approvals || []).filter((a: any) => a.status === 'client_reviewing' || a.status === 'internal_review');
-                
+
                 let openRevisions = 0;
                 activeProjects.forEach((p: any) => openRevisions += (p.revisions?.length || 0));
                 pendingApprovals.forEach((a: any) => openRevisions += (a.revisions?.length || 0));
@@ -278,7 +276,7 @@ export default function ClientsPage() {
 
                 return (
                   <tr key={client.id} className={cn("hover:bg-white/[0.02] transition-colors group", client.isPriorityAccount && "bg-amber-500/[0.02]")}>
-                    
+
                     {/* Client Name */}
                     <td className="px-6 py-4">
                       <Link href={`/clients/${client.id}`} className="block">
@@ -420,7 +418,7 @@ export default function ClientsPage() {
           </table>
         </div>
       </div>
-      
+
       {/* Onboard Client Modal */}
       <Modal isOpen={isOnboardModalOpen} onClose={() => setIsOnboardModalOpen(false)} title="Onboard New Operational Client" size="2xl">
          <ClientOnboardingWizard onClose={() => setIsOnboardModalOpen(false)} />

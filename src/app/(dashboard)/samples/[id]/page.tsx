@@ -43,7 +43,6 @@ import { inviteClientUser } from '@/app/actions/clients';
 // Modals
 import { ProductionOrderModal } from './production-order-modal';
 
-
 const statusColors: Record<string, string> = {
   draft: 'bg-slate-400/10 text-slate-400 border border-slate-500/25',
   internal_review: 'bg-blue-400/10 text-blue-400 border border-blue-500/25',
@@ -294,7 +293,7 @@ export default function SampleDetailPage() {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      
+
       addToast('Specification PDF generated and downloaded.', 'success');
     } catch (error) {
       console.error('PDF Generation failed:', error);
@@ -331,8 +330,7 @@ export default function SampleDetailPage() {
 
   return (
     <div className="space-y-6 animate-fade-in pb-20">
-      <title>Fabric Specification Sheet | TextileOps</title>
-      <meta name="description" content="Full fabric specification: yarn count, GSM weight, weave structure, Pantone references, dye lots, shrinkage metrics, and buyer approval status." />
+
       {/* Dynamic Header */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center bg-navy-900/90 py-4 border-b border-white/[0.04] sticky top-12 z-20 gap-4">
         <div className="flex items-center gap-3">
@@ -376,7 +374,7 @@ export default function SampleDetailPage() {
             <Trash2 className="w-3.5 h-3.5" />
             Delete Spec
           </button>
-          
+
           {['BUYER_APPROVED', 'PRODUCTION_READY'].includes(sample.stage || '') ? (
             <div className="px-4 py-2 bg-navy-900/50 border border-white/5 rounded-lg text-xs font-bold text-text-muted flex items-center gap-2" title="Specifications are locked for production. Edit is disabled.">
               <Lock className="w-3.5 h-3.5 text-amber-500" />
@@ -408,11 +406,11 @@ export default function SampleDetailPage() {
 
       {/* Main 2-Column Split Workspace */}
       <div className="grid lg:grid-cols-4 gap-6">
-        
+
         {/* Left Column (Main specs, image carousel, timeline) */}
         <div className="lg:col-span-3 space-y-6">
           <div className="grid md:grid-cols-5 gap-6 bg-navy-800 p-6 rounded-xl border border-white/5">
-            
+
             {/* Visual Photo Carousel */}
             <div className="md:col-span-2 space-y-3">
               <div className="bg-navy-900 rounded-xl border border-white/5 overflow-hidden aspect-[4/3] flex items-center justify-center relative group">
@@ -423,7 +421,7 @@ export default function SampleDetailPage() {
                       alt={`${sample.name} - Image ${currentImageIndex + 1}`} 
                       className="w-full h-full object-cover transition-opacity duration-300" 
                     />
-                    
+
                     {/* Navigation Arrows */}
                     {sample.images.length > 1 && (
                       <>
@@ -449,7 +447,7 @@ export default function SampleDetailPage() {
                   </div>
                 )}
               </div>
-              
+
               {/* Dynamic Dots */}
               {sample.images && sample.images.length > 1 && (
                 <div className="flex gap-2 justify-center mt-3">
@@ -899,7 +897,7 @@ export default function SampleDetailPage() {
             <h3 className="text-xs font-bold text-brand-teal uppercase tracking-widest font-mono mb-4">
               Operational Manufacturing Timeline
             </h3>
-            
+
             <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-2 relative pt-2">
               {statusSteps.map((step, idx) => {
                 const isActive = step.value === sample.status;
@@ -1093,7 +1091,7 @@ export default function SampleDetailPage() {
                         <p className="text-[10px] text-text-muted mt-0.5">Created on {new Date(sample.created_at).toLocaleString()}</p>
                       </div>
                     </div>
-                    
+
                     <div className="flex gap-4 relative">
                       <div className="w-2.5 h-2.5 rounded-full bg-brand-teal -ml-[21.5px] border-2 border-navy-800" />
                       <div>
@@ -1151,7 +1149,7 @@ export default function SampleDetailPage() {
                           <div key={evt.id} className="relative group">
                             {/* Dot indicator */}
                             <div className="absolute -left-[31px] top-1.5 w-2.5 h-2.5 rounded-full bg-brand-teal border-2 border-navy-800 ring-4 ring-navy-800" />
-                            
+
                             <div className="bg-navy-900/60 p-4 rounded-xl border border-white/5 space-y-2">
                               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                                 <div className="flex flex-wrap items-center gap-2">
@@ -1196,7 +1194,7 @@ export default function SampleDetailPage() {
 
         {/* Right Sidebar (Workflow, Collaboration, Quick actions) */}
         <div className="space-y-6 lg:col-span-1">
-          
+
           {/* System-Controlled Workflow Controls Panel */}
           <div className="bg-navy-800 p-5 rounded-xl border border-white/5 space-y-4 shadow-xl">
             <div className="flex justify-between items-center border-b border-white/5 pb-2">
@@ -1251,7 +1249,7 @@ export default function SampleDetailPage() {
                   <p className="text-[10px] text-text-secondary leading-relaxed">
                     Verify physical fabric specs. Approved specs advance to QA Lab Inspection.
                   </p>
-                  
+
                   {/* Coordinator check */}
                   {['coordinator', 'qa', 'admin'].includes(userRole.toLowerCase()) ? (
                     <div className="flex flex-col gap-2">
@@ -1460,7 +1458,7 @@ export default function SampleDetailPage() {
               <span role="img" aria-label="dye" className="text-sm">🎨</span>
               Color & Shade Approval
             </h3>
-            
+
             <div className="space-y-2 text-xs">
               <div className="flex justify-between border-b border-white/5 pb-2">
                 <span className="text-text-secondary">Pantone Reference</span>

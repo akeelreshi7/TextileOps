@@ -34,7 +34,7 @@ export default function VendorsPage() {
   const [isReassignOpen, setIsReassignOpen] = useState(false);
   const [reassignCoordinatorId, setReassignCoordinatorId] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  
+
   // Advanced filters state
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [coordinatorFilter, setCoordinatorFilter] = useState('ALL');
@@ -135,12 +135,12 @@ export default function VendorsPage() {
     const doc = new jsPDF();
     doc.setFillColor(15, 23, 42); // Navy-900
     doc.rect(0, 0, 210, 40, 'F');
-    
+
     doc.setTextColor(0, 209, 193); // Brand Teal
     doc.setFontSize(22);
     doc.setFont("helvetica", "bold");
     doc.text("TEXTILEOPS", 20, 25);
-    
+
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
@@ -200,9 +200,7 @@ export default function VendorsPage() {
 
   return (
     <div className="space-y-6 p-6 max-w-[1600px] mx-auto animate-fade-in pb-24">
-      <title>Supplier & Mill Registry | TextileOps</title>
-      <meta name="description" content="Directory of material suppliers, fabric weaving mills, QA performance scores, and contact profiles." />
-      
+
       {/* HEADER */}
       <PageHeader
         title="Supplier Operations"
@@ -347,7 +345,7 @@ export default function VendorsPage() {
                 const health = vendor.health || 'HEALTHY';
                 const hc = healthConfig[health] || healthConfig['HEALTHY'];
                 const isChecked = selectedIds.includes(vendor.id);
-                
+
                 // Aggregations
                 const activeTasks = (vendor.tasks || []).filter((t: any) => t.status !== 'COMPLETED' && t.status !== 'ARCHIVED');
                 const delayedTasks = activeTasks.filter((t: any) => {
@@ -356,7 +354,7 @@ export default function VendorsPage() {
                   const isSlowWaiting = t.status === 'WAITING' && t.updatedAt && ((now.getTime() - new Date(t.updatedAt).getTime()) / (1000 * 60 * 60) > 48);
                   return isOverdue || isSlowWaiting;
                 });
-                
+
                 const qaFlagsCount = activeTasks.filter((t: any) => t.type === 'QA').length;
 
                 // Unique active projects linked via samples
@@ -377,7 +375,7 @@ export default function VendorsPage() {
                         className="rounded border-white/10 bg-navy-955 text-brand-teal focus:ring-brand-teal"
                       />
                     </td>
-                    
+
                     {/* Supplier Name */}
                     <td className="px-4 py-4">
                       <Link href={`/vendors/${vendor.id}`} prefetch={false} className="block">
@@ -485,7 +483,7 @@ export default function VendorsPage() {
           </table>
         </div>
       </div>
-      
+
       {/* Onboard Supplier Wizard Modal */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Onboard New Material Supplier" size="2xl">
          <VendorOnboardingWizard onClose={() => setIsModalOpen(false)} />

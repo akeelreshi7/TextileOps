@@ -168,22 +168,22 @@ export default function ClientDetailPage() {
     if (!client.portalEnabled) {
       return { label: 'Contact Only', colorClass: 'text-slate-400 bg-slate-500/10 border-slate-500/20', dot: '⚪' };
     }
-    
+
     const hasActiveUsers = client.users && client.users.some((u: any) => u.isActive);
     const hasUsers = client.users && client.users.length > 0;
-    
+
     if (hasActiveUsers) {
       return { label: 'Active', colorClass: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20', dot: '🟢' };
     }
-    
+
     if (hasUsers && !hasActiveUsers) {
       return { label: 'Disabled', colorClass: 'text-rose-400 bg-rose-500/10 border-rose-500/20', dot: '🔴' };
     }
-    
+
     if (client.invitedAt) {
       return { label: 'Invited', colorClass: 'text-amber-400 bg-amber-500/10 border-amber-500/20', dot: '🟡' };
     }
-    
+
     return { label: 'Contact Only', colorClass: 'text-slate-400 bg-slate-500/10 border-slate-500/20', dot: '⚪' };
   };
   const portalStatus = getPortalStatus();
@@ -191,7 +191,7 @@ export default function ClientDetailPage() {
   // Derive metrics
   const activeProjects = (client.projects || []).filter((p: any) => p.status !== 'COMPLETED' && p.status !== 'ARCHIVED');
   const pendingApprovals = (client.approvals || []).filter((a: any) => a.status === 'client_reviewing' || a.status === 'internal_review');
-  
+
   // Calculate Open Revisions
   let openRevisionsCount = 0;
   activeProjects.forEach((p: any) => openRevisionsCount += (p.revisions?.length || 0));
@@ -224,8 +224,7 @@ export default function ClientDetailPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-fade-in pb-20">
-      <title>{client.name} — Workspace Dashboard | TextileOps</title>
-      
+
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div className="flex items-center gap-5">
@@ -271,10 +270,10 @@ export default function ClientDetailPage() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        
+
         {/* LEFT COMPONENT: WORKSPACE DATA */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           {/* TABS SELECTOR */}
           <div className="bg-navy-900 border border-white/5 rounded-2xl p-1 flex flex-wrap gap-1">
             {[
@@ -569,7 +568,7 @@ export default function ClientDetailPage() {
                     {invitations.map((invite: any) => {
                       const isExpired = new Date(invite.expiresAt).getTime() < Date.now();
                       const isAccepted = invite.status === "ACCEPTED" || !!invite.acceptedAt;
-                      
+
                       return (
                         <div key={invite.id} className="py-3 flex justify-between items-center text-xs">
                           <div>
@@ -617,7 +616,7 @@ export default function ClientDetailPage() {
           {activeTab === 'activity' && (
             <div className="bg-navy-900 rounded-2xl border border-white/5 p-6 space-y-6 animate-fade-in">
               <h3 className="text-sm font-black uppercase tracking-widest text-white border-b border-white/5 pb-3">Client Portal Communication Feed</h3>
-              
+
               {/* Chat messages */}
               <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2 divide-y divide-white/[0.03]">
                 {comments.length === 0 ? (
@@ -709,7 +708,7 @@ export default function ClientDetailPage() {
                   {portalStatus.dot} {portalStatus.label}
                 </span>
               </div>
-              
+
               {client.lastLoginAt && (
                 <div className="flex justify-between">
                   <span className="text-slate-400">Last Login:</span>

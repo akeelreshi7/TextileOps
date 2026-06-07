@@ -23,7 +23,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function AnalyticsPage() {
   const { addToast } = useToast();
   const [activeTab, setActiveTab] = useState<'overview' | 'approvals' | 'sourcing' | 'compliance'>('overview');
-  
+
   // Filtering States
   const [timeRange, setTimeRange] = useState('month');
   const [selectedClient, setSelectedClient] = useState('ALL');
@@ -90,8 +90,7 @@ export default function AnalyticsPage() {
   if (isLoading) {
     return (
       <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-pulse">
-        <title>Operational Intelligence Analytics | TextileOps</title>
-        <meta name="description" content="Dynamic tracing of bottleneck frequency, vendor SLA response times, and team capacity." />
+
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
           <div className="space-y-2">
@@ -163,7 +162,7 @@ export default function AnalyticsPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-fade-in pb-20">
-      
+
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div>
@@ -264,11 +263,11 @@ export default function AnalyticsPage() {
       {/* CONTENT PANEL */}
       {metrics && (
         <div className="space-y-6">
-          
+
           {/* TAB 1: OPERATIONAL OVERVIEW & BOTTLENECK ENGINE */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
-              
+
               {/* Executive Cards Grid */}
               <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
                 {[
@@ -291,7 +290,7 @@ export default function AnalyticsPage() {
 
               {/* BOTTLENECK RADAR SCREEN */}
               <div className="grid lg:grid-cols-2 gap-6">
-                
+
                 {/* Visual Bottleneck Stacked Summary */}
                 <div className="bg-navy-900 p-6 rounded-2xl border border-white/5 flex flex-col justify-between">
                   <div>
@@ -336,7 +335,7 @@ export default function AnalyticsPage() {
                 {/* ACTIONABLE BOTTLENECK LISTINGS */}
                 <div className="bg-navy-900 p-6 rounded-2xl border border-white/5 space-y-4">
                   <h3 className="text-sm font-black uppercase tracking-widest text-white">Active Blocked Projects</h3>
-                  
+
                   <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
                     {metrics.bottlenecks.blockedByApprovals.map((b: any) => (
                       <div key={b.id} className="p-3.5 bg-navy-955 rounded-xl border border-rose-500/10 flex justify-between items-center hover:border-rose-500/25 transition-all">
@@ -393,7 +392,7 @@ export default function AnalyticsPage() {
           {/* TAB 2: APPROVALS & REVISION FREQUENCY */}
           {activeTab === 'approvals' && (
             <div className="grid lg:grid-cols-2 gap-6">
-              
+
               {/* Approval SLA Breaches */}
               <div className="bg-navy-900 p-6 rounded-2xl border border-white/5 space-y-4">
                 <div>
@@ -464,7 +463,7 @@ export default function AnalyticsPage() {
           {activeTab === 'sourcing' && (
             <div className="space-y-6">
               <div className="grid lg:grid-cols-2 gap-6">
-                
+
                 {/* Team Coordinator Workload Distribution */}
                 <div className="bg-navy-900 p-6 rounded-2xl border border-white/5 space-y-4">
                   <div>
@@ -534,7 +533,7 @@ export default function AnalyticsPage() {
           {/* TAB 4: DOCUMENT COMPLIANCE GAPS */}
           {activeTab === 'compliance' && (
             <div className="grid lg:grid-cols-2 gap-6">
-              
+
               {/* Compliance Gap Detection */}
               <div className="bg-navy-900 p-6 rounded-2xl border border-white/5 space-y-4">
                 <div>

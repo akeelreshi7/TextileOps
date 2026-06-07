@@ -66,12 +66,9 @@ export default function LoginPage() {
     }
   };
 
-
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-navy-900 p-4">
-      <title>Secure Sign In | TextileOps Portal</title>
-      <meta name="description" content="Login to your secure TextileOps workspace to coordinate fabric requests, lock spec sheet revisions, and verify client approvals." />
+
       <div className="w-full max-w-md">
         <div className="text-center mb-10">
           <img src="/logo.svg" alt="TextileOps Logo" className="w-20 h-auto mx-auto mb-6" />
@@ -172,7 +169,6 @@ export default function LoginPage() {
               )}
             </button>
           </form>
-
 
         </div>
 

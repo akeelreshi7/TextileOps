@@ -102,7 +102,7 @@ export default function ReportDetailPage() {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      
+
       logDownloadMutation.mutate();
       addToast('Report PDF downloaded.', 'success');
     } catch (err) {
@@ -120,9 +120,7 @@ export default function ReportDetailPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-fade-in pb-20">
-      <title>Operational Report Inspector | TextileOps</title>
-      <meta name="description" content="Examine report snapshot variables, download PDF reports, and view detailed query bounds." />
-      
+
       {/* HEADER BAR */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div className="flex items-center gap-5">
@@ -155,10 +153,10 @@ export default function ReportDetailPage() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        
+
         {/* LEFT COLUMN: REPORT STATIC DATA CONTENT */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           {/* Metadata Card */}
           <div className="bg-navy-900 rounded-2xl border border-white/5 p-6 space-y-4">
             <h3 className="text-xs font-black uppercase tracking-widest text-text-muted">Report Parameters</h3>
@@ -430,11 +428,11 @@ export default function ReportDetailPage() {
 
         {/* RIGHT COLUMN: ACTIONS, SECURITY BOUNDS & DOWNLOAD LOG AUDITS */}
         <div className="space-y-6">
-          
+
           {/* Security & Visibility Access boundaries */}
           <div className="bg-navy-900 border border-white/5 rounded-2xl p-6 space-y-4">
             <h3 className="text-sm font-black uppercase tracking-widest text-white">Report Security Boundary</h3>
-            
+
             <div className="p-3 bg-navy-955 rounded-xl border border-white/5">
               <p className="text-[10px] text-text-muted font-bold flex items-center gap-1.5">
                 <Shield className="w-4 h-4 text-brand-teal" />
@@ -451,7 +449,7 @@ export default function ReportDetailPage() {
           {/* Expiring secure signed link sharing */}
           <div className="bg-navy-900 border border-white/5 rounded-2xl p-6 space-y-4">
             <h3 className="text-sm font-black uppercase tracking-widest text-white flex items-center gap-1.5"><Share2 className="w-4.5 h-4.5 text-brand-teal" /> Expiring Shared Access</h3>
-            
+
             <div>
               <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5">Link Expiration</label>
               <select

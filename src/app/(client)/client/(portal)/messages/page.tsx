@@ -49,8 +49,7 @@ export default function ClientMessagesPage() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <title>Coordinator Messages | TextileOps Portal</title>
-      
+
       <div>
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
           <MessageSquare className="w-5 h-5 text-brand-teal" />

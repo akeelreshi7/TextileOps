@@ -79,7 +79,6 @@ export default function ClientProfilePage() {
 
   return (
     <div className="space-y-8 max-w-2xl mx-auto">
-      <title>My Profile | TextileOps Portal</title>
 
       <div>
         <h2 className="text-xl font-bold text-white flex items-center gap-2">

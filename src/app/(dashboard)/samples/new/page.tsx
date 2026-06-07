@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -20,7 +19,6 @@ import {
   Clock
 } from 'lucide-react';
 import Link from 'next/link';
-
 // Services
 import { samplesService } from '@/services/samples';
 import { clientsService } from '@/services/clients';
@@ -29,22 +27,16 @@ import { vendorsService } from '@/services/vendors';
 import { teamService } from '@/services/team';
 import { documentsService } from '@/services/documents';
 import { useToast } from '@/hooks/use-toast';
-
 // Types
 import { SampleStatus } from '@/types';
-
-
-
 export default function NewSamplePage() {
   const router = useRouter();
   const { addToast } = useToast();
-
   // Queries
   const { data: clients } = useQuery({ queryKey: ['clients'], queryFn: () => clientsService.getAll() });
   const { data: projects } = useQuery({ queryKey: ['projects'], queryFn: () => projectsService.getAll() });
   const { data: vendors } = useQuery({ queryKey: ['vendors'], queryFn: () => vendorsService.getAll() });
   const { data: teamMembers = [] } = useQuery({ queryKey: ['teamMembers'], queryFn: () => teamService.getAll() });
-
   // Section Tracking Ref
   const sectionsRef = {
     basic: useRef<HTMLDivElement>(null),
@@ -53,11 +45,8 @@ export default function NewSamplePage() {
     workflow: useRef<HTMLDivElement>(null),
     comments: useRef<HTMLDivElement>(null),
   };
-
   const [activeSection, setActiveSection] = useState('basic');
-
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
-
   // Form State
   const [formData, setFormData] = useState({
     name: '',
@@ -68,14 +57,12 @@ export default function NewSamplePage() {
     type: 'Woven', // Category
     tags: [] as string[],
     priority: 'medium',
-
     // New Fields
     sampleCategory: 'Development',
     buyerStyleCode: '',
     buyerReference: '',
     season: '',
     collection: '',
-
     // Technical
     gsm: '',
     composition: '',
@@ -85,7 +72,6 @@ export default function NewSamplePage() {
     color: '',
     pattern: 'Solid',
     vendorId: '',
-
     // Textile-Specific Fabric Specifications
     sampleType: 'proto',
     knitType: '',
@@ -99,19 +85,15 @@ export default function NewSamplePage() {
     pantoneRef: '',
     washTreatment: '',
     supplierBatch: '',
-
     // Workflow
     deadline: '',
     clientVisible: false,
     internalNotes: '',
-
     // Initial Comment
     initialComment: '',
   });
-
   // Tag Input State
   const [tagInput, setTagInput] = useState('');
-  
   // Drag Drop / Upload Simulation State
   const [uploadedFiles, setUploadedFiles] = useState<Array<{
     id: string;
@@ -123,11 +105,9 @@ export default function NewSamplePage() {
     r2Key?: string;
   }>>([]);
   const [isDragging, setIsDragging] = useState(false);
-
   // Autosave status
   const [lastAutosaved, setLastAutosaved] = useState<string>('');
   const [isDirty, setIsDirty] = useState(false);
-
   // Load draft from localStorage on mount
   useEffect(() => {
     const savedDraft = localStorage.getItem('textileops_sample_draft');
@@ -142,7 +122,6 @@ export default function NewSamplePage() {
       }
     }
   }, []);
-
   // Autosave engine
   useEffect(() => {
     if (!isDirty) return;
@@ -151,10 +130,8 @@ export default function NewSamplePage() {
       const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       setLastAutosaved(time);
     }, 3000);
-
     return () => clearTimeout(interval);
   }, [formData, uploadedFiles, isDirty]);
-
   // Unsaved changes warning
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -166,7 +143,6 @@ export default function NewSamplePage() {
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
-
   // Scroll spy
   useEffect(() => {
     const handleScroll = () => {
@@ -185,7 +161,6 @@ export default function NewSamplePage() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
     setIsDirty(true);
@@ -196,7 +171,6 @@ export default function NewSamplePage() {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
   };
-
   const handleAddTag = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && tagInput.trim()) {
       e.preventDefault();
@@ -207,12 +181,10 @@ export default function NewSamplePage() {
       setTagInput('');
     }
   };
-
   const handleRemoveTag = (tag: string) => {
     setIsDirty(true);
     setFormData(prev => ({ ...prev, tags: prev.tags.filter(t => t !== tag) }));
   };
-
   const scrollToSection = (section: string) => {
     const ref = sectionsRef[section as keyof typeof sectionsRef];
     if (ref && ref.current) {
@@ -223,7 +195,6 @@ export default function NewSamplePage() {
       setActiveSection(section);
     }
   };
-
   // Handle file uploads by directly uploading to R2
   const handleFileUpload = async (files: FileList) => {
     setIsDirty(true);
@@ -232,14 +203,11 @@ export default function NewSamplePage() {
       const isImg = file.type.startsWith('image/');
       const isPdf = file.type === 'application/pdf';
       const isCsv = file.name.endsWith('.csv') || file.name.endsWith('.xlsx');
-
       let type: 'pdf' | 'csv' | 'image' | 'sheet' = 'pdf';
       if (isImg) type = 'image';
       else if (isCsv) type = 'csv';
       else if (isPdf) type = 'pdf';
-
       const localUrl = isImg ? URL.createObjectURL(file) : '/spec_sheet_placeholder.pdf';
-      
       const newFile = {
         id,
         name: file.name,
@@ -248,9 +216,7 @@ export default function NewSamplePage() {
         type,
         url: localUrl,
       };
-
       setUploadedFiles(prev => [...prev, newFile]);
-
       try {
         const doc = await documentsService.upload(file, { type: 'OTHER' });
         setUploadedFiles(prev => prev.map(f => 
@@ -264,7 +230,6 @@ export default function NewSamplePage() {
       }
     });
   };
-
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
@@ -272,12 +237,10 @@ export default function NewSamplePage() {
       handleFileUpload(e.dataTransfer.files);
     }
   };
-
   const handleRemoveFile = (id: string) => {
     setIsDirty(true);
     setUploadedFiles(prev => prev.filter(f => f.id !== id));
   };
-
   // Submit Handler
   const handleSubmit = async (submitStatus?: SampleStatus) => {
     if (!formData.name) {
@@ -292,7 +255,6 @@ export default function NewSamplePage() {
       addToast('Composition is required.', 'error');
       return;
     }
-
     const payload: any = {
       name: formData.name,
       type: 'FABRIC', // Maps to valid SampleType enum value in Postgres
@@ -302,7 +264,6 @@ export default function NewSamplePage() {
       width: formData.width || null,
       finish: formData.finishType !== 'None' ? formData.finishType : null,
       stage: 'DRAFT', // Changed from status: submitStatus || 'draft'
-      
       // New DB Columns
       sku: formData.skuType === 'auto' ? `SAM-${Math.random().toString(36).substring(2, 6).toUpperCase()}` : formData.sku,
       priority: formData.priority,
@@ -311,14 +272,12 @@ export default function NewSamplePage() {
       pattern: formData.pattern,
       deadline: formData.deadline ? new Date(formData.deadline).toISOString() : null,
       clientVisible: formData.clientVisible,
-
       // New Fields
       sampleCategory: formData.sampleCategory,
       buyerStyleCode: formData.buyerStyleCode || null,
       buyerReference: formData.buyerReference || null,
       season: formData.season || null,
       collection: formData.collection || null,
-
       // Textile-Specific Fabric Specifications
       sampleType: formData.sampleType,
       knitType: formData.knitType || null,
@@ -334,7 +293,6 @@ export default function NewSamplePage() {
       washTreatment: formData.washTreatment || null,
       supplierBatch: formData.supplierBatch || null,
       colorApprovalStatus: 'pending_lab_dip',
-
       // Relations
       projectId: formData.projectId || null,
       vendorId: formData.vendorId || null,
@@ -344,30 +302,24 @@ export default function NewSamplePage() {
       tags: formData.tags,
       images: uploadedFiles.filter(f => f.type === 'image' && f.r2Key).map(f => f.r2Key as string),
     };
-
     try {
       const created = await samplesService.create(payload);
       addToast('Sample successfully created!', 'success');
       localStorage.removeItem('textileops_sample_draft');
       setIsDirty(false);
-      
       // If client Visible and we sent for approval, or if there's an initial comment, trigger notifications or tasks
       if (formData.initialComment) {
         // Send optional initial comment - in a production system, we'd trigger a comment creation endpoint
         console.log("Initial comment submitted:", formData.initialComment);
       }
-
       router.push(`/samples/${created.id}`);
     } catch (error: any) {
       console.error(error);
       addToast(error.message || 'Failed to create sample specification.', 'error');
     }
   };
-
   return (
     <div className="space-y-6 max-w-[1280px] mx-auto pb-24">
-      <title>Initiate Fabric Specification | TextileOps</title>
-      <meta name="description" content="Create a new textile spec sheet. Register fiber composition, weight, weave pattern, and vendor constraints." />
       {/* Sticky Top Header */}
       <div className="flex justify-between items-center bg-navy-900/90 backdrop-blur-md py-4 border-b border-white/[0.04] sticky top-12 z-20">
         <div className="flex items-center gap-3">
@@ -381,7 +333,6 @@ export default function NewSamplePage() {
             <p className="text-xs text-text-muted">Initialize high-density technical and structural fabric details.</p>
           </div>
         </div>
-
         {/* Autosave Status */}
         <div className="flex items-center gap-4">
           {lastAutosaved && (
@@ -413,7 +364,6 @@ export default function NewSamplePage() {
           </button>
         </div>
       </div>
-
       <div className="grid lg:grid-cols-4 gap-8">
         {/* Left Column Sticky Stepper */}
         <div className="lg:col-span-1 hidden lg:block">
@@ -439,7 +389,6 @@ export default function NewSamplePage() {
             ))}
           </div>
         </div>
-
         {/* Right Column Form Sections */}
         <div className="lg:col-span-3 space-y-8">
           {/* SECTION 1: Basic Information */}
@@ -448,7 +397,6 @@ export default function NewSamplePage() {
               <h2 className="text-base font-bold text-white uppercase tracking-wider">Section 1 — Basic Information</h2>
               <p className="text-xs text-text-muted">Primary identifier, alignment context, and business details.</p>
             </div>
-
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="col-span-2">
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Sample Name *</label>
@@ -462,7 +410,6 @@ export default function NewSamplePage() {
                   className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                 />
               </div>
-
               {/* SKU Section */}
               <div className="col-span-2 bg-navy-900/60 p-4 rounded-xl border border-white/5 grid sm:grid-cols-2 gap-4 items-center">
                 <div>
@@ -488,7 +435,6 @@ export default function NewSamplePage() {
                     </button>
                   </div>
                 </div>
-
                 <div>
                   {formData.skuType === 'auto' ? (
                     <div className="p-3 bg-white/[0.02] border border-dashed border-white/10 rounded-lg">
@@ -510,7 +456,6 @@ export default function NewSamplePage() {
                   )}
                 </div>
               </div>
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Client Context</label>
                 <select 
@@ -525,7 +470,6 @@ export default function NewSamplePage() {
                   ))}
                 </select>
               </div>
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Project Assignment</label>
                 <select 
@@ -540,7 +484,6 @@ export default function NewSamplePage() {
                   ))}
                 </select>
               </div>
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Fabric Category</label>
                 <select 
@@ -558,7 +501,6 @@ export default function NewSamplePage() {
                   <option>Jacquard</option>
                 </select>
               </div>
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Sample Type (Textile Taxonomy)</label>
                 <select 
@@ -578,7 +520,6 @@ export default function NewSamplePage() {
                   <option value="production">🧵 Production Run</option>
                 </select>
               </div>
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Sample Category</label>
                 <select 
@@ -595,7 +536,6 @@ export default function NewSamplePage() {
                   <option value="Production Sample">Production Sample</option>
                 </select>
               </div>
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Buyer Style Code</label>
                 <input 
@@ -606,7 +546,6 @@ export default function NewSamplePage() {
                   className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white"
                 />
               </div>
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Buyer Reference</label>
                 <input 
@@ -617,7 +556,6 @@ export default function NewSamplePage() {
                   className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white"
                 />
               </div>
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Season</label>
                 <input 
@@ -628,7 +566,6 @@ export default function NewSamplePage() {
                   className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white"
                 />
               </div>
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Collection</label>
                 <input 
@@ -639,8 +576,6 @@ export default function NewSamplePage() {
                   className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white"
                 />
               </div>
-
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Operational Priority</label>
                 <select 
@@ -655,7 +590,6 @@ export default function NewSamplePage() {
                   <option value="urgent">Urgent</option>
                 </select>
               </div>
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Tags (Press Enter)</label>
                 <input 
@@ -677,14 +611,12 @@ export default function NewSamplePage() {
               </div>
             </div>
           </div>
-
           {/* SECTION 2: Technical & Fabric Specifications */}
           <div ref={sectionsRef.technical} className="bg-navy-800 p-8 rounded-2xl border border-white/5 space-y-8">
             <div className="border-b border-white/5 pb-4">
               <h2 className="text-base font-bold text-white uppercase tracking-wider">Section 2 — Technical Details</h2>
               <p className="text-xs text-text-muted">Primary specifications and technical properties.</p>
             </div>
-
             {/* Normal / Required Technical Specs */}
             <div className="grid sm:grid-cols-3 gap-4">
                 <div>
@@ -699,7 +631,6 @@ export default function NewSamplePage() {
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
-
                 <div>
                   <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">GSM (Weight in g/m²) *</label>
                   <input 
@@ -712,7 +643,6 @@ export default function NewSamplePage() {
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
-
                 <div>
                   <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Color Description</label>
                   <input 
@@ -724,7 +654,6 @@ export default function NewSamplePage() {
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white"
                   />
                 </div>
-
                 <div>
                   <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Pantone Reference</label>
                   <input 
@@ -736,7 +665,6 @@ export default function NewSamplePage() {
                     className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                   />
                 </div>
-
                 <div>
                   <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Material Supplier (Vendor)</label>
                   <select 
@@ -752,7 +680,6 @@ export default function NewSamplePage() {
                   </select>
                 </div>
             </div>
-            
             <div>
               <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Technical Notes</label>
               <textarea 
@@ -764,7 +691,6 @@ export default function NewSamplePage() {
                 className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-sm focus:border-brand-teal outline-none transition-all text-white placeholder-white/20 font-sans"
               />
             </div>
-
             <div className="mt-8 pt-6 border-t border-white/5">
               <button 
                 type="button"
@@ -773,7 +699,6 @@ export default function NewSamplePage() {
               >
                 {isAdvancedOpen ? '▼ Hide' : '▶ Show'} Advanced Technical Specifications
               </button>
-              
               {isAdvancedOpen && (
                 <div className="space-y-8 animate-in fade-in slide-in-from-top-2 duration-300">
                   {/* Advanced: Construction */}
@@ -797,7 +722,6 @@ export default function NewSamplePage() {
                           <option>Canvas</option>
                         </select>
                       </div>
-
                       <div>
                         <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Knit Type</label>
                         <select 
@@ -814,7 +738,6 @@ export default function NewSamplePage() {
                           <option>Fleece</option>
                         </select>
                       </div>
-
                       <div>
                         <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Yarn Count (e.g. 30s/1)</label>
                         <input 
@@ -826,7 +749,6 @@ export default function NewSamplePage() {
                           className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                         />
                       </div>
-
                       <div>
                         <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Yarn Type</label>
                         <select 
@@ -842,7 +764,6 @@ export default function NewSamplePage() {
                           <option>Combed</option>
                         </select>
                       </div>
-
                       <div>
                         <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Fabric Construction (Ends x Picks)</label>
                         <input 
@@ -854,7 +775,6 @@ export default function NewSamplePage() {
                           className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                         />
                       </div>
-
                       <div>
                         <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Pattern / Structure</label>
                         <input 
@@ -866,7 +786,6 @@ export default function NewSamplePage() {
                           className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white"
                         />
                       </div>
-
                       <div>
                         <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Finish / Finish Type</label>
                         <select 
@@ -886,7 +805,6 @@ export default function NewSamplePage() {
                       </div>
                     </div>
                   </div>
-
                   {/* Advanced: Color & Dye */}
                   <div className="space-y-4">
                     <h3 className="text-xs font-mono uppercase tracking-widest text-brand-teal font-black border-b border-white/5 pb-1">Color & Dye</h3>
@@ -902,7 +820,6 @@ export default function NewSamplePage() {
                           className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                         />
                       </div>
-
                       <div>
                         <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Dye Lot Number</label>
                         <input 
@@ -916,7 +833,6 @@ export default function NewSamplePage() {
                       </div>
                     </div>
                   </div>
-
                   {/* Advanced: Dimensions */}
                   <div className="space-y-4">
                     <h3 className="text-xs font-mono uppercase tracking-widest text-brand-teal font-black border-b border-white/5 pb-1">Dimensions</h3>
@@ -932,7 +848,6 @@ export default function NewSamplePage() {
                           className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                         />
                       </div>
-
                       <div>
                         <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Shrinkage Warp (%)</label>
                         <input 
@@ -945,7 +860,6 @@ export default function NewSamplePage() {
                           className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                         />
                       </div>
-
                       <div>
                         <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Shrinkage Weft (%)</label>
                         <input 
@@ -958,7 +872,6 @@ export default function NewSamplePage() {
                           className="w-full bg-navy-900 border border-white/10 rounded-lg py-2.5 px-3 text-xs focus:border-brand-teal outline-none transition-all text-white placeholder-white/20"
                         />
                       </div>
-
                       <div>
                         <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 font-mono">Stretch Percent (%)</label>
                         <input 
@@ -973,7 +886,6 @@ export default function NewSamplePage() {
                       </div>
                     </div>
                   </div>
-
                   {/* Advanced: Supply Chain */}
                   <div className="space-y-4">
                     <h3 className="text-xs font-mono uppercase tracking-widest text-brand-teal font-black border-b border-white/5 pb-1">Supply Chain</h3>
@@ -995,14 +907,12 @@ export default function NewSamplePage() {
               )}
             </div>
           </div>
-
           {/* SECTION 3: Images & Files */}
           <div ref={sectionsRef.files} className="bg-navy-800 p-8 rounded-2xl border border-white/5 space-y-6">
             <div className="border-b border-white/5 pb-4">
               <h2 className="text-base font-bold text-white uppercase tracking-wider">Section 3 — Images & Files</h2>
               <p className="text-xs text-text-muted">Drag-and-drop visuals, specification sheets, CAD designs, or CSV listings.</p>
             </div>
-
             {/* Drag & Drop Area */}
             <div 
               onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
@@ -1028,7 +938,6 @@ export default function NewSamplePage() {
               <p className="text-xs font-bold text-white mb-0.5">Click to browse or drag & drop files here</p>
               <p className="text-[10px] text-text-muted">Supports photos (JPEG, PNG), spec sheet PDFs, CADs, and CSV attachments</p>
             </div>
-
             {/* Upload Progress Queue */}
             {uploadedFiles.length > 0 && (
               <div className="space-y-3 bg-navy-900/60 p-4 rounded-xl border border-white/5">
@@ -1078,19 +987,13 @@ export default function NewSamplePage() {
               </div>
             )}
           </div>
-
           {/* SECTION 4: Workflow Setup */}
           <div ref={sectionsRef.workflow} className="bg-navy-800 p-8 rounded-2xl border border-white/5 space-y-6">
             <div className="border-b border-white/5 pb-4">
               <h2 className="text-base font-bold text-white uppercase tracking-wider">Section 4 — Workflow Setup</h2>
               <p className="text-xs text-text-muted">Accountability, approvals, schedule management, and internal team documentation.</p>
             </div>
-
             <div className="grid sm:grid-cols-2 gap-4">
-              
-
-              
-
               <div>
                 <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Target Deadline</label>
                 <div className="relative">
@@ -1104,7 +1007,6 @@ export default function NewSamplePage() {
                   />
                 </div>
               </div>
-
               <div className="flex items-center gap-3 bg-navy-900/60 p-4 rounded-xl border border-white/5 select-none">
                 <input 
                   type="checkbox" 
@@ -1119,17 +1021,14 @@ export default function NewSamplePage() {
                   <p className="text-[10px] text-text-muted leading-none">Toggle visibility of this sample sheet inside the Client Portal.</p>
                 </div>
               </div>
-
               </div>
           </div>
-
           {/* SECTION 5: Initial Comments */}
           <div ref={sectionsRef.comments} className="bg-navy-800 p-8 rounded-2xl border border-white/5 space-y-6">
             <div className="border-b border-white/5 pb-4">
               <h2 className="text-base font-bold text-white uppercase tracking-wider">Section 5 — Initial Comments</h2>
               <p className="text-xs text-text-muted">Optional starting remarks or timeline launch comment.</p>
             </div>
-
             <div>
               <label className="block text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Launch Comment</label>
               <input 
@@ -1144,7 +1043,6 @@ export default function NewSamplePage() {
           </div>
         </div>
       </div>
-
       {/* Sticky Bottom Actions Bar */}
       <div className="fixed bottom-0 left-0 right-0 z-35 bg-navy-950/90 backdrop-blur-md border-t border-white/[0.04] py-4">
         <div className="max-w-[1280px] mx-auto px-6 flex justify-between items-center">
@@ -1164,7 +1062,6 @@ export default function NewSamplePage() {
           >
             Cancel
           </button>
-
           <div className="flex gap-2">
             <button 
               type="button"
@@ -1174,7 +1071,6 @@ export default function NewSamplePage() {
               <Save className="w-4 h-4 text-text-secondary" />
               Save Draft
             </button>
-
             <button 
               type="button"
               onClick={() => handleSubmit('internal_review')}
@@ -1183,7 +1079,6 @@ export default function NewSamplePage() {
               <Send className="w-4 h-4" />
               Create & Submit for Approval
             </button>
-
             <button 
               type="button"
               onClick={() => handleSubmit('draft')}

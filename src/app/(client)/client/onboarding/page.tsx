@@ -5,9 +5,16 @@ import { redirect } from 'next/navigation';
 import { ArrowRight, Briefcase, CheckCircle2, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Welcome to TextileOps | Onboarding",
+  description: "",
+};
+
 export default async function ClientOnboardingPage() {
   const session = await auth();
-  
+
   if (!session?.user) {
     redirect('/login');
   }
@@ -55,8 +62,7 @@ export default async function ClientOnboardingPage() {
 
   return (
     <div className="min-h-screen bg-navy-950 text-white flex flex-col justify-center items-center p-6 selection:bg-brand-teal selection:text-navy-900">
-      <title>Welcome to TextileOps | Onboarding</title>
-      
+
       <div className="w-full max-w-2xl bg-navy-900 border border-white/5 shadow-2xl rounded-3xl p-8 md:p-12 space-y-8 relative overflow-hidden">
         {/* Glow effect */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-brand-teal/5 blur-[120px] rounded-full pointer-events-none" />
@@ -79,7 +85,7 @@ export default async function ClientOnboardingPage() {
               <Briefcase className="w-4 h-4 text-brand-teal" />
               Active Assigned Projects ({projects.length})
             </h3>
-            
+
             {projects.length === 0 ? (
               <p className="text-xs text-text-muted italic">No active production runs assigned to your account yet.</p>
             ) : (

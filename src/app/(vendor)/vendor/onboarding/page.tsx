@@ -5,6 +5,13 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { CheckCircle2, ShieldAlert, ArrowRight, Layers, FileCheck, FileText } from 'lucide-react';
 
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Welcome to TextileOps | Supplier Hub",
+  description: "",
+};
+
 export default async function VendorOnboardingPage() {
   const session = await auth();
 
@@ -46,15 +53,15 @@ export default async function VendorOnboardingPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-navy-900 p-4 text-white font-sans">
-      <title>Welcome to TextileOps | Supplier Hub</title>
+
       <div className="w-full max-w-2xl bg-navy-800 rounded-3xl border border-white/5 shadow-2xl p-8 md:p-12 relative overflow-hidden">
-        
+
         {/* Decorative background blur */}
         <div className="absolute top-0 right-0 w-48 h-48 bg-brand-teal/5 blur-[80px] rounded-full pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#2563EB]/5 blur-[80px] rounded-full pointer-events-none" />
 
         <div className="relative z-10 space-y-8">
-          
+
           {/* Logo and title */}
           <div className="space-y-4">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-teal text-navy-900 font-black text-2xl">
@@ -112,7 +119,7 @@ export default async function VendorOnboardingPage() {
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
               <span>Workspace connected</span>
             </div>
-            
+
             <Link
               href="/"
               className="w-full sm:w-auto px-8 py-4 bg-brand-teal hover:bg-brand-teal/90 text-navy-950 font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_4px_15px_rgba(31,169,113,0.15)] group"

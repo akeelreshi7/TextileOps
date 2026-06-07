@@ -36,7 +36,7 @@ const statusConfig: Record<string, { color: string; label: string; bg: string }>
 
 export default function TaskDetailPage() {
   const { id } = useParams();
-  
+
   const { data: task, isLoading } = useQuery({
     queryKey: ['task', id],
     queryFn: () => tasksService.getById(id as string),
@@ -55,9 +55,7 @@ export default function TaskDetailPage() {
 
   return (
     <div className="space-y-6 p-6 max-w-[1600px] mx-auto animate-fade-in pb-20">
-      <title>Task Details & Execution | TextileOps</title>
-      <meta name="description" content="Verify action requirements, status updates, completion logs, and priority status for this task." />
-      
+
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 border-b border-white/5 pb-6">
         <div className="flex items-center gap-5">
@@ -84,10 +82,10 @@ export default function TaskDetailPage() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        
+
         {/* LEFT PANE: TASK CONTENT & DEPENDENCIES */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           <div className="bg-navy-900 p-8 rounded-2xl border border-white/5 shadow-xl">
             <h2 className="text-sm font-black uppercase tracking-widest text-text-muted mb-4">Execution Context</h2>
             <p className="text-sm text-text-secondary leading-relaxed mb-8">
@@ -123,7 +121,7 @@ export default function TaskDetailPage() {
             <h2 className="text-sm font-black uppercase tracking-widest text-text-muted mb-4 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-rose-500" /> Dependency Blockers
             </h2>
-            
+
             {task.blockedReason ? (
               <div className="bg-rose-500/10 border border-rose-500/20 p-4 rounded-xl flex flex-col gap-2 mb-4">
                 <span className="text-xs font-bold text-rose-400 uppercase tracking-widest">Manual Blocker</span>
@@ -168,7 +166,7 @@ export default function TaskDetailPage() {
                 <span className="text-[10px] font-bold text-text-muted uppercase block mb-1">Sample</span>
                 <span className="text-xs font-bold text-white truncate block">{task.sample?.sku || task.sample?.name || 'Unlinked'}</span>
               </Link>
-              
+
               <Link href={task.approval ? `/approvals/${task.approval.id}` : '#'} className={cn("p-4 rounded-xl border transition-all", task.approval ? "bg-navy-955 border-white/10 hover:border-brand-teal group" : "bg-white/[0.01] border-white/5 opacity-50 pointer-events-none")}>
                 <ShieldCheck className={cn("w-5 h-5 mb-2", task.approval ? "text-emerald-400 group-hover:scale-110 transition-transform" : "text-text-muted")} />
                 <span className="text-[10px] font-bold text-text-muted uppercase block mb-1">Approval Queue</span>
@@ -180,7 +178,7 @@ export default function TaskDetailPage() {
 
         {/* RIGHT PANE: ACTIONS & ACTIVITY */}
         <div className="space-y-6">
-          
+
           {/* Action Hub */}
           <div className="bg-navy-900 p-6 rounded-2xl border border-white/5 shadow-xl">
             <h3 className="text-xs font-black text-text-muted uppercase tracking-widest mb-4">Execution Actions</h3>
@@ -200,7 +198,7 @@ export default function TaskDetailPage() {
           {/* Activity Feed */}
           <div className="bg-navy-900 p-6 rounded-2xl border border-white/5 shadow-xl min-h-[400px] flex flex-col">
             <h3 className="text-xs font-black text-text-muted uppercase tracking-widest mb-6 border-b border-white/5 pb-3">Operational Thread</h3>
-            
+
             <div className="flex-1 space-y-4">
               <div className="text-center text-xs text-text-muted italic opacity-50 py-10">
                 <MessageSquare className="w-8 h-8 mx-auto mb-2" />

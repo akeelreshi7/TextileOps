@@ -112,9 +112,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-6 p-6 max-w-[1600px] mx-auto animate-fade-in">
-      <title>Active Projects Board | TextileOps</title>
-      <meta name="description" content="Manage active fabric manufacturing projects, workflow status stages, client accounts, and production timelines." />
-      
+
       {/* HEADER TOP BAR */}
       <PageHeader
         title="Active Operations"
@@ -291,12 +289,12 @@ export default function ProjectsPage() {
             </thead>
             <tbody className="divide-y divide-white/5">
               {filtered.map((project: any) => {
-                
+
                 // Calculate dynamic metrics
                 let activeSamples = project.samples?.length || 0;
                 let pendingApprovals = 0;
                 let revisionsCount = 0;
-                
+
                 project.samples?.forEach((s: any) => {
                   pendingApprovals += s.approvals?.filter((a: any) => a.status !== 'approved' && a.status !== 'production_ready').length || 0;
                   revisionsCount += s.revisions?.length || 0;
@@ -308,7 +306,7 @@ export default function ProjectsPage() {
 
                 return (
                   <tr key={project.id} className="hover:bg-white/[0.02] transition-colors group">
-                    
+
                     {/* Project & Client */}
                     <td className="px-6 py-4">
                       <Link href={`/projects/${project.id}`} className="block">
