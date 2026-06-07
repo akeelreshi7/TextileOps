@@ -6,16 +6,16 @@ export interface PaddlePricingConfig {
 
 export const PADDLE_PRICING: Record<string, Record<BillingInterval, PaddlePricingConfig>> = {
   STARTER: {
-    monthly: { priceId: process.env.NEXT_PUBLIC_PADDLE_STARTER_MONTHLY_PRICE_ID || "pri_01ktbq10842p676ckejbagzd89" },
-    annual: { priceId: process.env.NEXT_PUBLIC_PADDLE_STARTER_ANNUAL_PRICE_ID || "pri_01ktbq6ncz326ecn8pctdpfkcv" },
+    monthly: { priceId: process.env.NEXT_PUBLIC_PADDLE_STARTER_MONTHLY_PRICE_ID || "pri_01kth6a3zthtaaff51w321p94c" },
+    annual: { priceId: process.env.NEXT_PUBLIC_PADDLE_STARTER_ANNUAL_PRICE_ID || "pri_01kth6hw934ee8vza24edb23a8" },
   },
   GROWTH: {
-    monthly: { priceId: process.env.NEXT_PUBLIC_PADDLE_GROWTH_MONTHLY_PRICE_ID || "pri_01ktbq05wr5pqkcsfhnsgyyyqv" },
-    annual: { priceId: process.env.NEXT_PUBLIC_PADDLE_GROWTH_ANNUAL_PRICE_ID || "pri_01ktbq62a47tgn9x6vn87ccztk" },
+    monthly: { priceId: process.env.NEXT_PUBLIC_PADDLE_GROWTH_MONTHLY_PRICE_ID || "pri_01kth6awqecxw57k652gc71sre" },
+    annual: { priceId: process.env.NEXT_PUBLIC_PADDLE_GROWTH_ANNUAL_PRICE_ID || "pri_01kth6kn5t6ck1n1rxeh489mkx" },
   },
   ENTERPRISE: {
-    monthly: { priceId: process.env.NEXT_PUBLIC_PADDLE_ENTERPRISE_MONTHLY_PRICE_ID || "pri_01ktbq1f7fr8z0tm7adn2kw9j8" },
-    annual: { priceId: process.env.NEXT_PUBLIC_PADDLE_ENTERPRISE_ANNUAL_PRICE_ID || "pri_01ktbq503eb1nygce1rh247335" },
+    monthly: { priceId: process.env.NEXT_PUBLIC_PADDLE_ENTERPRISE_MONTHLY_PRICE_ID || "pri_01kth6be2325q92fha34v00h2e" },
+    annual: { priceId: process.env.NEXT_PUBLIC_PADDLE_ENTERPRISE_ANNUAL_PRICE_ID || "pri_01kth6nb90z00e4k7w1ygpas6p" },
   },
 };
 

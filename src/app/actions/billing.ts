@@ -71,16 +71,16 @@ export async function getBillingOverview() {
 
   // 4. Usage metrics from the dedicated model
   let metrics = company.usageMetrics;
-  
+
   // Dynamically recalculate storage to ensure absolute accuracy
   const { UsageService } = await import("@/server/services/usage.service");
   const storageUsedBytesBigInt = await UsageService.recalculateStorage(companyId);
   const storageUsedBytes = Number(storageUsedBytesBigInt);
-  
+
   const storageUsedGB = parseFloat(
     (storageUsedBytes / (1024 * 1024 * 1024)).toFixed(3)
   );
-  
+
   // Re-fetch metrics just in case recalculateStorage created it
   if (!metrics) {
     const updatedCompany = await prisma.company.findUnique({
@@ -89,7 +89,7 @@ export async function getBillingOverview() {
     });
     metrics = updatedCompany?.usageMetrics || null;
   }
-  
+
   const emailsSent = metrics?.emailsSentThisMonth ?? 0;
   const apiCallsUsed = metrics?.apiCallsThisMonth ?? 0;
   const exportsUsed = metrics?.exportsThisMonth ?? 0;
@@ -296,7 +296,7 @@ export async function getPaddlePortalUrl() {
   if (!session?.user?.companyId) {
     throw new Error("Unauthorized");
   }
-  
+
   const sub = await prisma.subscription.findUnique({
     where: { companyId: session.user.companyId },
     select: { paddleCustomerId: true },
@@ -309,8 +309,8 @@ export async function getPaddlePortalUrl() {
   // In Paddle V2, Customer Portal Links (cpl_) are not dynamically generated via REST API. 
   // They are typically retrieved from webhooks, emails, or you must use Paddle.js auth tokens.
   // Using the provided sandbox portal link as requested.
-  const staticPortalUrl = process.env.NEXT_PUBLIC_PADDLE_PORTAL_URL || "https://sandbox-customer-portal.paddle.com/cpl_01kn1hzg3fmyy5sa67bhq5xmka";
-  
+  const staticPortalUrl = process.env.NEXT_PUBLIC_PADDLE_PORTAL_URL || "https://customer-portal.paddle.com/cpl_01kn1hj6zbqcqnp4s8ehh7cs8n";
+
   return staticPortalUrl;
 }
 
@@ -326,7 +326,7 @@ export async function createCheckoutSession(planId: string, interval: BillingInt
   // Look up or create the customer in paddle?
   // It's usually better to let Paddle create the customer if they don't exist,
   // but we pass `customData` to the transaction to map it back to our DB.
-  
+
   const transaction = await paddleClient.transactions.create({
     items: [{ priceId, quantity: 1 }],
     customData: {
