@@ -65,14 +65,14 @@ export default function ContactPage() {
             <Link href="/#product" className="hover:text-brand-teal transition-colors">Product</Link>
             <Link href="/#features" className="hover:text-brand-teal transition-colors">Features</Link>
             <Link href="/pricing" className="hover:text-brand-teal transition-colors">Pricing</Link>
-            <Link href="/#demo" className="hover:text-brand-teal transition-colors">Demo</Link>
+            <Link href="/trial" className="hover:text-brand-teal transition-colors">Free Trial</Link>
           </nav>
 
           <div className="flex items-center gap-4">
             <div className="hidden lg:flex items-center gap-6">
               <Link href="/login" className="text-[15px] font-semibold hover:text-brand-teal transition-colors">Login</Link>
-              <Link href="/#demo" className="bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-5 py-2.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all transform hover:scale-105">
-                Book Demo
+              <Link href="/trial" className="bg-gradient-to-r from-brand-teal to-[#2563EB] text-white px-5 py-2.5 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all transform hover:scale-105">
+                Start Free Trial
               </Link>
             </div>
 
@@ -92,16 +92,16 @@ export default function ContactPage() {
               <Link href="/#product" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Product</Link>
               <Link href="/#features" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Features</Link>
               <Link href="/pricing" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Pricing</Link>
-              <Link href="/#demo" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Demo</Link>
+              <Link href="/trial" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Free Trial</Link>
               <hr className="border-navy-600" />
               <Link href="/login" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Login</Link>
             </nav>
             <Link
-              href="/#demo"
+              href="/trial"
               onClick={() => setIsMenuOpen(false)}
               className="block w-full bg-gradient-to-r from-brand-teal to-[#2563EB] text-white text-center py-3 rounded-xl font-semibold text-[15px] hover:from-[#2563EB] hover:to-[#1D4ED8]"
             >
-              Book Demo
+              Start Free Trial
             </Link>
           </div>
         )}
@@ -123,61 +123,9 @@ export default function ContactPage() {
           </div>
 
           {/* Contact Grid Section */}
-          <div className="grid lg:grid-cols-12 gap-12 items-start mb-20">
-            {/* Left Column: Book Demo Info */}
-            <div className="lg:col-span-5 bg-navy-800 border border-white/5 p-8 md:p-10 rounded-3xl relative overflow-hidden h-full flex flex-col justify-between">
-              <div className="absolute top-1/4 -right-1/4 w-1/2 h-1/2 bg-brand-teal/5 blur-[80px] rounded-full pointer-events-none" />
-              <div>
-                <span className="inline-block px-2.5 py-0.5 bg-brand-teal/10 text-brand-teal rounded-full text-[10px] font-bold uppercase tracking-wider mb-6">
-                  Recommended
-                </span>
-                <h2 className="text-2xl md:text-3xl font-bold mb-4 tracking-tight">See TextileOps in action</h2>
-                <p className="text-text-muted text-sm leading-relaxed mb-8">
-                  Understand how TextileOps can simplify your sample and approval workflow in a 30-minute interactive walkthrough.
-                </p>
-
-                <div className="space-y-6 mb-10 text-sm">
-                  <div className="flex gap-4 items-center">
-                    <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-brand-teal shrink-0">
-                      <Clock className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-white">30-minute deep dive</h4>
-                      <p className="text-xs text-text-muted">Brief and focused on your specific issues.</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-4 items-center">
-                    <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-brand-teal shrink-0">
-                      <Monitor className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-white">Live product walkthrough</h4>
-                      <p className="text-xs text-text-muted">Interactive look at sample pipelines and client portals.</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-4 items-center">
-                    <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-brand-teal shrink-0">
-                      <HelpCircle className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-white">Q&A with workflow experts</h4>
-                      <p className="text-xs text-text-muted">Get architectural advice and operational recommendations.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <Link
-                href="/#demo"
-                className="w-full py-3.5 bg-gradient-to-r from-brand-teal to-[#2563EB] text-white rounded-xl font-semibold text-[15px] text-center flex items-center justify-center gap-2 hover:from-[#2563EB] hover:to-[#1D4ED8] transition-all"
-              >
-                <Calendar className="w-4 h-4" />
-                Book Live Demo
-              </Link>
-            </div>
-
-            {/* Right Column: Contact Form */}
-            <div className="lg:col-span-7 bg-navy-800/40 border border-white/5 p-8 md:p-10 rounded-3xl">
+          <div className="max-w-3xl mx-auto mb-20">
+            {/* Contact Form */}
+            <div className="bg-navy-800/40 border border-white/5 p-8 md:p-10 rounded-3xl">
               {formSubmitted ? (
                 <div className="py-16 text-center">
                   <div className="w-16 h-16 bg-brand-teal/10 rounded-full flex items-center justify-center text-brand-teal mx-auto mb-6">
@@ -353,8 +301,7 @@ export default function ContactPage() {
                 <li><Link href="/#product" className="hover:text-brand-teal">Overview</Link></li>
                 <li><Link href="/#features" className="hover:text-brand-teal">Features</Link></li>
                 <li><Link href="/pricing" className="hover:text-brand-teal">Pricing</Link></li>
-                <li><Link href="/free-trial" className="hover:text-brand-teal">Free Trial</Link></li>
-                <li><Link href="/#demo" className="hover:text-brand-teal">Demo</Link></li>
+                <li><Link href="/pricing/trial" className="hover:text-brand-teal">Free Trial</Link></li>
               </ul>
             </div>
             <div>
@@ -362,6 +309,7 @@ export default function ContactPage() {
               <ul className="space-y-4 text-text-muted text-sm">
                 <li><Link href="/about" className="hover:text-brand-teal">About</Link></li>
                 <li><Link href="/contact" className="hover:text-brand-teal">Contact</Link></li>
+                <li><Link href="#" className="hover:text-brand-teal">Resources</Link></li>
               </ul>
             </div>
             <div>

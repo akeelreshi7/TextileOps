@@ -40,6 +40,33 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col font-sans">
         <QueryProvider session={session}>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                "name": "Archenos",
+                "url": "https://www.archenos.com"
+              })
+            }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": "TextileOps",
+                "url": "https://www.textileops.com",
+                "publisher": {
+                  "@type": "Organization",
+                  "name": "Archenos",
+                  "url": "https://www.archenos.com"
+                }
+              })
+            }}
+          />
           <Suspense fallback={null}>
             <RouteTransitionLoader />
           </Suspense>

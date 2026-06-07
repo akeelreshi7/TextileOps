@@ -306,27 +306,12 @@ export async function getPaddlePortalUrl() {
     throw new Error("No active Paddle customer found for this workspace.");
   }
 
-  // Create a customer portal session via raw API since SDK structure varies
-  const apiUrl = process.env.PADDLE_ENV === 'production' 
-    ? 'https://api.paddle.com' 
-    : 'https://sandbox-api.paddle.com';
-
-  const response = await fetch(`${apiUrl}/customers/${sub.paddleCustomerId}/portal-sessions`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${process.env.PADDLE_API_KEY}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({})
-  });
-
-  if (!response.ok) {
-    console.error("Paddle API Error:", await response.text());
-    throw new Error("Failed to create customer portal session with Paddle API.");
-  }
-
-  const data = await response.json();
-  return data.data.urls.general.url;
+  // In Paddle V2, Customer Portal Links (cpl_) are not dynamically generated via REST API. 
+  // They are typically retrieved from webhooks, emails, or you must use Paddle.js auth tokens.
+  // Using the provided sandbox portal link as requested.
+  const staticPortalUrl = process.env.NEXT_PUBLIC_PADDLE_PORTAL_URL || "https://sandbox-customer-portal.paddle.com/cpl_01kn1hzg3fmyy5sa67bhq5xmka";
+  
+  return staticPortalUrl;
 }
 
 /**
