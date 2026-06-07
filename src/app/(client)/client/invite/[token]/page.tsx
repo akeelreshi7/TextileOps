@@ -1,15 +1,15 @@
-import React from 'react';
-import { validateClientInvitationToken } from "@/app/actions/clients";
-import InviteFormClient from "./invite-form-client";
-import { AlertTriangle } from "lucide-react";
-import Link from "next/link";
-
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: "Invalid Invitation | TextileOps Portal",
   description: "",
 };
+
+import React from 'react';
+import { validateClientInvitationToken } from "@/app/actions/clients";
+import InviteFormClient from "./invite-form-client";
+import { AlertTriangle } from "lucide-react";
+import Link from "next/link";
 
 interface ClientInvitePageProps {
   params: Promise<{ token: string }>;

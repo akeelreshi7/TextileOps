@@ -1,15 +1,15 @@
-import React from 'react';
-import Link from 'next/link';
-import { auth } from '@/lib/auth';
-import { prisma } from '@/server/db/prisma';
-import { 
-
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: "{title} | TextileOps Portal",
   description: "Manage fabric operations, QA guidelines, and submit verification updates securely.",
 };
+
+import React from 'react';
+import Link from 'next/link';
+import { auth } from '@/lib/auth';
+import { prisma } from '@/server/db/prisma';
+import { 
   ListTodo, 
   Layers, 
   FileText, 

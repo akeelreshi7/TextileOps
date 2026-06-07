@@ -1,15 +1,15 @@
-import React from 'react';
-import { auth } from '@/lib/auth';
-import { prisma } from '@/server/db/prisma';
-import { GitPullRequest, Clock, CheckCircle2, XCircle, ChevronRight, Calendar } from 'lucide-react';
-import Link from 'next/link';
-
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: "Fabric Approvals | TextileOps Portal",
   description: "",
 };
+
+import React from 'react';
+import { auth } from '@/lib/auth';
+import { prisma } from '@/server/db/prisma';
+import { GitPullRequest, Clock, CheckCircle2, XCircle, ChevronRight, Calendar } from 'lucide-react';
+import Link from 'next/link';
 
 export default async function ClientApprovalsPage() {
   const session = await auth();

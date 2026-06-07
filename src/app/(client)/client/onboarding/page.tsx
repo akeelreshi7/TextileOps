@@ -1,16 +1,16 @@
-import React from 'react';
-import { auth } from '@/lib/auth';
-import { prisma } from '@/server/db/prisma';
-import { redirect } from 'next/navigation';
-import { ArrowRight, Briefcase, CheckCircle2, ShieldAlert } from 'lucide-react';
-import Link from 'next/link';
-
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: "Welcome to TextileOps | Onboarding",
   description: "",
 };
+
+import React from 'react';
+import { auth } from '@/lib/auth';
+import { prisma } from '@/server/db/prisma';
+import { redirect } from 'next/navigation';
+import { ArrowRight, Briefcase, CheckCircle2, ShieldAlert } from 'lucide-react';
+import Link from 'next/link';
 
 export default async function ClientOnboardingPage() {
   const session = await auth();

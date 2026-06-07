@@ -1,15 +1,15 @@
-import React from 'react';
-import { auth } from '@/lib/auth';
-import { prisma } from '@/server/db/prisma';
-import { Layers } from 'lucide-react';
-import { ClientSamplesGrid } from '@/components/clients/client-samples-grid';
-
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: "Fabric Samples Directory | TextileOps Portal",
   description: "",
 };
+
+import React from 'react';
+import { auth } from '@/lib/auth';
+import { prisma } from '@/server/db/prisma';
+import { Layers } from 'lucide-react';
+import { ClientSamplesGrid } from '@/components/clients/client-samples-grid';
 
 export default async function ClientSamplesPage() {
   const session = await auth();

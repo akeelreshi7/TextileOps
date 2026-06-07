@@ -1,16 +1,16 @@
-import React from 'react';
-import { auth } from '@/lib/auth';
-import { prisma } from '@/server/db/prisma';
-import { redirect } from 'next/navigation';
-import Link from 'next/link';
-import { CheckCircle2, ShieldAlert, ArrowRight, Layers, FileCheck, FileText } from 'lucide-react';
-
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: "Welcome to TextileOps | Supplier Hub",
   description: "",
 };
+
+import React from 'react';
+import { auth } from '@/lib/auth';
+import { prisma } from '@/server/db/prisma';
+import { redirect } from 'next/navigation';
+import Link from 'next/link';
+import { CheckCircle2, ShieldAlert, ArrowRight, Layers, FileCheck, FileText } from 'lucide-react';
 
 export default async function VendorOnboardingPage() {
   const session = await auth();

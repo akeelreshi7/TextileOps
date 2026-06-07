@@ -1,15 +1,15 @@
-import React from 'react';
-import { validateVendorInvitationToken } from "@/app/actions/vendors";
-import InviteFormVendor from "./invite-form-vendor";
-import { AlertTriangle } from "lucide-react";
-import Link from "next/link";
-
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: "Invalid Invitation | TextileOps Portal",
   description: "",
 };
+
+import React from 'react';
+import { validateVendorInvitationToken } from "@/app/actions/vendors";
+import InviteFormVendor from "./invite-form-vendor";
+import { AlertTriangle } from "lucide-react";
+import Link from "next/link";
 
 interface VendorInvitePageProps {
   params: Promise<{ token: string }>;
