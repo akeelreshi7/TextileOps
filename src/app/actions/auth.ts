@@ -114,3 +114,58 @@ export async function registerUser(
     return { success: false, error: "Something went wrong. Please try again." };
   }
 }
+
+/**
+ * Checks if the given email exists but is unverified.
+ */
+export async function checkUnverifiedEmail(email: string): Promise<boolean> {
+  if (!email) return false;
+  const user = await prisma.user.findUnique({
+    where: { email: email.toLowerCase().trim() }
+  });
+  if (!user) return false;
+  return user.emailVerified === null;
+}
+
+/**
+ * Resends the verification email for an unverified account.
+ */
+export async function resendVerificationEmailAction(email: string): Promise<SignupResult> {
+  try {
+    if (!email) return { success: false, error: "Email is required." };
+    
+    const targetEmail = email.toLowerCase().trim();
+    const user = await prisma.user.findUnique({
+      where: { email: targetEmail }
+    });
+
+    if (!user) {
+      return { success: false, error: "User not found." };
+    }
+
+    if (user.emailVerified) {
+      return { success: false, error: "Email is already verified." };
+    }
+
+    // Generate a new verification token
+    const token = crypto.randomBytes(32).toString('hex');
+    const expires = new Date();
+    expires.setHours(expires.getHours() + 24);
+
+    await prisma.verificationToken.create({
+      data: {
+        identifier: targetEmail,
+        token,
+        expires,
+      },
+    });
+
+    const verifyUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/verify-email?token=${token}&email=${encodeURIComponent(targetEmail)}`;
+    await sendVerificationEmail(targetEmail, verifyUrl);
+
+    return { success: true };
+  } catch (error: any) {
+    console.error("Resend verification error:", error);
+    return { success: false, error: "Failed to resend verification email. Please try again." };
+  }
+}
