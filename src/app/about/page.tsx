@@ -46,7 +46,7 @@ export default function AboutPage() {
             <Link href="/#product" className="hover:text-brand-teal transition-colors">Product</Link>
             <Link href="/#features" className="hover:text-brand-teal transition-colors">Features</Link>
             <Link href="/pricing" className="hover:text-brand-teal transition-colors">Pricing</Link>
-            <Link href="/trial" className="hover:text-brand-teal transition-colors">Free Trial</Link>
+            <Link href="/pricing/trial" className="hover:text-brand-teal transition-colors">Free Trial</Link>
           </nav>
 
           <div className="flex items-center gap-4">
@@ -73,7 +73,7 @@ export default function AboutPage() {
               <Link href="/#product" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Product</Link>
               <Link href="/#features" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Features</Link>
               <Link href="/pricing" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Pricing</Link>
-              <Link href="/trial" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Free Trial</Link>
+              <Link href="/pricing/trial" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Free Trial</Link>
               <hr className="border-navy-600" />
               <Link href="/login" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Login</Link>
             </nav>
@@ -279,7 +279,6 @@ export default function AboutPage() {
                 <li><Link href="/#product" className="hover:text-brand-teal">Overview</Link></li>
                 <li><Link href="/#features" className="hover:text-brand-teal">Features</Link></li>
                 <li><Link href="/pricing" className="hover:text-brand-teal">Pricing</Link></li>
-                <li><Link href="/free-trial" className="hover:text-brand-teal">Free Trial</Link></li>
                 <li><Link href="/pricing/trial" className="hover:text-brand-teal">Free Trial</Link></li>
               </ul>
             </div>

@@ -1,16 +1,18 @@
-"use client";
 
+import { Metadata } from 'next';
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle, XCircle } from 'lucide-react';
 import Image from 'next/image';
 
+export const metadata: Metadata = {
+  title: "Learn about our 7-Day Free Trial | TextileOps",
+  description: "Experience the complete TextileOps workflow before committing to a paid subscription. No credit card required.",
+};
+
 export default function FreeTrialInfoPage() {
   return (
     <div className="min-h-screen bg-navy-900 text-white selection:bg-brand-teal selection:text-navy-900">
-      <title>7-Day Free Trial | TextileOps</title>
-      <meta name="description" content="Experience the complete TextileOps workflow before committing to a paid subscription." />
-      
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-navy-900/80 backdrop-blur-md border-b border-navy-600 h-[72px]">
         <div className="max-w-7xl mx-auto px-8 md:px-12 h-full flex justify-between items-center">
@@ -41,7 +43,7 @@ export default function FreeTrialInfoPage() {
             <h1 className="text-4xl md:text-5xl font-bold mb-6">TextileOps Free Trial</h1>
             <p className="text-xl text-text-secondary max-w-2xl mx-auto">
               Experience the complete TextileOps workflow before committing to a paid subscription.
-              <br/><strong>No credit card required.</strong>
+              <br /><strong>No credit card required.</strong>
             </p>
           </div>
 
@@ -67,7 +69,7 @@ export default function FreeTrialInfoPage() {
             </div>
 
             <h2 className="text-2xl font-bold mb-8 border-b border-white/10 pb-4">Features Overview</h2>
-            
+
             <div className="grid md:grid-cols-2 gap-12">
               <div>
                 <h3 className="text-xl font-semibold mb-6 flex items-center gap-2">
@@ -130,7 +132,7 @@ export default function FreeTrialInfoPage() {
                 No data is deleted immediately.
               </p>
             </div>
-            
+
             <div className="bg-navy-800 p-8 rounded-2xl border border-white/5">
               <h3 className="text-xl font-bold mb-4">Data Retention & Upgrades</h3>
               <p className="text-text-secondary leading-relaxed mb-4">
