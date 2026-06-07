@@ -306,13 +306,27 @@ export async function getPaddlePortalUrl() {
     throw new Error("No active Paddle customer found for this workspace.");
   }
 
-  // Create a customer portal session
-  const portalSession = await (paddleClient as any).customerPortalSessions.create(
-    sub.paddleCustomerId,
-    {}
-  );
+  // Create a customer portal session via raw API since SDK structure varies
+  const apiUrl = process.env.PADDLE_ENV === 'production' 
+    ? 'https://api.paddle.com' 
+    : 'https://sandbox-api.paddle.com';
 
-  return portalSession.urls.general.url;
+  const response = await fetch(`${apiUrl}/customers/${sub.paddleCustomerId}/portal-sessions`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${process.env.PADDLE_API_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({})
+  });
+
+  if (!response.ok) {
+    console.error("Paddle API Error:", await response.text());
+    throw new Error("Failed to create customer portal session with Paddle API.");
+  }
+
+  const data = await response.json();
+  return data.data.urls.general.url;
 }
 
 /**
