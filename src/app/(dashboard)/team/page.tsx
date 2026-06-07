@@ -24,22 +24,14 @@ const workloadConfig = {
 };
 
 const roleLabels: Record<string, string> = {
-  admin: 'Admin',
-  coordinator: 'Coordinator',
-  qa_manager: 'QA Manager',
-  qa: 'QA Analyst',
-  production: 'Production Coordinator',
-  sales: 'Sales Representative',
-  client: 'Client User',
-  vendor: 'Vendor Rep',
-  viewer: 'Auditor',
   ADMIN: 'Admin',
   COORDINATOR: 'Coordinator',
-  QA: 'QA Analyst',
+  QA: 'QA Manager',
   PRODUCTION: 'Production Coordinator',
   SALES: 'Sales Representative',
   CLIENT: 'Client User',
-  VENDOR: 'Vendor Rep'
+  VENDOR: 'Vendor Rep',
+  VIEWER: 'Auditor'
 };
 
 const availabilityConfig: Record<string, { color: string; label: string }> = {
@@ -149,7 +141,7 @@ export default function TeamPage() {
               <option value="ALL">All Roles</option>
               <option value="admin">Admin</option>
               <option value="coordinator">Coordinator</option>
-              <option value="qa_manager">QA Manager</option>
+              <option value="qa">QA Manager</option>
               <option value="production">Production</option>
               <option value="sales">Sales</option>
             </select>
@@ -217,7 +209,7 @@ export default function TeamPage() {
                     </td>
                     <td className="px-6 py-4.5">
                       <span className="px-2.5 py-1 bg-white/5 border border-white/10 text-white rounded-lg text-xs font-bold">
-                        {roleLabels[member.role] || member.role}
+                        {roleLabels[member.role?.toUpperCase()] || member.role}
                       </span>
                     </td>
                     <td className="px-6 py-4.5 text-center font-bold text-sm text-white">{member.projectsCount}</td>
@@ -340,8 +332,9 @@ export default function TeamPage() {
             >
               <option value="admin">Admin</option>
               <option value="coordinator">Coordinator</option>
-              <option value="qa_manager">QA Manager</option>
-              <option value="viewer">Viewer</option>
+              <option value="qa">QA Manager</option>
+              <option value="production">Production</option>
+              <option value="sales">Sales</option>
             </select>
           </div>
           <button

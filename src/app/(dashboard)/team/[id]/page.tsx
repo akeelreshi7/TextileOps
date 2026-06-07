@@ -14,12 +14,14 @@ import { DetailSkeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
 const rolePermissions: Record<string, { modules: string[]; writeAccess: string[]; approvals: boolean }> = {
-  admin: { modules: ['ALL'], writeAccess: ['ALL'], approvals: true },
-  coordinator: { modules: ['Projects', 'Samples', 'Vendors', 'Tasks'], writeAccess: ['Projects', 'Tasks'], approvals: false },
-  qa_manager: { modules: ['Samples', 'Approvals', 'Revisions', 'Tasks'], writeAccess: ['Approvals', 'Revisions'], approvals: true },
-  viewer: { modules: ['ALL'], writeAccess: [], approvals: false },
-  client: { modules: ['Client Portal'], writeAccess: [], approvals: false },
-  vendor: { modules: ['Vendor Portal'], writeAccess: [], approvals: false }
+  ADMIN: { modules: ['ALL'], writeAccess: ['ALL'], approvals: true },
+  COORDINATOR: { modules: ['Projects', 'Samples', 'Vendors', 'Tasks'], writeAccess: ['Projects', 'Tasks'], approvals: false },
+  QA: { modules: ['Samples', 'Approvals', 'Revisions', 'Tasks'], writeAccess: ['Approvals', 'Revisions'], approvals: true },
+  VIEWER: { modules: ['ALL'], writeAccess: [], approvals: false },
+  CLIENT: { modules: ['Client Portal'], writeAccess: [], approvals: false },
+  VENDOR: { modules: ['Vendor Portal'], writeAccess: [], approvals: false },
+  PRODUCTION: { modules: ['Projects', 'Tasks'], writeAccess: ['Tasks'], approvals: false },
+  SALES: { modules: ['Projects'], writeAccess: [], approvals: false }
 };
 
 const workloadConfig = {
@@ -31,19 +33,18 @@ const workloadConfig = {
 };
 
 const roleLabels: Record<string, string> = {
-  admin: 'Admin',
-  coordinator: 'Coordinator',
-  qa_manager: 'QA Manager',
-  qa: 'QA Analyst',
-  production: 'Production Coordinator',
-  sales: 'Sales Representative',
-  client: 'Client User',
-  vendor: 'Vendor Rep',
-  viewer: 'Auditor'
+  ADMIN: 'Admin',
+  COORDINATOR: 'Coordinator',
+  QA: 'QA Manager',
+  PRODUCTION: 'Production Coordinator',
+  SALES: 'Sales Representative',
+  CLIENT: 'Client User',
+  VENDOR: 'Vendor Rep',
+  VIEWER: 'Auditor'
 };
 
 const availabilityOptions = ['AVAILABLE', 'AWAY', 'ON_LEAVE', 'OFFLINE'];
-const roleOptions = ['admin', 'coordinator', 'qa_manager', 'viewer'];
+const roleOptions = ['admin', 'coordinator', 'qa', 'production', 'sales'];
 
 export default function TeamMemberDetailPage() {
   const { id } = useParams();
@@ -78,7 +79,7 @@ export default function TeamMemberDetailPage() {
   const overdueTasks = openTasks.filter((t: any) => t.dueDate && new Date(t.dueDate) < new Date());
   const approvalTasks = openTasks.filter((t: any) => t.type === 'APPROVAL');
 
-  const permissions = rolePermissions[member.role as keyof typeof rolePermissions] || rolePermissions.viewer;
+  const permissions = rolePermissions[member.role?.toUpperCase() as keyof typeof rolePermissions] || rolePermissions.VIEWER;
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto p-6 animate-fade-in pb-20">
@@ -102,9 +103,11 @@ export default function TeamMemberDetailPage() {
                 </span>
               )}
             </div>
-            <p className="text-text-muted text-sm font-bold flex items-center gap-2">
-              <Shield className="w-4 h-4" /> {roleLabels[member.role] || member.role} • {member.email}
-            </p>
+            <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-text-muted">
+              <span className="flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-white">
+                <Shield className="w-4 h-4" /> {roleLabels[member.role?.toUpperCase()] || member.role} • {member.email}
+              </span>
+            </div>
           </div>
         </div>
         <div className="flex gap-3">
@@ -413,7 +416,7 @@ export default function TeamMemberDetailPage() {
                   className="w-full bg-navy-955 border border-white/5 rounded-xl py-2 px-3 text-xs text-white focus:outline-none focus:border-brand-teal font-bold"
                 >
                   {roleOptions.map(opt => (
-                    <option key={opt} value={opt}>{roleLabels[opt] || opt}</option>
+                    <option key={opt} value={opt}>{roleLabels[opt?.toUpperCase()] || opt}</option>
                   ))}
                 </select>
               </div>

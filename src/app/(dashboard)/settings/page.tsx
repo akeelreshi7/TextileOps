@@ -273,7 +273,7 @@ export default function SettingsPage() {
                         </div>
                       </div>
                       <span className="px-3 py-1 bg-white/5 rounded-full text-[10px] font-black text-text-muted uppercase tracking-wider border border-white/5">
-                        {user.role}
+                        {user.role?.toUpperCase()}
                       </span>
                     </div>
                   ))}

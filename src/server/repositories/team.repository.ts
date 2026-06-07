@@ -3,7 +3,11 @@ import { prisma } from "../db/prisma";
 export const TeamRepository = {
   async findAll(companyId: string) {
     return prisma.user.findMany({
-      where: { companyId },
+      where: { 
+        companyId,
+        clientId: null,
+        vendorId: null
+      },
       include: {
         tasks: {
           include: {
