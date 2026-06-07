@@ -20,6 +20,7 @@ import {
   Settings,
   Heart
 } from 'lucide-react';
+import { sanitizeErrorMessage } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 
 interface ClientOnboardingWizardProps {
@@ -65,7 +66,7 @@ export function ClientOnboardingWizard({ onClose }: ClientOnboardingWizardProps)
       }, 2000);
     },
     onError: (error: any) => {
-      setErrors({ submit: error.message || 'Failed to create client. Please try again.' });
+      setErrors({ submit: sanitizeErrorMessage(error.message, 'Failed to create client. Please try again.') });
     }
   });
 

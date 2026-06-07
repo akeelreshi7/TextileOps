@@ -32,7 +32,14 @@ const roleLabels: Record<string, string> = {
   sales: 'Sales Representative',
   client: 'Client User',
   vendor: 'Vendor Rep',
-  viewer: 'Auditor'
+  viewer: 'Auditor',
+  ADMIN: 'Admin',
+  COORDINATOR: 'Coordinator',
+  QA: 'QA Analyst',
+  PRODUCTION: 'Production Coordinator',
+  SALES: 'Sales Representative',
+  CLIENT: 'Client User',
+  VENDOR: 'Vendor Rep'
 };
 
 const availabilityConfig: Record<string, { color: string; label: string }> = {
@@ -83,7 +90,8 @@ export default function TeamPage() {
 
   const filteredTeam = team.filter(member => {
     // Hide external users from internal team page
-    if (member.role === 'client' || member.role === 'vendor') return false;
+    const role = member.role?.toUpperCase();
+    if (role === 'CLIENT' || role === 'VENDOR' || role === 'CLIENT_USER' || role === 'VENDOR_USER' || member.role === 'client' || member.role === 'vendor') return false;
 
     const matchesSearch = 
       member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||

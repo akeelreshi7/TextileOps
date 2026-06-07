@@ -39,20 +39,32 @@ export async function getCompanySettings(): Promise<CompanySettings> {
 
   const company = await prisma.company.findUnique({
     where: { id: session.user.companyId },
-    select: { settings: true }
+    select: { settings: true, name: true }
   });
 
-  if (!company || !company.settings) {
+  if (!company) {
     return DEFAULT_COMPANY_SETTINGS;
   }
 
-  try {
-    // Parse using Zod to ensure validation and auto-populate default sub-keys if missing
-    return CompanySettingsMasterSchema.parse(company.settings);
-  } catch (error) {
-    console.error("Settings JSON in database is corrupted, falling back to defaults:", error);
-    return DEFAULT_COMPANY_SETTINGS;
+  let finalSettings: CompanySettings;
+
+  if (!company.settings) {
+    // Deep copy defaults
+    finalSettings = JSON.parse(JSON.stringify(DEFAULT_COMPANY_SETTINGS));
+  } else {
+    try {
+      // Parse using Zod to ensure validation and auto-populate default sub-keys if missing
+      finalSettings = CompanySettingsMasterSchema.parse(company.settings);
+    } catch (error) {
+      console.error("Settings JSON in database is corrupted, falling back to defaults:", error);
+      finalSettings = JSON.parse(JSON.stringify(DEFAULT_COMPANY_SETTINGS));
+    }
   }
+
+  // Always override the settings company name with the authoritative DB column value
+  // since onboarding only updates the DB column and not the JSON settings payload.
+  finalSettings.company.name = company.name;
+  return finalSettings;
 }
 
 /**

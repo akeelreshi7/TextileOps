@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { sanitizeErrorMessage } from '@/lib/utils';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -16,7 +17,8 @@ interface ToastStore {
 
 export const useToast = create<ToastStore>((set) => ({
   toasts: [],
-  addToast: (message, type = 'success') => {
+  addToast: (rawMessage, type = 'success') => {
+    const message = type === 'error' ? sanitizeErrorMessage(rawMessage) : rawMessage;
     const id = Math.random().toString(36).substring(2, 9);
     set((state) => ({
       toasts: [...state.toasts, { id, message, type }],

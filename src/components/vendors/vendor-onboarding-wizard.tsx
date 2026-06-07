@@ -23,6 +23,7 @@ import {
   Clock,
   Tag
 } from 'lucide-react';
+import { sanitizeErrorMessage } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 
 interface VendorOnboardingWizardProps {
@@ -74,7 +75,7 @@ export function VendorOnboardingWizard({ onClose }: VendorOnboardingWizardProps)
       }, 2000);
     },
     onError: (error: any) => {
-      setErrors({ submit: error.message || 'Failed to create supplier. Please try again.' });
+      setErrors({ submit: sanitizeErrorMessage(error.message, 'Failed to create supplier. Please try again.') });
     }
   });
 
