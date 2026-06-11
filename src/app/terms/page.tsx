@@ -832,6 +832,7 @@ export default function TermsPage() {
               <ul className="space-y-4 text-text-muted text-sm">
                 <li><Link href="/about" className="hover:text-brand-teal">About</Link></li>
                 <li><Link href="/contact" className="hover:text-brand-teal">Contact</Link></li>
+                <li><Link href="/guide" className="hover:text-brand-teal">Guides</Link></li>
               </ul>
             </div>
             <div>

@@ -41,6 +41,7 @@ export default async function proxy(request: NextRequest) {
     pathname === "/about" ||
     pathname === "/contact" ||
     pathname === "/pricing" ||
+    pathname === "/guide" ||
     pathname === "/pricing/trial" ||
     pathname === "/privacy" ||
     pathname === "/terms" ||
