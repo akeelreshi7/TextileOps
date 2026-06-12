@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: "TextileOps — Fabric Sampling & Workflow OS",
   description: "Stop chasing emails and lost samples. Manage requests, approvals, and revisions in one place — and close deals faster with TextileOps.",
   icons: {
-    icon: "/logo.svg",
+    icon: "/TextileOps_Favicon.svg",
   },
 };
 
