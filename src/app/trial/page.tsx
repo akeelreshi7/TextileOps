@@ -55,9 +55,9 @@ export default function TrialRegistrationPage() {
           </Link>
         </div>
       </header>
-      <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-8 md:px-12 py-8 md:py-16 grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+      <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-8 md:px-12 py-8 md:py-16 flex flex-col lg:grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
         {/* Left Side: Benefits */}
-        <div>
+        <div className="order-2 lg:order-1">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-6">
             Start Your 7-Day Free Trial
           </h1>
@@ -109,7 +109,7 @@ export default function TrialRegistrationPage() {
           </div>
         </div>
         {/* Right Side: Form */}
-        <div className="bg-navy-800 p-6 sm:p-8 md:p-10 rounded-3xl border border-white/10 shadow-2xl">
+        <div className="order-1 lg:order-2 bg-navy-800 p-6 sm:p-8 md:p-10 rounded-3xl border border-white/10 shadow-2xl w-full">
           <h2 className="text-xl sm:text-2xl font-bold mb-6 sm:mb-8">Create your workspace</h2>
           {error && (
             <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-3">

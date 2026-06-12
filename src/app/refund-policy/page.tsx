@@ -36,148 +36,193 @@ export default function RefundPolicyPage() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  // Define the 29 sections of the Terms of Service
+  // Define the 11 sections of the Refund Policy
   const SECTIONS: TermSection[] = [
     {
-      id: "free-trial",
+      id: "scope",
       num: 1,
+      title: "Scope",
+      tldr: "Scope terms and conditions.",
+      keywords: ["scope"],
+      searchContent: "This Refund Policy applies to all purchases of TextileOps subscriptions made through Paddle our Merchant of Record By purchasing a subscription you agree to this Refund Policy our Terms Conditions and our Privacy Policy",
+      content: (
+        <div className="space-y-4">
+          <p className="leading-relaxed text-text-secondary">This Refund Policy applies to all purchases of TextileOps subscriptions made through Paddle, our Merchant of Record.</p>
+          <p className="leading-relaxed text-text-secondary">By purchasing a subscription, you agree to this Refund Policy, our Terms & Conditions, and our Privacy Policy.</p>
+        </div>
+      )
+    },
+    {
+      id: "14-day-money-back-guarantee",
+      num: 2,
+      title: "14-Day Money-Back Guarantee",
+      tldr: "14-Day Money-Back Guarantee terms and conditions.",
+      keywords: ["14-day", "money-back", "guarantee"],
+      searchContent: "TextileOps offers a 14day moneyback guarantee for all initial subscription purchases including both monthly and annual subscription plans If you are not satisfied with the service you may request a full refund within fourteen 14 calendar days of your initial purchase Refund requests submitted within this fourteen 14day period will be processed without additional conditions or exceptions Approved refunds will be returned to the original payment method used for the purchase Processing times may vary depending on your payment provider The 14day moneyback guarantee applies only to the first subscription purchase for a TextileOps workspace or organization and does not automatically apply to subscription renewals",
+      content: (
+        <div className="space-y-4">
+          <p className="leading-relaxed text-text-secondary">TextileOps offers a <strong>14-day money-back guarantee</strong> for all <strong>initial subscription purchases</strong>, including both monthly and annual subscription plans.</p>
+          <p className="leading-relaxed text-text-secondary">If you are not satisfied with the service, you may request a <strong>full refund</strong> within <strong>fourteen (14) calendar days</strong> of your initial purchase.</p>
+          <p className="leading-relaxed text-text-secondary">Refund requests submitted within this fourteen (14)-day period will be processed <strong>without additional conditions or exceptions</strong>.</p>
+          <p className="leading-relaxed text-text-secondary">Approved refunds will be returned to the original payment method used for the purchase. Processing times may vary depending on your payment provider.</p>
+          <p className="leading-relaxed text-text-secondary">The 14-day money-back guarantee applies only to the <strong>first subscription purchase</strong> for a TextileOps workspace or organization and does not automatically apply to subscription renewals.</p>
+        </div>
+      )
+    },
+    {
+      id: "free-trial",
+      num: 3,
       title: "Free Trial",
       tldr: "Free Trial terms and conditions.",
       keywords: ["free", "trial"],
-      searchContent: "TextileOps may offer a free trial period for eligible organizations We encourage customers to evaluate the platform during the trial period before purchasing a paid subscription Once a paid subscription begins this Refund Policy applies",
+      searchContent: "TextileOps offers a 7day free trial with no credit card required for all new users During the free trial you have access to evaluate the platform explore its features and determine whether it meets your business requirements before purchasing a subscription No payment information is required to start the trial and you will not be charged automatically when the trial ends If you wish to continue using TextileOps after the trial you must purchase a subscription Once a paid subscription is purchased the 14Day MoneyBack Guarantee described in this Refund Policy applies to your initial subscription purchase",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed text-text-secondary">TextileOps may offer a free trial period for eligible organizations.</p>
-          <p className="leading-relaxed text-text-secondary">We encourage customers to evaluate the platform during the trial period before purchasing a paid subscription.</p>
-          <p className="leading-relaxed text-text-secondary">Once a paid subscription begins, this Refund Policy applies.</p>
+          <p className="leading-relaxed text-text-secondary">TextileOps offers a <strong>7-day free trial</strong> with <strong>no credit card required</strong> for all new users.</p>
+          <p className="leading-relaxed text-text-secondary">During the free trial, you have access to evaluate the platform, explore its features, and determine whether it meets your business requirements before purchasing a subscription.</p>
+          <p className="leading-relaxed text-text-secondary">No payment information is required to start the trial, and you will not be charged automatically when the trial ends. If you wish to continue using TextileOps after the trial, you must purchase a subscription.</p>
+          <p className="leading-relaxed text-text-secondary">Once a paid subscription is purchased, the <strong>14-Day Money-Back Guarantee</strong> described in this Refund Policy applies to your initial subscription purchase.</p>
         </div>
       )
     },
     {
-      id: "monthly-subscriptions",
-      num: 2,
-      title: "Monthly Subscriptions",
-      tldr: "Monthly Subscriptions terms and conditions.",
-      keywords: ["monthly", "subscriptions"],
-      searchContent: "Monthly subscription fees are billed in advance and are generally nonrefundable You may cancel your subscription at any time Cancellation prevents future renewals but does not result in a refund for the current billing period Your subscription will remain active until the end of the paid billing period",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed text-text-secondary">Monthly subscription fees are billed in advance and are generally non-refundable.</p>
-          <p className="leading-relaxed text-text-secondary">You may cancel your subscription at any time. Cancellation prevents future renewals but does not result in a refund for the current billing period.</p>
-          <p className="leading-relaxed text-text-secondary">Your subscription will remain active until the end of the paid billing period.</p>
-        </div>
-      )
-    },
-    {
-      id: "annual-subscriptions",
-      num: 3,
-      title: "Annual Subscriptions",
-      tldr: "Annual Subscriptions terms and conditions.",
-      keywords: ["annual", "subscriptions"],
-      searchContent: "Annual subscriptions are billed in advance for the full subscription term If you are a firsttime customer you may request a refund within fourteen 14 calendar days of your initial annual subscription purchase Refund requests submitted after this period are generally not eligible for a refund unless required by applicable law Renewal payments for annual subscriptions are generally nonrefundable",
-      content: (
-        <div className="space-y-4">
-          <p className="leading-relaxed text-text-secondary">Annual subscriptions are billed in advance for the full subscription term.</p>
-          <p className="leading-relaxed text-text-secondary">If you are a first-time customer, you may request a refund within fourteen (14) calendar days of your initial annual subscription purchase.</p>
-          <p className="leading-relaxed text-text-secondary">Refund requests submitted after this period are generally not eligible for a refund unless required by applicable law.</p>
-          <p className="leading-relaxed text-text-secondary">Renewal payments for annual subscriptions are generally non-refundable.</p>
-        </div>
-      )
-    },
-    {
-      id: "duplicate-charges-billing-errors",
+      id: "subscription-renewals",
       num: 4,
-      title: "Duplicate Charges & Billing Errors",
-      tldr: "Duplicate Charges & Billing Errors terms and conditions.",
-      keywords: ["duplicate", "charges", "billing", "errors"],
-      searchContent: "If you believe you have been charged incorrectly charged multiple times or experienced a billing error please contact us promptly Verified billing errors and duplicate charges will be refunded",
+      title: "Subscription Renewals",
+      tldr: "Subscription Renewals terms and conditions.",
+      keywords: ["subscription", "renewals"],
+      searchContent: "Subscriptions renew automatically unless cancelled before the renewal date The 14day moneyback guarantee applies only to the initial subscription purchase Renewal payments are generally nonrefundable unless required by applicable law a billing error occurred or TextileOps approves a refund at its discretion Cancelling a subscription prevents future renewals but does not automatically generate a refund for the current billing period",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed text-text-secondary">If you believe you have been charged incorrectly, charged multiple times, or experienced a billing error, please contact us promptly.</p>
-          <p className="leading-relaxed text-text-secondary">Verified billing errors and duplicate charges will be refunded.</p>
+          <p className="leading-relaxed text-text-secondary">Subscriptions renew automatically unless cancelled before the renewal date.</p>
+          <p className="leading-relaxed text-text-secondary">The 14-day money-back guarantee applies only to the initial subscription purchase.</p>
+          <p className="leading-relaxed text-text-secondary">Renewal payments are generally <strong>non-refundable</strong> unless:</p>
+          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
+            <li>required by applicable law;</li>
+            <li>a billing error occurred; or</li>
+            <li>TextileOps approves a refund at its discretion.</li>
+          </ul>
+          <p className="leading-relaxed text-text-secondary">Cancelling a subscription prevents future renewals but does not automatically generate a refund for the current billing period.</p>
+        </div>
+      )
+    },
+    {
+      id: "partial-refunds",
+      num: 5,
+      title: "Partial Refunds",
+      tldr: "Partial Refunds terms and conditions.",
+      keywords: ["partial", "refunds"],
+      searchContent: "After the initial fourteen 14day refund period has expired TextileOps may at its sole discretion issue a partial refund where appropriate Partial refunds are reviewed individually based on the specific circumstances of the request and are not guaranteed",
+      content: (
+        <div className="space-y-4">
+          <p className="leading-relaxed text-text-secondary">After the initial fourteen (14)-day refund period has expired, TextileOps may, at its sole discretion, issue a partial refund where appropriate.</p>
+          <p className="leading-relaxed text-text-secondary">Partial refunds are reviewed individually based on the specific circumstances of the request and are not guaranteed.</p>
+        </div>
+      )
+    },
+    {
+      id: "billing-errors-duplicate-charges",
+      num: 6,
+      title: "Billing Errors & Duplicate Charges",
+      tldr: "Billing Errors & Duplicate Charges terms and conditions.",
+      keywords: ["billing", "errors", "duplicate", "charges"],
+      searchContent: "If you believe you have been charged incorrectly charged multiple times or experienced another billing error please contact us promptly Verified duplicate charges and confirmed billing errors will be corrected and refunded where appropriate",
+      content: (
+        <div className="space-y-4">
+          <p className="leading-relaxed text-text-secondary">If you believe you have been:</p>
+          <ul className="list-disc pl-6 space-y-2 text-text-secondary">
+            <li>charged incorrectly;</li>
+            <li>charged multiple times; or</li>
+            <li>experienced another billing error,</li>
+          </ul>
+          <p className="leading-relaxed text-text-secondary">please contact us promptly.</p>
+          <p className="leading-relaxed text-text-secondary">Verified duplicate charges and confirmed billing errors will be corrected and refunded where appropriate.</p>
         </div>
       )
     },
     {
       id: "cancellation",
-      num: 5,
+      num: 7,
       title: "Cancellation",
       tldr: "Cancellation terms and conditions.",
       keywords: ["cancellation"],
-      searchContent: "You may cancel your subscription at any time through the customer billing portal or by contacting support Cancellation  Stops future subscription renewals  Does not automatically generate a refund  Does not affect access during the remainder of the current paid period",
+      searchContent: "You may cancel your subscription at any time through the customer billing portal or by contacting our support team Cancellation prevents future subscription renewals does not automatically generate a refund allows continued access until the end of the current paid billing period",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed text-text-secondary">You may cancel your subscription at any time through the customer billing portal or by contacting support.</p>
+          <p className="leading-relaxed text-text-secondary">You may cancel your subscription at any time through the customer billing portal or by contacting our support team.</p>
           <p className="leading-relaxed text-text-secondary">Cancellation:</p>
           <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>Stops future subscription renewals.</li>
-            <li>Does not automatically generate a refund.</li>
-            <li>Does not affect access during the remainder of the current paid period.</li>
+            <li>prevents future subscription renewals;</li>
+            <li>does not automatically generate a refund;</li>
+            <li>allows continued access until the end of the current paid billing period.</li>
           </ul>
         </div>
       )
     },
     {
       id: "non-refundable-situations",
-      num: 6,
+      num: 8,
       title: "Non-Refundable Situations",
       tldr: "Non-Refundable Situations terms and conditions.",
-      keywords: ["non", "refundable", "situations"],
-      searchContent: "Refunds are generally not provided for  Failure to cancel before renewal  Partial use of a subscription period  Unused features or services  Change of business requirements  User error or misunderstanding of platform functionality  Account suspension resulting from violations of our Terms of Service",
+      keywords: ["non-refundable", "situations"],
+      searchContent: "Unless otherwise required by applicable law or covered by the 14Day MoneyBack Guarantee refunds are generally not provided for subscription renewal payments failure to cancel before automatic renewal partial use of a subscription period unused features or services changes in business requirements user error or misunderstanding of platform functionality account suspension resulting from violations of our Terms Conditions",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed text-text-secondary">Refunds are generally not provided for:</p>
+          <p className="leading-relaxed text-text-secondary">Unless otherwise required by applicable law or covered by the 14-Day Money-Back Guarantee, refunds are generally not provided for:</p>
           <ul className="list-disc pl-6 space-y-2 text-text-secondary">
-            <li>Failure to cancel before renewal.</li>
-            <li>Partial use of a subscription period.</li>
-            <li>Unused features or services.</li>
-            <li>Change of business requirements.</li>
-            <li>User error or misunderstanding of platform functionality.</li>
-            <li>Account suspension resulting from violations of our Terms of Service.</li>
+            <li>subscription renewal payments;</li>
+            <li>failure to cancel before automatic renewal;</li>
+            <li>partial use of a subscription period;</li>
+            <li>unused features or services;</li>
+            <li>changes in business requirements;</li>
+            <li>user error or misunderstanding of platform functionality;</li>
+            <li>account suspension resulting from violations of our Terms & Conditions.</li>
           </ul>
         </div>
       )
     },
     {
       id: "chargebacks",
-      num: 7,
+      num: 9,
       title: "Chargebacks",
       tldr: "Chargebacks terms and conditions.",
       keywords: ["chargebacks"],
-      searchContent: "If you experience a billing issue please contact us before initiating a chargeback We reserve the right to suspend or restrict access to accounts associated with unresolved payment disputes while they are being investigated",
+      searchContent: "If you experience a billing issue we encourage you to contact our support team before initiating a chargeback with your bank or payment provider Most billing issues can be resolved more quickly through our support process Accounts associated with unresolved payment disputes or chargebacks may be temporarily restricted while the matter is investigated",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed text-text-secondary">If you experience a billing issue, please contact us before initiating a chargeback.</p>
-          <p className="leading-relaxed text-text-secondary">We reserve the right to suspend or restrict access to accounts associated with unresolved payment disputes while they are being investigated.</p>
+          <p className="leading-relaxed text-text-secondary">If you experience a billing issue, we encourage you to contact our support team before initiating a chargeback with your bank or payment provider.</p>
+          <p className="leading-relaxed text-text-secondary">Most billing issues can be resolved more quickly through our support process.</p>
+          <p className="leading-relaxed text-text-secondary">Accounts associated with unresolved payment disputes or chargebacks may be temporarily restricted while the matter is investigated.</p>
         </div>
       )
     },
     {
       id: "consumer-rights",
-      num: 8,
+      num: 10,
       title: "Consumer Rights",
       tldr: "Consumer Rights terms and conditions.",
       keywords: ["consumer", "rights"],
-      searchContent: "Nothing in this Refund Policy limits any rights that may apply to you under applicable consumer protection laws",
+      searchContent: "Nothing in this Refund Policy limits or excludes any rights you may have under applicable consumer protection laws Where mandatory law provides additional rights or protections those rights will apply",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed text-text-secondary">Nothing in this Refund Policy limits any rights that may apply to you under applicable consumer protection laws.</p>
+          <p className="leading-relaxed text-text-secondary">Nothing in this Refund Policy limits or excludes any rights you may have under applicable consumer protection laws.</p>
+          <p className="leading-relaxed text-text-secondary">Where mandatory law provides additional rights or protections, those rights will apply.</p>
         </div>
       )
     },
     {
       id: "contact",
-      num: 9,
+      num: 11,
       title: "Contact",
       tldr: "Contact terms and conditions.",
       keywords: ["contact"],
-      searchContent: "For billing questions or refund requests Archenos Support textileopsarchenoscommailtotextileopsarchenoscom Website httpswwwtextileopscom",
+      searchContent: "For refund requests or billing questions please contact Archenos Email textileopsarchenoscom Website httpswwwtextileopscom",
       content: (
         <div className="space-y-4">
-          <p className="leading-relaxed text-text-secondary">For billing questions or refund requests:</p>
-          <p className="leading-relaxed text-text-secondary">Archenos</p>
-          <p className="leading-relaxed text-text-secondary">Support: <a href="mailto:textileops@archenos.com" className="text-brand-teal hover:underline">textileops@archenos.com</a></p>
-          <p className="leading-relaxed text-text-secondary">Website: https://www.textileops.com</p>
+          <p className="leading-relaxed text-text-secondary">For refund requests or billing questions, please contact:</p>
+          <p className="leading-relaxed text-text-secondary"><strong>Archenos</strong></p>
+          <p className="leading-relaxed text-text-secondary">Email: <strong><a href="mailto:textileops@archenos.com" className="text-brand-teal hover:underline">textileops@archenos.com</a></strong></p>
+          <p className="leading-relaxed text-text-secondary">Website: <strong>https://www.textileops.com</strong></p>
         </div>
       )
     }
@@ -348,9 +393,9 @@ export default function RefundPolicyPage() {
             Refund Policy
           </h1>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-text-muted">
-            <p><strong>Effective Date:</strong> June 2026</p>
+            <p><strong>Effective Date:</strong> June 12, 2026</p>
             <span className="text-white/20 hidden sm:inline">•</span>
-            <p><strong>Last Updated:</strong> June 2026</p>
+            <p><strong>Last Updated:</strong> June 12, 2026</p>
           </div>
         </div>
 
