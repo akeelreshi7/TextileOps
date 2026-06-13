@@ -23,6 +23,7 @@
     "@radix-ui/react-visually-hidden": "^1.2.4",
     "@react-email/components": "^1.0.12",
     "@supabase/supabase-js": "^2.105.4",
+    "@tailwindcss/typography": "^0.5.20",
     "@tanstack/react-query": "^5.100.9",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",

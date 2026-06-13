@@ -31,6 +31,7 @@ export default function PrivacyPage() {
             <Link href="/#product" className="hover:text-brand-teal transition-colors">Product</Link>
             <Link href="/#features" className="hover:text-brand-teal transition-colors">Features</Link>
             <Link href="/pricing" className="hover:text-brand-teal transition-colors">Pricing</Link>
+            <Link href="/blog" className="hover:text-brand-teal transition-colors">Blog</Link>
             <Link href="/pricing/trial" className="hover:text-brand-teal transition-colors">Free Trial</Link>
           </nav>
 
@@ -58,6 +59,7 @@ export default function PrivacyPage() {
               <Link href="/#product" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Product</Link>
               <Link href="/#features" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Features</Link>
               <Link href="/pricing" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Pricing</Link>
+              <Link href="/blog" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Blog</Link>
               <Link href="/pricing/trial" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Free Trial</Link>
               <hr className="border-navy-600" />
               <Link href="/login" onClick={() => setIsMenuOpen(false)} className="hover:text-brand-teal">Login</Link>
@@ -314,7 +316,8 @@ export default function PrivacyPage() {
               <ul className="space-y-4 text-text-muted text-sm">
                 <li><Link href="/#product" className="hover:text-brand-teal">Overview</Link></li>
                 <li><Link href="/#features" className="hover:text-brand-teal">Features</Link></li>
-                <li><Link href="/pricing" className="hover:text-brand-teal">Pricing</Link></li>
+                <li><Link href="/pricing" className="hover:text-brand-teal">Pricing</Link>
+            <Link href="/blog" className="hover:text-brand-teal transition-colors">Blog</Link></li>
                 <li><Link href="/pricing/trial" className="hover:text-brand-teal">Free Trial</Link></li>
               </ul>
             </div>
@@ -324,6 +327,7 @@ export default function PrivacyPage() {
                 <li><Link href="/about" className="hover:text-brand-teal">About</Link></li>
                 <li><Link href="/contact" className="hover:text-brand-teal">Contact</Link></li>
                 <li><Link href="/guide" className="hover:text-brand-teal">Guides</Link></li>
+                <li><Link href="/blog" className="hover:text-brand-teal">Blog</Link></li>
               </ul>
             </div>
             <div>

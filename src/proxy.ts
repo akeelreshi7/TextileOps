@@ -49,7 +49,9 @@ export default async function proxy(request: NextRequest) {
     pathname === "/login" ||
     pathname === "/trial" ||
     pathname === "/forgot-password" ||
-    pathname === "/reset-password";
+    pathname === "/reset-password" ||
+    pathname === "/blog" ||
+    pathname.startsWith("/blog/");
 
   const isAuthPage = 
     pathname.startsWith("/login") || 
