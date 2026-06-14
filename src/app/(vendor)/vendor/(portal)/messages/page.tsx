@@ -74,7 +74,7 @@ export default function VendorMessagesPage() {
             </div>
           ) : (
             comments.map((comm: any) => {
-              const isMe = comm.userId === session?.user?.id || comm.user?.role?.toUpperCase() === 'VENDOR_USER';
+              const isMe = comm.userId === session?.user?.id || comm.user?.role?.toUpperCase() === 'VENDOR';
               return (
                 <div
                   key={comm.id}

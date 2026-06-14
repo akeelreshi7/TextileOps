@@ -9,7 +9,7 @@ export async function getTaskComments(taskId: string) {
   const session = await auth();
   if (!session?.user?.companyId) throw new Error("Unauthorized");
 
-  const isVendorUser = session.user.role?.toUpperCase() === "VENDOR_USER";
+  const isVendorUser = session.user.role?.toUpperCase() === "VENDOR";
 
   return prisma.comment.findMany({
     where: {
@@ -38,7 +38,7 @@ export async function createTaskComment(taskId: string, content: string, isInter
   const session = await auth();
   if (!session?.user?.companyId) throw new Error("Unauthorized");
 
-  const isVendorUser = session.user.role?.toUpperCase() === "VENDOR_USER";
+  const isVendorUser = session.user.role?.toUpperCase() === "VENDOR";
   if (isVendorUser && isInternal) {
     throw new Error("Forbidden: Vendor users cannot post internal comments.");
   }

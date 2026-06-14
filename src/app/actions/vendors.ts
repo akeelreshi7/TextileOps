@@ -97,7 +97,7 @@ export async function getVendorComments(vendorId: string) {
   });
   if (!vendor) throw new Error("Vendor not found");
 
-  const isVendorUser = session.user.role?.toLowerCase() === 'vendor_user';
+  const isVendorUser = session.user.role?.toUpperCase() === 'VENDOR';
 
   return prisma.comment.findMany({
     where: {
@@ -134,7 +134,7 @@ export async function createVendorComment(vendorId: string, content: string, isI
   });
   if (!vendor) throw new Error("Vendor not found");
 
-  const isVendorUser = session.user.role?.toLowerCase() === 'vendor_user';
+  const isVendorUser = session.user.role?.toUpperCase() === 'VENDOR';
   if (isVendorUser && isInternal) {
     throw new Error("Forbidden: Vendor users cannot create internal comments.");
   }
@@ -389,7 +389,7 @@ export async function disableVendorUserAccess(userId: string) {
 
   await logAction(
     session.user.id,
-    "VENDOR_USER_DISABLED",
+    "VENDOR_DISABLED",
     "User",
     userId,
     { email: user.email }

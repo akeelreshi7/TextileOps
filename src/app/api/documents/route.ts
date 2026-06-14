@@ -10,7 +10,7 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const status = searchParams.get('status') || 'ACTIVE';
 
-    const isVendorUser = session.user.role?.toLowerCase() === 'vendor_user';
+    const isVendorUser = session.user.role?.toUpperCase() === 'VENDOR';
     const filters: any = { status };
     if (isVendorUser) {
       filters.vendorId = session.user.vendorId;

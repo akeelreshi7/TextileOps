@@ -95,8 +95,6 @@ export default async function VendorPortalDashboard() {
 
   return (
     <div className="space-y-8">
-      {titleTag("Supplier Portal Overview")}
-
       {/* Hero Header */}
       <div className="relative overflow-hidden bg-gradient-to-r from-brand-teal/10 via-[#2563EB]/5 to-transparent border border-white/5 rounded-3xl p-8 md:p-10">
         <div className="relative z-10 max-w-2xl space-y-4">

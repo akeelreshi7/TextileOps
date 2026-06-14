@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     }
 
     // ── Security: Vendor user constraints ────────────────────────
-    const isVendor = session.user.role?.toUpperCase() === "VENDOR_USER";
+    const isVendor = session.user.role?.toUpperCase() === "VENDOR";
     if (isVendor) {
       if (vendorId && vendorId !== session.user.vendorId) {
         return NextResponse.json(

@@ -4,8 +4,8 @@ export type Role =
   | "QA_MANAGER"
   | "TEAM_MEMBER"
   | "VIEWER"
-  | "CLIENT_USER"
-  | "VENDOR_USER"
+  | "CLIENT"
+  | "VENDOR"
   | "admin"
   | "sales"
   | "coordinator"
@@ -22,7 +22,7 @@ export const PERMISSIONS = {
 
   // Approvals
   CREATE_APPROVAL: ["admin", "coordinator", "ADMIN", "COORDINATOR"],
-  EDIT_APPROVAL_STATUS: ["admin", "coordinator", "qa", "client", "ADMIN", "COORDINATOR", "QA_MANAGER", "CLIENT_USER"],
+  EDIT_APPROVAL_STATUS: ["admin", "coordinator", "qa", "client", "ADMIN", "COORDINATOR", "QA_MANAGER", "CLIENT"],
   DELETE_APPROVAL: ["admin", "ADMIN"],
 
   // Revisions
@@ -42,12 +42,12 @@ export const PERMISSIONS = {
   // ─── Document Permissions ───────────────────────────────────────
   UPLOAD_DOCUMENT: [
     "admin", "coordinator", "sales", "production", "qa",
-    "ADMIN", "COORDINATOR", "TEAM_MEMBER", "QA_MANAGER", "VENDOR_USER",
+    "ADMIN", "COORDINATOR", "TEAM_MEMBER", "QA_MANAGER", "VENDOR",
   ],
   DOWNLOAD_DOCUMENT: [
     "admin", "coordinator", "sales", "production", "qa", "client",
     "ADMIN", "COORDINATOR", "TEAM_MEMBER", "QA_MANAGER",
-    "CLIENT_USER", "VENDOR_USER",
+    "CLIENT", "VENDOR",
   ],
   DELETE_DOCUMENT: ["admin", "coordinator", "ADMIN", "COORDINATOR"],
   CHANGE_DOCUMENT_VISIBILITY: ["admin", "coordinator", "ADMIN", "COORDINATOR"],
@@ -128,7 +128,7 @@ export function canAccessDocument(
 
     case "CLIENT_VISIBLE":
       // Only client users whose clientId matches the document's project client
-      if (role === "client" || role === "CLIENT_USER") {
+      if (role === "client" || role === "CLIENT") {
         if (!user.clientId || !document.project?.clientId) return false;
         return user.clientId === document.project.clientId;
       }
@@ -137,7 +137,7 @@ export function canAccessDocument(
 
     case "VENDOR_VISIBLE":
       // Only vendor users whose vendorId matches the document's vendor
-      if (role === "VENDOR_USER") {
+      if (role === "VENDOR") {
         if (!user.vendorId || !document.vendorId) return false;
         return user.vendorId === document.vendorId;
       }

@@ -224,7 +224,7 @@ export const ApprovalService = {
         const dbUser = await prisma.user.findUnique({ where: { id: userId } });
         if (dbUser) {
           actorName = dbUser.name || actorName;
-          if (dbUser.role?.toUpperCase() !== "CLIENT_USER") {
+          if (dbUser.role?.toUpperCase() !== "CLIENT") {
             actorType = ActorType.USER;
             eventType = EventType.USER_ACTION;
           }
@@ -487,7 +487,7 @@ export const ApprovalService = {
     // Send comment notifications
     if (!isInternal) {
       const dbUser = await prisma.user.findUnique({ where: { id: userId } });
-      const isClientUser = dbUser?.role?.toUpperCase() === "CLIENT_USER";
+      const isClientUser = dbUser?.role?.toUpperCase() === "CLIENT";
 
       if (isClientUser) {
         const buyerName = dbUser.name || "Client Buyer";

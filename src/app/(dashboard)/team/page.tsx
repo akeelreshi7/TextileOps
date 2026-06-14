@@ -83,7 +83,7 @@ export default function TeamPage() {
   const filteredTeam = team.filter(member => {
     // Hide external users from internal team page
     const role = member.role?.toUpperCase();
-    if (role === 'CLIENT' || role === 'VENDOR' || role === 'CLIENT_USER' || role === 'VENDOR_USER' || member.role === 'client' || member.role === 'vendor') return false;
+    if (role === 'CLIENT' || role === 'VENDOR' || member.role === 'client' || member.role === 'vendor') return false;
 
     const matchesSearch = 
       member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||

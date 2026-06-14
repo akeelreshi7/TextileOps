@@ -6,8 +6,8 @@ export type Role =
   | "QA_MANAGER"
   | "TEAM_MEMBER"
   | "VIEWER"
-  | "CLIENT_USER"
-  | "VENDOR_USER"
+  | "CLIENT"
+  | "VENDOR"
   | "admin"
   | "sales"
   | "coordinator"
@@ -24,7 +24,7 @@ export const PERMISSIONS = {
 
   // Approvals
   CREATE_APPROVAL: ["admin", "coordinator", "ADMIN", "COORDINATOR"],
-  EDIT_APPROVAL_STATUS: ["admin", "coordinator", "qa", "client", "ADMIN", "COORDINATOR", "QA_MANAGER", "CLIENT_USER"],
+  EDIT_APPROVAL_STATUS: ["admin", "coordinator", "qa", "client", "ADMIN", "COORDINATOR", "QA_MANAGER", "CLIENT"],
   DELETE_APPROVAL: ["admin", "ADMIN"],
 
   // Revisions
@@ -38,7 +38,7 @@ export const PERMISSIONS = {
 
   // Documents
   UPLOAD_DOCUMENT: ["admin", "coordinator", "sales", "production", "qa", "ADMIN", "COORDINATOR", "TEAM_MEMBER", "QA_MANAGER"],
-  DOWNLOAD_DOCUMENT: ["admin", "coordinator", "sales", "production", "qa", "client", "ADMIN", "COORDINATOR", "TEAM_MEMBER", "QA_MANAGER", "CLIENT_USER", "VENDOR_USER"],
+  DOWNLOAD_DOCUMENT: ["admin", "coordinator", "sales", "production", "qa", "client", "ADMIN", "COORDINATOR", "TEAM_MEMBER", "QA_MANAGER", "CLIENT", "VENDOR"],
   DELETE_DOCUMENT: ["admin", "coordinator", "ADMIN", "COORDINATOR"],
   CHANGE_DOCUMENT_VISIBILITY: ["admin", "coordinator", "ADMIN", "COORDINATOR"],
   SHARE_DOCUMENT: ["admin", "coordinator", "sales", "ADMIN", "COORDINATOR"],

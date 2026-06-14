@@ -24,11 +24,11 @@ export async function GET(
 
     // Role-based access checks
     const role = session.user.role?.toUpperCase();
-    if (role === "CLIENT_USER") {
+    if (role === "CLIENT") {
       if (approval.clientId !== session.user.clientId) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-    } else if (role === "VENDOR_USER") {
+    } else if (role === "VENDOR") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

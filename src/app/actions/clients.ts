@@ -233,7 +233,7 @@ export async function disableClientUserAccess(userId: string) {
 
   await logAction(
     session.user.id,
-    "CLIENT_USER_DISABLED",
+    "CLIENT_DISABLED",
     "User",
     userId,
     { email: user.email }
@@ -392,7 +392,7 @@ export async function getClientComments(clientId: string) {
   });
   if (!client) throw new Error("Client not found");
 
-  const isClientUser = session.user.role?.toUpperCase() === 'CLIENT_USER';
+  const isClientUser = session.user.role?.toUpperCase() === 'CLIENT';
 
   return prisma.comment.findMany({
     where: {
@@ -429,7 +429,7 @@ export async function createClientComment(clientId: string, content: string, isI
   });
   if (!client) throw new Error("Client not found");
 
-  const isClientUser = session.user.role?.toUpperCase() === 'CLIENT_USER';
+  const isClientUser = session.user.role?.toUpperCase() === 'CLIENT';
   if (isClientUser && isInternal) {
     throw new Error("Forbidden: Client portal users cannot create internal comments.");
   }

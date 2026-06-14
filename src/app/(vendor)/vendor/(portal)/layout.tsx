@@ -17,7 +17,7 @@ export default async function VendorPortalLayout({
   }
 
   const role = session.user.role?.toUpperCase();
-  if (role !== "VENDOR_USER" && role !== "ADMIN") {
+  if (role !== "VENDOR" && role !== "ADMIN") {
     redirect("/login");
   }
 

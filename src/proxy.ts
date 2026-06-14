@@ -126,7 +126,7 @@ export default async function proxy(request: NextRequest) {
   // Rule 3.5: Enforce Onboarding
   if (session?.user && !session.user.onboardingCompleted && !isPublicPage && !isApiRoute && pathname !== "/onboarding") {
     // Only enforce for internal roles, clients and vendors shouldn't go through onboarding
-    if (session.user.role !== "CLIENT_USER" && session.user.role !== "VENDOR_USER") {
+    if (session.user.role !== "CLIENT" && session.user.role !== "VENDOR") {
       if (isDev) {
         return NextResponse.redirect(new URL(`/onboarding`, request.url));
       }
