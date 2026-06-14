@@ -21,8 +21,14 @@ function toListFormat(a: any) {
     currentStatus = 'approved';
   }
 
-  // Fallback: If sample has documents, extract the images from them to populate `sample.images`
-  if (a.sample && Array.isArray(a.sample.documents)) {
+  // Pre-process legacy images array to ensure they use the correct image proxy endpoint
+  if (a.sample && Array.isArray(a.sample.images) && a.sample.images.length > 0) {
+    a.sample.images = a.sample.images.map((img: string) => {
+      if (img.startsWith('data:image') || img.startsWith('/api/') || img.startsWith('http')) return img;
+      return `/api/images?key=${encodeURIComponent(img)}`;
+    });
+  } else if (a.sample && Array.isArray(a.sample.documents)) {
+    // Fallback: If sample has no legacy images but has documents, extract images from documents
     const imageDocs = a.sample.documents.filter((d: any) => d.mimeType?.startsWith('image/'));
     if (imageDocs.length > 0) {
       a.sample.images = imageDocs.map((d: any) => `/api/documents/${d.id}/view`);
