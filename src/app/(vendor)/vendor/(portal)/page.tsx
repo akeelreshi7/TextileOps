@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "{title} | TextileOps Portal",
+  title: "Vendor Dashboard | TextileOps Portal",
   description: "Manage fabric operations, QA guidelines, and submit verification updates securely.",
 };
 
