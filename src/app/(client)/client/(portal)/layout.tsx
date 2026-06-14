@@ -17,7 +17,7 @@ export default async function ClientLayout({
   }
 
   const role = session.user.role?.toUpperCase();
-  if (role !== "CLIENT" && role !== "ADMIN") {
+  if (role !== "CLIENT" && role !== "CLIENT_USER" && role !== "ADMIN") {
     redirect("/login");
   }
 
