@@ -1,3 +1,10 @@
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Client Dashboard | TextileOps Portal",
+  description: "Manage projects, samples, and approvals securely on the TextileOps Client Portal.",
+};
+
 import React from 'react';
 import Link from 'next/link';
 import { auth } from '@/lib/auth';

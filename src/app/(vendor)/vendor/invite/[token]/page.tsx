@@ -1,12 +1,27 @@
 import { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: "Invalid Invitation | TextileOps Portal",
-  description: "",
-};
+import { validateVendorInvitationToken } from "@/app/actions/vendors";
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ token: string }> }
+): Promise<Metadata> {
+  const { token } = await params;
+  const result = await validateVendorInvitationToken(token);
+
+  if (!result.valid || !result.invite) {
+    return {
+      title: "Invalid Invitation | TextileOps Portal",
+      description: "This invitation is invalid or has expired.",
+    };
+  }
+
+  return {
+    title: `Accept Invitation from ${result.invite.companyName} | TextileOps`,
+    description: `You have been invited to join ${result.invite.companyName} as a Vendor Partner on TextileOps.`,
+  };
+}
 
 import React from 'react';
-import { validateVendorInvitationToken } from "@/app/actions/vendors";
 import InviteFormVendor from "./invite-form-vendor";
 import { AlertTriangle } from "lucide-react";
 import Link from "next/link";
