@@ -94,11 +94,11 @@ export default async function proxy(request: NextRequest) {
     const role = session.user.role?.toUpperCase();
     const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
     const protocol = request.nextUrl.protocol + "//";
-    let finalUrl = "";
+    let finalUrl = `${protocol}app.${baseDomain}/dashboard`;
     
-    if (role === "CLIENT_USER") {
+    if (role === "CLIENT") {
       finalUrl = `${protocol}clients.${baseDomain}/`;
-    } else if (role === "VENDOR_USER") {
+    } else if (role === "VENDOR") {
       finalUrl = `${protocol}vendors.${baseDomain}/`;
     } else {
       finalUrl = `${protocol}app.${baseDomain}/dashboard`;
@@ -143,11 +143,11 @@ export default async function proxy(request: NextRequest) {
     const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
     const protocol = request.nextUrl.protocol + "//";
 
-    if (role === "CLIENT_USER") {
+    if (role === "CLIENT") {
       if (!isClientPortal) {
         return NextResponse.redirect(new URL(`${protocol}clients.${baseDomain}/`, request.url));
       }
-    } else if (role === "VENDOR_USER") {
+    } else if (role === "VENDOR") {
       if (!isVendorPortal) {
         return NextResponse.redirect(new URL(`${protocol}vendors.${baseDomain}/`, request.url));
       }
