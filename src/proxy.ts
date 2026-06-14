@@ -65,17 +65,11 @@ export default async function proxy(request: NextRequest) {
   // Rule 1: Public pages (homepage, about, contact, terms, privacy, pricing, login, signup)
   // MUST only be served on the root domain (textileops.com or localhost:3000).
   // If requested on any subdomain, redirect to the root domain.
-  // EXCEPTION: Client/vendor portals have their own auth pages and portal root.
+  // EXCEPTION: Client/vendor portals have their own auth pages.
   if (isPublicPage && !isRootDomain) {
     if (isAuthPage && (isClientPortal || isVendorPortal)) {
       // Allow — clients and vendors have their own login pages
-    } else if (isClientPortal || isVendorPortal) {
-      // On client/vendor portal visiting a non-auth public page (e.g. "/")
-      if (!session?.user) {
-        // Not logged in → redirect to this portal's own login
-        return NextResponse.redirect(new URL(`/login`, request.url));
-      }
-      // Logged in → let it fall through to portal rewrite rules below
+      // These will be rewritten by Rule 5.
     } else {
       // Other subdomains (app, tenant, etc.) → redirect public pages to root domain
       const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
