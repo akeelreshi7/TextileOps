@@ -21,6 +21,14 @@ function toListFormat(a: any) {
     currentStatus = 'approved';
   }
 
+  // Fallback: If sample has documents, extract the images from them to populate `sample.images`
+  if (a.sample && Array.isArray(a.sample.documents)) {
+    const imageDocs = a.sample.documents.filter((d: any) => d.mimeType?.startsWith('image/'));
+    if (imageDocs.length > 0) {
+      a.sample.images = imageDocs.map((d: any) => `/api/documents/${d.id}/download`);
+    }
+  }
+
   return {
     ...a,
     client_name: a.client?.name || a.client_name,

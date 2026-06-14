@@ -32,6 +32,7 @@ export const ApprovalRepository = {
           include: {
             user: true,
             project: true,
+            documents: true,
             revisions: {
               orderBy: { createdAt: 'desc' },
             },
