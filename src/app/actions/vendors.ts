@@ -6,7 +6,7 @@ import { logAction } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
-import { sendVendorInvitationEmail } from "@/lib/email";
+import { sendVendorInvitationEmail, sendNotificationEmail } from "@/lib/email";
 import { PlanGuard } from "@/server/services/plan-guard";
 
 export async function bulkArchiveVendors(vendorIds: string[]) {
@@ -208,12 +208,13 @@ export async function inviteVendorUser(data: {
     });
 
     try {
-      await sendVendorInvitationEmail(
+      await sendNotificationEmail(
         data.email,
-        company?.name || "TextileOps Workspace",
-        session.user.name || "A coordinator",
-        "partner supplier",
-        process.env.NODE_ENV === "production" ? "https://vendors.textileops.com/login" : "http://vendors.localhost:3000/login"
+        `Workspace Access Granted on TextileOps`,
+        `You have been granted access to collaborate as a Vendor Partner for "${company?.name || "TextileOps"}" in their portal. Sign in to your existing account to access this workspace.`,
+        process.env.NODE_ENV === "production" ? "https://vendors.textileops.com/login" : "http://vendors.localhost:3000/login",
+        'team',
+        'Log in to Portal'
       );
     } catch (emailError) {
       console.error("Failed to send email:", emailError);
