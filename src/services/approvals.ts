@@ -25,7 +25,7 @@ function toListFormat(a: any) {
   if (a.sample && Array.isArray(a.sample.documents)) {
     const imageDocs = a.sample.documents.filter((d: any) => d.mimeType?.startsWith('image/'));
     if (imageDocs.length > 0) {
-      a.sample.images = imageDocs.map((d: any) => `/api/documents/${d.id}/download`);
+      a.sample.images = imageDocs.map((d: any) => `/api/documents/${d.id}/view`);
     }
   }
 
