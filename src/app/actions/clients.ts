@@ -315,7 +315,8 @@ export async function acceptClientInvitation(token: string, password: string, na
           companyId: companyId,
           clientId: clientId,
           isActive: true,
-          jobTitle: jobTitle
+          jobTitle: jobTitle,
+          emailVerified: new Date()
         }
       });
       newUserId = user.id;
@@ -329,7 +330,8 @@ export async function acceptClientInvitation(token: string, password: string, na
           companyId: companyId,
           clientId: clientId,
           isActive: true,
-          jobTitle: jobTitle
+          jobTitle: jobTitle,
+          emailVerified: new Date()
         }
       });
       newUserId = user.id;

@@ -97,9 +97,9 @@ export default async function proxy(request: NextRequest) {
     let finalUrl = `${protocol}app.${baseDomain}/dashboard`;
     
     if (role === "CLIENT") {
-      finalUrl = `${protocol}clients.${baseDomain}/`;
+      finalUrl = `${protocol}clients.${baseDomain}/client`;
     } else if (role === "VENDOR") {
-      finalUrl = `${protocol}vendors.${baseDomain}/`;
+      finalUrl = `${protocol}vendors.${baseDomain}/vendor`;
     } else {
       finalUrl = `${protocol}app.${baseDomain}/dashboard`;
     }
@@ -145,11 +145,11 @@ export default async function proxy(request: NextRequest) {
 
     if (role === "CLIENT") {
       if (!isClientPortal) {
-        return NextResponse.redirect(new URL(`${protocol}clients.${baseDomain}/`, request.url));
+        return NextResponse.redirect(new URL(`${protocol}clients.${baseDomain}/client`, request.url));
       }
     } else if (role === "VENDOR") {
       if (!isVendorPortal) {
-        return NextResponse.redirect(new URL(`${protocol}vendors.${baseDomain}/`, request.url));
+        return NextResponse.redirect(new URL(`${protocol}vendors.${baseDomain}/vendor`, request.url));
       }
     } else {
       // Internal roles (ADMIN, COORDINATOR, etc.)

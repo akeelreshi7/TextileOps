@@ -468,7 +468,8 @@ export async function acceptVendorInvitation(token: string, password: string, na
           password: hashedPassword,
           role: "VENDOR" as any,
           companyId: companyId,
-          vendorId: vendorId
+          vendorId: vendorId,
+          emailVerified: new Date()
         }
       });
       userId = user.id;
@@ -480,7 +481,8 @@ export async function acceptVendorInvitation(token: string, password: string, na
           password: hashedPassword,
           role: "VENDOR" as any,
           companyId: companyId,
-          vendorId: vendorId
+          vendorId: vendorId,
+          emailVerified: new Date()
         }
       });
       userId = user.id;
