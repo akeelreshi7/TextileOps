@@ -6,7 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${baseUrl}`,
-      lastModified: '2026-06-13',
+      lastModified: '2026-06-14',
       changeFrequency: 'daily',
       priority: 1,
     },
@@ -72,13 +72,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: '2026-06-13',
-      changeFrequency: 'weekly',
+      lastModified: '2026-06-14',
+      changeFrequency: 'daily',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/blog/textile-sample-management-guide`,
-      lastModified: '2026-06-13',
+      lastModified: '2026-06-14',
       changeFrequency: 'monthly',
       priority: 0.9,
     },

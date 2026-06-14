@@ -24,6 +24,7 @@ import {
 
 export default function LandingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAnnual, setIsAnnual] = useState(true);
 
   return (
     <div className="min-h-screen bg-navy-900 text-white selection:bg-brand-teal selection:text-navy-900">
@@ -98,7 +99,7 @@ export default function LandingPage() {
         <section className="relative pt-40 pb-28 overflow-hidden">
           <div className="max-w-7xl mx-auto px-8 md:px-12 text-center relative z-10">
             <h1 className="text-[38px] md:text-[64px] font-bold leading-[1.1] tracking-[-2px] mb-8 max-w-4xl mx-auto">
-              TextileOps — The Operating System for <span className="text-brand-teal">Fabric Sampling</span> & Approvals
+              Textile<span className="text-brand-teal">Ops</span> — The Operating System for <span className="text-brand-teal">Fabric Sampling</span> & Approvals
             </h1>
             <p className="text-[20px] font-normal leading-[1.7] text-text-secondary mb-12 max-w-[700px] mx-auto">
               Stop chasing emails and lost samples. Manage requests, approvals, and revisions in one place — and close deals faster.
@@ -232,34 +233,56 @@ export default function LandingPage() {
           <div className="max-w-7xl mx-auto px-8 md:px-12">
             <div className="text-center mb-20">
               <span className="inline-block px-3 py-1 bg-brand-teal/10 text-brand-teal rounded-full text-[10px] font-bold tracking-widest uppercase mb-4">Pricing</span>
-              <h2 className="text-[32px] md:text-[42px] font-bold leading-[1.2] tracking-[-1px]">Simple, transparent plans.</h2>
+              <h2 className="text-[32px] md:text-[42px] font-bold leading-[1.2] tracking-[-1px] mb-8">Simple, transparent plans.</h2>
+              
+              <div className="flex items-center justify-center gap-4">
+                <span className={`text-[15px] font-bold ${!isAnnual ? 'text-white' : 'text-text-muted'}`}>Monthly</span>
+                <button
+                  onClick={() => setIsAnnual(!isAnnual)}
+                  className="w-14 h-7 rounded-full bg-navy-600 relative transition-colors focus:outline-none"
+                >
+                  <div className={`absolute top-1 w-5 h-5 rounded-full bg-brand-teal transition-transform duration-300 ${isAnnual ? 'translate-x-8' : 'translate-x-1'}`} />
+                </button>
+                <div className="flex items-center gap-2">
+                  <span className={`text-[15px] font-bold ${isAnnual ? 'text-white' : 'text-text-muted'}`}>Annually</span>
+                  <span className="bg-brand-teal/10 text-brand-teal text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">Save 10%</span>
+                </div>
+              </div>
             </div>
             <div className="grid md:grid-cols-3 gap-8">
               {[
                 {
                   name: "Starter",
-                  price: "$99",
+                  price: { monthly: "$99", annual: "$89" },
+                  annualCharged: "$1,068/year",
                   desc: "For small manufacturers starting to centralize workflows.",
                   features: ["10 user seats", "5 active projects", "50 GB storage", "5,000 emails/mo", "5M API calls/mo", "Limited PDF exports"]
                 },
                 {
                   name: "Growth",
-                  price: "$299",
+                  price: { monthly: "$299", annual: "$269" },
+                  annualCharged: "$3,228/year",
                   desc: "For mid-sized teams. Our most popular and recommended plan.",
                   features: ["50 user seats", "20 active projects", "200 GB storage", "20,000 emails/mo", "50M API calls/mo", "Client & vendor portals", "Analytics & reports", "Full PDF exports"],
                   featured: true
                 },
                 {
                   name: "Enterprise",
-                  price: "$799",
+                  price: { monthly: "$799", annual: "$719" },
+                  annualCharged: "$8,628/year",
                   desc: "For larger manufacturers with multi-location operations.",
-                  features: ["200 user seats", "100 active projects", "500 GB storage", "100,000 emails/mo", "200M API calls/mo", "API access (API keys)", "Custom branding & SSO", "Priority 24/7 support"]
+                  features: ["200 user seats", "100 active projects", "500 GB storage", "100,000 emails/mo", "200M API calls/mo", "API access (API keys)", "Custom branding", "Priority 24/7 support"]
                 }
               ].map((plan, i) => (
                 <div key={i} className={`p-8 rounded-2xl border ${plan.featured ? 'border-brand-teal bg-brand-teal/5' : 'border-navy-600 bg-navy-800'} relative flex flex-col`}>
                   {plan.featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-teal text-navy-900 px-3 py-1 rounded-full text-[10px] font-black uppercase">Most Popular</span>}
                   <h3 className="text-xl font-bold mb-2">{plan.name}</h3>
-                  <div className="text-4xl font-black mb-4">{plan.price}<span className="text-sm text-text-muted font-normal">/mo</span></div>
+                  <div className="text-4xl font-black mb-1">{isAnnual ? plan.price.annual : plan.price.monthly}<span className="text-sm text-text-muted font-normal">/mo</span></div>
+                  {isAnnual ? (
+                    <div className="text-sm text-brand-teal font-medium mb-4">{plan.annualCharged}</div>
+                  ) : (
+                    <div className="text-sm text-transparent font-medium mb-4">Billed monthly</div>
+                  )}
                   <p className="text-sm text-text-muted mb-8 leading-relaxed">{plan.desc}</p>
                   <ul className="space-y-4 mb-8 flex-1">
                     {plan.features.map((f, j) => (
@@ -339,7 +362,7 @@ export default function LandingPage() {
                 <li><Link href="#product" className="hover:text-brand-teal">Overview</Link></li>
                 <li><Link href="#features" className="hover:text-brand-teal">Features</Link></li>
                 <li><Link href="pricing" className="hover:text-brand-teal">Pricing</Link>
-            <Link href="/blog" className="hover:text-brand-teal transition-colors">Blog</Link></li>
+                  <Link href="/blog" className="hover:text-brand-teal transition-colors">Blog</Link></li>
                 <li><Link href="/pricing/trial" className="hover:text-brand-teal">Free Trial</Link></li>
               </ul>
             </div>

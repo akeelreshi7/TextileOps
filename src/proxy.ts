@@ -65,16 +65,24 @@ export default async function proxy(request: NextRequest) {
   // Rule 1: Public pages (homepage, about, contact, terms, privacy, pricing, login, signup)
   // MUST only be served on the root domain (textileops.com or localhost:3000).
   // If requested on any subdomain, redirect to the root domain.
-  // Bypass in development to allow subdomain-specific logins.
-  if (isPublicPage && !isRootDomain && !isDev) {
-    const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
-    const protocol = request.nextUrl.protocol + "//";
-    return NextResponse.redirect(new URL(`${protocol}${baseDomain}${pathname}`, request.url));
+  // EXCEPTION: Auth pages (login, forgot-password, etc.) are allowed on client/vendor portals.
+  if (isPublicPage && !isRootDomain) {
+    if (isAuthPage && (isClientPortal || isVendorPortal)) {
+      // Allow — clients and vendors have their own login pages
+    } else {
+      const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
+      const protocol = request.nextUrl.protocol + "//";
+      return NextResponse.redirect(new URL(`${protocol}${baseDomain}${pathname}`, request.url));
+    }
   }
 
-  // Rule 2: If a user is already logged in, visiting login or signup page on the root domain
+  // Rule 2: If a user is already logged in, visiting login or signup page
   // MUST redirect them directly to their role-specific dashboard.
   if (isAuthPage && session?.user) {
+    if (isDev) {
+      // Dev: stay on localhost:3000 to avoid cookie-sharing issues across subdomains
+      return NextResponse.redirect(new URL(`/dashboard`, request.url));
+    }
     const role = session.user.role?.toUpperCase();
     const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
     const protocol = request.nextUrl.protocol + "//";
@@ -92,30 +100,32 @@ export default async function proxy(request: NextRequest) {
   }
 
   // Rule 3: Guard private pages when not logged in.
-  // Unauthenticated requests to private routes redirect back to login.
+  // Unauthenticated requests to private routes redirect back to login on the root domain.
   if (!session?.user && !isPublicPage && !isInvitePage && !isApiRoute) {
     if (isDev) {
-      // Local development: Keep login redirect on the same subdomain
       return NextResponse.redirect(new URL(`/login`, request.url));
-    } else {
-      const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
-      const protocol = request.nextUrl.protocol + "//";
-      return NextResponse.redirect(new URL(`${protocol}${baseDomain}/login`, request.url));
     }
+    const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
+    const protocol = request.nextUrl.protocol + "//";
+    return NextResponse.redirect(new URL(`${protocol}${baseDomain}/login`, request.url));
   }
 
   // Rule 3.5: Enforce Onboarding
   if (session?.user && !session.user.onboardingCompleted && !isPublicPage && !isApiRoute && pathname !== "/onboarding") {
-    const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
-    const protocol = request.nextUrl.protocol + "//";
     // Only enforce for internal roles, clients and vendors shouldn't go through onboarding
     if (session.user.role !== "CLIENT_USER" && session.user.role !== "VENDOR_USER") {
+      if (isDev) {
+        return NextResponse.redirect(new URL(`/onboarding`, request.url));
+      }
+      const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
+      const protocol = request.nextUrl.protocol + "//";
       return NextResponse.redirect(new URL(`${protocol}app.${baseDomain}/onboarding`, request.url));
     }
   }
 
   // Rule 4: Enforce correct portal subdomains for logged-in users on private pages.
-  if (session?.user && !isApiRoute && !isInvitePage) {
+  // Skip entirely in dev — cookies can't be shared across localhost subdomains.
+  if (session?.user && !isApiRoute && !isInvitePage && !isDev) {
     const role = session.user.role?.toUpperCase();
     const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
     const protocol = request.nextUrl.protocol + "//";

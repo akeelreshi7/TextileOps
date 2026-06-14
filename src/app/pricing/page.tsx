@@ -30,7 +30,7 @@ const plans = [
     price: { monthly: "$799", annual: "$719" },
     annualCharged: "$8,628/year",
     desc: "For larger manufacturers with multi-location operations.",
-    features: ["200 user seats", "100 active projects", "500 GB storage", "100,000 emails/mo", "200M API calls/mo", "API access (API keys)", "Custom branding & SSO", "Priority 24/7 support"]
+    features: ["200 user seats", "100 active projects", "500 GB storage", "100,000 emails/mo", "200M API calls/mo", "API access (API keys)", "Custom branding", "Priority 24/7 support"]
   }
 ];
 
@@ -204,7 +204,7 @@ export default function PricingPage() {
                 <li><Link href="/#product" className="hover:text-brand-teal">Overview</Link></li>
                 <li><Link href="/#features" className="hover:text-brand-teal">Features</Link></li>
                 <li><Link href="/pricing" className="hover:text-brand-teal">Pricing</Link>
-            <Link href="/blog" className="hover:text-brand-teal transition-colors">Blog</Link></li>
+                  <Link href="/blog" className="hover:text-brand-teal transition-colors">Blog</Link></li>
                 <li><Link href="/pricing/trial" className="hover:text-brand-teal">Free Trial</Link></li>
               </ul>
             </div>

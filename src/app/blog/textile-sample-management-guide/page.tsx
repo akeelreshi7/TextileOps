@@ -17,37 +17,40 @@ export default function BlogPostPage() {
 
 
       <main className="pt-[120px] pb-24">
-        <article className="max-w-4xl mx-auto px-8 md:px-12">
-          <Link href="/blog" className="inline-flex items-center gap-2 text-brand-teal font-medium text-[15px] mb-8 hover:underline">
-            <ArrowLeft className="w-4 h-4" /> Back to Blog
+        <article className="max-w-[1200px] mx-auto px-8 md:px-12">
+          <Link href="/blog" className="inline-flex items-center gap-2 text-white/70 font-medium text-[14px] mb-8 hover:text-white transition-colors">
+            &larr; Back to Blog
           </Link>
 
-          <div className="mb-10">
-            <div className="flex items-center gap-4 mb-6">
-              <span className="text-[12px] font-bold tracking-widest uppercase text-brand-teal bg-brand-teal/10 px-3 py-1 rounded-full">
-                Guides
-              </span>
-              <span className="text-[14px] text-text-muted">Jun 13, 2026</span>
-              <span className="text-[14px] text-text-muted">• 6 min read</span>
+          {/* 2-Column Header */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 mb-16 items-start border-b border-white/10 pb-16">
+            <div className="flex flex-col pt-2">
+              <h1 className="text-[35px] md:text-[45px] font-serif font-bold leading-[1.1] text-white mb-6 tracking-tight">
+                The Complete Textile Sample Management Guide: Workflow, Best Practices, Common Mistakes & Checklist
+              </h1>
+              <p className="text-[16px] text-white mb-8 font-medium">
+                Written by: <span className="underline decoration-1 underline-offset-4">Akeel Ashraf</span>
+              </p>
             </div>
-            <h1 className="text-[36px] md:text-[48px] font-black leading-[1.15] tracking-[-1px] mb-8">
-              The Complete Textile Sample Management Guide: Workflow, Best Practices, Common Mistakes & Checklist
-            </h1>
 
-            <div className="relative w-full aspect-[21/9] md:aspect-[2.5/1] overflow-hidden rounded-2xl border border-navy-600">
+            <div className="flex flex-col">
               <Image
                 src="/textile-sample-management-guide.png"
                 alt="Textile Sample Management Guide"
-                fill
-                className="object-cover"
+                width={1200}
+                height={630}
+                className="w-full h-auto"
                 priority
               />
+              <div className="text-right mt-3 text-[13px] text-white/50 font-medium">
+                Updated: 13 June, 2026
+              </div>
             </div>
           </div>
 
-          <div className="max-w-3xl mx-auto pb-12">
+          <div className="max-w-[750px] mx-auto pb-12">
 
-            <p className="text-[20px] text-white font-medium leading-[1.8] mb-10">
+            <p className="text-[18px] text-white font-medium leading-[1.8] mb-10">
               In the textile and apparel industry, every successful production order begins with a sample. Before thousands of garments are manufactured or meters of fabric are produced, buyers want assurance that the product meets their expectations. A well-managed sampling process reduces misunderstandings, prevents costly mistakes, and builds confidence between manufacturers and clients.
             </p>
 
@@ -64,7 +67,7 @@ export default function BlogPostPage() {
               This guide explains the complete textile sample management process, highlights common challenges, shares industry best practices, and provides a practical checklist that textile businesses can implement immediately.
             </p>
 
-            <h2 className="text-[28px] font-bold text-white tracking-[-0.5px] mt-16 mb-6 border-b border-navy-600 pb-4">What Is Textile Sample Management?</h2>
+            <h2 className="text-[36px] font-serif font-bold text-white tracking-tight mt-20 mb-6">What Is Textile Sample Management?</h2>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-6">
               Textile sample management is the process of planning, creating, tracking, reviewing, revising, approving, and documenting samples before production begins.
             </p>
@@ -78,7 +81,7 @@ export default function BlogPostPage() {
               An organized sample management system ensures that everyone involved is working with accurate and up-to-date information.
             </p>
 
-            <h2 className="text-[28px] font-bold text-white tracking-[-0.5px] mt-16 mb-6 border-b border-navy-600 pb-4">Why Sample Management Matters</h2>
+            <h2 className="text-[36px] font-serif font-bold text-white tracking-tight mt-20 mb-6">Why Sample Management Matters</h2>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-6">
               Sampling may represent only a small part of the production cycle, but its impact extends throughout the entire project.
             </p>
@@ -101,7 +104,7 @@ export default function BlogPostPage() {
               A well-documented sample also serves as the reference standard during bulk production, ensuring consistency throughout manufacturing.
             </p>
 
-            <h2 className="text-[28px] font-bold text-white tracking-[-0.5px] mt-16 mb-6 border-b border-navy-600 pb-4">The Complete Textile Sample Workflow</h2>
+            <h2 className="text-[36px] font-serif font-bold text-white tracking-tight mt-20 mb-6">The Complete Textile Sample Workflow</h2>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-8">
               Although workflows vary between companies, most textile manufacturers follow a similar sequence.
             </p>
@@ -214,7 +217,7 @@ export default function BlogPostPage() {
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-4">This approved sample becomes the production reference.</p>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-12">No bulk production should begin without documented approval.</p>
 
-            <h2 className="text-[28px] font-bold text-white tracking-[-0.5px] mt-16 mb-6 border-b border-navy-600 pb-4">Common Types of Textile Samples</h2>
+            <h2 className="text-[36px] font-serif font-bold text-white tracking-tight mt-20 mb-6">Common Types of Textile Samples</h2>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-4">Different stages of product development require different sample types.</p>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-8">Some of the most common include:</p>
 
@@ -245,7 +248,7 @@ export default function BlogPostPage() {
               </div>
             </div>
 
-            <h2 className="text-[28px] font-bold text-white tracking-[-0.5px] mt-16 mb-6 border-b border-navy-600 pb-4">Common Challenges in Sample Management</h2>
+            <h2 className="text-[36px] font-serif font-bold text-white tracking-tight mt-20 mb-6">Common Challenges in Sample Management</h2>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-8">Many textile businesses encounter similar problems regardless of company size.</p>
 
             <h3 className="text-[22px] font-bold text-white mt-10 mb-4">Scattered Information</h3>
@@ -263,7 +266,7 @@ export default function BlogPostPage() {
             <h3 className="text-[22px] font-bold text-white mt-10 mb-4">Approval Delays</h3>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-12">Approval delays often occur because required information is incomplete or sample status cannot be tracked efficiently. A transparent workflow helps identify bottlenecks quickly.</p>
 
-            <h2 className="text-[28px] font-bold text-white tracking-[-0.5px] mt-16 mb-6 border-b border-navy-600 pb-4">Best Practices for Textile Sample Management</h2>
+            <h2 className="text-[36px] font-serif font-bold text-white tracking-tight mt-20 mb-6">Best Practices for Textile Sample Management</h2>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-8">Successful textile companies generally follow several common principles.</p>
 
             <div className="space-y-10 my-10 pl-6 border-l-2 border-navy-600">
@@ -289,7 +292,7 @@ export default function BlogPostPage() {
               </div>
             </div>
 
-            <h2 className="text-[28px] font-bold text-white tracking-[-0.5px] mt-16 mb-6 border-b border-navy-600 pb-4">How Digital Sample Management Improves Operations</h2>
+            <h2 className="text-[36px] font-serif font-bold text-white tracking-tight mt-20 mb-6">How Digital Sample Management Improves Operations</h2>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-4">As textile businesses grow, manual systems become increasingly difficult to manage.</p>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-6">Digital sample management provides several advantages:</p>
             <ul className="space-y-4 mb-8">
@@ -331,7 +334,7 @@ export default function BlogPostPage() {
               </div>
             </div>
 
-            <h2 className="text-[28px] font-bold text-white tracking-[-0.5px] mt-16 mb-6 border-b border-navy-600 pb-4">Final Thoughts</h2>
+            <h2 className="text-[36px] font-serif font-bold text-white tracking-tight mt-20 mb-6">Final Thoughts</h2>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-6">Sample management is far more than simply producing a garment or fabric swatch. It is the foundation of a successful production process.</p>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-6">An organized workflow ensures that everyone—from merchandisers and designers to production managers and clients—works with the same information.</p>
             <p className="text-[17px] text-text-secondary leading-[1.8] mb-6">Businesses that invest in structured sample management experience fewer revisions, faster approvals, improved communication, and greater customer satisfaction.</p>

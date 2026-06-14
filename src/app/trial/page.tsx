@@ -63,7 +63,7 @@ export default function TrialRegistrationPage() {
           </h1>
           <p className="text-base sm:text-lg text-text-secondary mb-10 md:mb-12">
             Manage samples, buyer approvals, vendor collaboration, and production workflows from one platform.
-            <br/><br/>
+            <br /><br />
             <strong className="text-white">No credit card required.</strong>
           </p>
           <div className="space-y-10">
@@ -97,7 +97,7 @@ export default function TrialRegistrationPage() {
                   <span className="w-2 h-2 rounded-full bg-red-400"></span> Features Not Included
                 </h3>
                 <ul className="space-y-3">
-                  {["API Access", "Single Sign-On (SSO)", "Advanced Analytics", "Advanced Reports", "Custom Branding", "Priority Support", "Custom Integrations"].map((item, i) => (
+                  {["API Access", "Advanced Analytics", "Advanced Reports", "Custom Branding", "Priority Support", "Custom Integrations"].map((item, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-text-secondary">
                       <XCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                       {item}

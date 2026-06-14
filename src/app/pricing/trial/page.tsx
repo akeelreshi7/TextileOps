@@ -104,7 +104,6 @@ export default function FreeTrialInfoPage() {
                 <ul className="space-y-4">
                   {[
                     "API Access",
-                    "Single Sign-On (SSO)",
                     "Advanced Analytics",
                     "Advanced Reports",
                     "Custom Branding",
