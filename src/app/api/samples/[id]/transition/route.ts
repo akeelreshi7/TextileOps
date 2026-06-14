@@ -104,7 +104,7 @@ export const POST = withApiGuard(async (req, { companyId, userId, role: userRole
           where: { 
             sampleId, 
             companyId,
-            status: { in: ["INTERNAL_REVIEW" as any, "BUYER_PENDING" as any, "STEP_1" as any, "STEP_2" as any, "STEP_3" as any] }
+            status: { in: ["INTERNAL_REVIEW" as any, "BUYER_PENDING" as any] }
           }
         });
         if (activeApproval) {
