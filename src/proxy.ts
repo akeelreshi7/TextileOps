@@ -65,11 +65,19 @@ export default async function proxy(request: NextRequest) {
   // Rule 1: Public pages (homepage, about, contact, terms, privacy, pricing, login, signup)
   // MUST only be served on the root domain (textileops.com or localhost:3000).
   // If requested on any subdomain, redirect to the root domain.
-  // EXCEPTION: Auth pages (login, forgot-password, etc.) are allowed on client/vendor portals.
+  // EXCEPTION: Client/vendor portals have their own auth pages and portal root.
   if (isPublicPage && !isRootDomain) {
     if (isAuthPage && (isClientPortal || isVendorPortal)) {
       // Allow — clients and vendors have their own login pages
+    } else if (isClientPortal || isVendorPortal) {
+      // On client/vendor portal visiting a non-auth public page (e.g. "/")
+      if (!session?.user) {
+        // Not logged in → redirect to this portal's own login
+        return NextResponse.redirect(new URL(`/login`, request.url));
+      }
+      // Logged in → let it fall through to portal rewrite rules below
     } else {
+      // Other subdomains (app, tenant, etc.) → redirect public pages to root domain
       const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
       const protocol = request.nextUrl.protocol + "//";
       return NextResponse.redirect(new URL(`${protocol}${baseDomain}${pathname}`, request.url));
@@ -100,11 +108,16 @@ export default async function proxy(request: NextRequest) {
   }
 
   // Rule 3: Guard private pages when not logged in.
-  // Unauthenticated requests to private routes redirect back to login on the root domain.
+  // Unauthenticated requests to private routes redirect back to login.
   if (!session?.user && !isPublicPage && !isInvitePage && !isApiRoute) {
     if (isDev) {
       return NextResponse.redirect(new URL(`/login`, request.url));
     }
+    // Client/vendor portals → redirect to their own login page
+    if (isClientPortal || isVendorPortal) {
+      return NextResponse.redirect(new URL(`/login`, request.url));
+    }
+    // All other subdomains → redirect to root domain login
     const baseDomain = hostname.endsWith("localhost") ? "localhost:3000" : "textileops.com";
     const protocol = request.nextUrl.protocol + "//";
     return NextResponse.redirect(new URL(`${protocol}${baseDomain}/login`, request.url));
@@ -155,7 +168,7 @@ export default async function proxy(request: NextRequest) {
   }
 
   // Rule 5: Internal path rewrites for subdomains
-  if (isClientPortal && !isAuthPage && !isApiRoute) {
+  if (isClientPortal && !isApiRoute) {
     const targetPath = pathname.startsWith("/client") ? pathname : `/client${pathname}`;
     const url = request.nextUrl.clone();
     url.pathname = targetPath;
