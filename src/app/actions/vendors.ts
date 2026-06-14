@@ -511,14 +511,17 @@ export async function acceptVendorInvitation(token: string, password: string, na
       });
     }
 
-    await logAction(
-      userId,
-      "INVITATION_ACCEPTED",
-      "VendorInvitation",
-      token,
-      { email }
-    );
+    // Return userId from transaction so we can log outside
+    return userId;
   });
+
+  await logAction(
+    userId,
+    "INVITATION_ACCEPTED",
+    "VendorInvitation",
+    token,
+    { email }
+  );
 
   return { success: true };
 }
