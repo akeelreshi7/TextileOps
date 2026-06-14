@@ -455,7 +455,7 @@ export async function acceptVendorInvitation(token: string, password: string, na
 
   const hashedPassword = await bcrypt.hash(password, 12);
 
-  await prisma.$transaction(async (tx) => {
+  const userId = await prisma.$transaction(async (tx) => {
     const existing = await tx.user.findFirst({
       where: { email: email.toLowerCase().trim() }
     });
