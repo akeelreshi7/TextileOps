@@ -108,6 +108,7 @@ export async function GET(
           visibility: doc.visibility,
           vendorId: doc.vendorId,
           project: doc.project,
+          sample: doc.sample as any,
         }
       )
     ) {

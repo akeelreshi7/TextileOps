@@ -104,7 +104,8 @@ export function canAccessDocument(
     companyId: string;
     visibility: string;
     vendorId?: string | null;
-    project?: { clientId?: string } | null;
+    project?: { clientId?: string | null } | null;
+    sample?: { clientId?: string | null } | null;
   }
 ): boolean {
   // 1. Company isolation — absolute gate
@@ -127,10 +128,11 @@ export function canAccessDocument(
       return false;
 
     case "CLIENT_VISIBLE":
-      // Only client users whose clientId matches the document's project client
+      // Only client users whose clientId matches the document's project client or sample client
       if (role === "client" || role === "CLIENT") {
-        if (!user.clientId || !document.project?.clientId) return false;
-        return user.clientId === document.project.clientId;
+        const docClientId = document.project?.clientId || document.sample?.clientId;
+        if (!user.clientId || !docClientId) return false;
+        return user.clientId === docClientId;
       }
       // Vendor users cannot access client-visible documents
       return false;
