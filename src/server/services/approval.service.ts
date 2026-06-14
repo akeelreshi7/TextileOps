@@ -89,16 +89,33 @@ export const ApprovalService = {
       });
     }
 
-    // Send email notification to buyer contact if they have an email
-    if (buyerEmailSnapshot) {
-      try {
-        const baseDomain = process.env.NODE_ENV === "production" ? "textileops.com" : "localhost:3000";
-        const protocol = process.env.NODE_ENV === "production" ? "https://" : "http://";
+    // Send email notification to active users, or fallback to the generic client contact email
+    const activeUsers = await prisma.user.findMany({
+      where: { clientId: approval.clientId, isActive: true }
+    });
 
-        if (client?.acceptedAt) {
-          // Active portal user: send review email pointing directly to the portal approvals list
+    try {
+      const baseDomain = process.env.NODE_ENV === "production" ? "textileops.com" : "localhost:3000";
+      const protocol = process.env.NODE_ENV === "production" ? "https://" : "http://";
+      const { sendNewSampleReviewEmail, sendActivateAndReviewEmail } = require('@/lib/email');
+
+      if (activeUsers.length > 0) {
+        // 1. Dispatch to all active client users
+        for (const user of activeUsers) {
+          if (!user.email) continue;
           const portalUrl = `${protocol}clients.${baseDomain}/client/approvals/${approval.id}`;
-          const { sendNewSampleReviewEmail } = require('@/lib/email');
+          await sendNewSampleReviewEmail(
+            user.email,
+            user.name || buyerNameSnapshot,
+            vendorName,
+            sample?.name || "Fabric Specifications",
+            portalUrl
+          );
+        }
+      } else if (buyerEmailSnapshot) {
+        // 2. Fall back to inviting the primary client contact email
+        if (client?.acceptedAt) {
+          const portalUrl = `${protocol}clients.${baseDomain}/client/approvals/${approval.id}`;
           await sendNewSampleReviewEmail(
             buyerEmailSnapshot,
             buyerNameSnapshot,
@@ -107,7 +124,6 @@ export const ApprovalService = {
             portalUrl
           );
         } else {
-          // Pending portal user: find or generate invitation and send activation + review email
           let invite = await prisma.clientInvitation.findFirst({
             where: { email: buyerEmailSnapshot, acceptedAt: null, expiresAt: { gt: new Date() }, status: "PENDING" }
           });
@@ -139,7 +155,6 @@ export const ApprovalService = {
           }
 
           const inviteAndReviewUrl = `${protocol}clients.${baseDomain}/invite/${token}?redirect=/client/approvals/${approval.id}`;
-          const { sendActivateAndReviewEmail } = require('@/lib/email');
           await sendActivateAndReviewEmail(
             buyerEmailSnapshot,
             buyerNameSnapshot,
@@ -148,9 +163,9 @@ export const ApprovalService = {
             inviteAndReviewUrl
           );
         }
-      } catch (err) {
-        console.error("Failed to send approval email to buyer:", err);
       }
+    } catch (err) {
+      console.error("Failed to send approval email to buyer:", err);
     }
 
     return approval;
@@ -431,11 +446,30 @@ export const ApprovalService = {
     });
 
     // Send the reminder email to the buyer
-    if (emailRecipient) {
-      try {
-        const baseDomain = process.env.NODE_ENV === "production" ? "textileops.com" : "localhost:3000";
-        const protocol = process.env.NODE_ENV === "production" ? "https://" : "http://";
-        
+    const activeUsers = await prisma.user.findMany({
+      where: { clientId: approval.clientId, isActive: true }
+    });
+
+    try {
+      const baseDomain = process.env.NODE_ENV === "production" ? "textileops.com" : "localhost:3000";
+      const protocol = process.env.NODE_ENV === "production" ? "https://" : "http://";
+      const { sendReminderEmail } = require('@/lib/email');
+      
+      if (activeUsers.length > 0) {
+        // 1. Dispatch to all active client users
+        for (const user of activeUsers) {
+          if (!user.email) continue;
+          const targetUrl = `${protocol}clients.${baseDomain}/client/approvals/${approval.id}`;
+          await sendReminderEmail(
+            user.email,
+            user.name || buyerName,
+            vendorName,
+            sample?.name || "Fabric Specifications",
+            targetUrl
+          );
+        }
+      } else if (emailRecipient) {
+        // 2. Fall back to generic contact email
         let targetUrl = "";
         if (approval.client?.acceptedAt) {
           targetUrl = `${protocol}clients.${baseDomain}/client/approvals/${approval.id}`;
@@ -451,7 +485,6 @@ export const ApprovalService = {
           }
         }
 
-        const { sendReminderEmail } = require('@/lib/email');
         await sendReminderEmail(
           emailRecipient,
           buyerName,
@@ -459,9 +492,9 @@ export const ApprovalService = {
           sample?.name || "Fabric Specifications",
           targetUrl
         );
-      } catch (err) {
-        console.error("Failed to send reminder email to buyer:", err);
       }
+    } catch (err) {
+      console.error("Failed to send reminder email to buyer:", err);
     }
 
     return updated;
