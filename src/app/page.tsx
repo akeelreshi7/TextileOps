@@ -234,7 +234,7 @@ export default function LandingPage() {
             <div className="text-center mb-20">
               <span className="inline-block px-3 py-1 bg-brand-teal/10 text-brand-teal rounded-full text-[10px] font-bold tracking-widest uppercase mb-4">Pricing</span>
               <h2 className="text-[32px] md:text-[42px] font-bold leading-[1.2] tracking-[-1px] mb-8">Simple, transparent plans.</h2>
-              
+
               <div className="flex items-center justify-center gap-4">
                 <span className={`text-[15px] font-bold ${!isAnnual ? 'text-white' : 'text-text-muted'}`}>Monthly</span>
                 <button
@@ -361,8 +361,7 @@ export default function LandingPage() {
               <ul className="space-y-4 text-text-muted text-sm">
                 <li><Link href="#product" className="hover:text-brand-teal">Overview</Link></li>
                 <li><Link href="#features" className="hover:text-brand-teal">Features</Link></li>
-                <li><Link href="pricing" className="hover:text-brand-teal">Pricing</Link>
-                  <Link href="/blog" className="hover:text-brand-teal transition-colors">Blog</Link></li>
+                <li><Link href="pricing" className="hover:text-brand-teal">Pricing</Link></li>
                 <li><Link href="/pricing/trial" className="hover:text-brand-teal">Free Trial</Link></li>
               </ul>
             </div>
