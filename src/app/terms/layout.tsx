@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — TextileOps",
+  title: "Terms of Service",
   description: "Terms of Service governing your access to and use of TextileOps, an operational workflow and manufacturing coordination platform by Archenos.",
 };
 

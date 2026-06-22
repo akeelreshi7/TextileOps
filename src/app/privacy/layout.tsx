@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | TextileOps",
+  title: "Privacy Policy",
   description: "Read the TextileOps Privacy Policy to understand how we collect, secure, process, and protect your company data and personal information.",
 };
 

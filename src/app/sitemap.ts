@@ -6,7 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${baseUrl}`,
-      lastModified: '2026-06-21',
+      lastModified: '2026-06-22',
       changeFrequency: 'daily',
       priority: 1,
     },
@@ -18,25 +18,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/trial`,
-      lastModified: '2026-06-13',
+      lastModified: '2026-06-22',
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: '2026-06-13',
+      lastModified: '2026-06-22',
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: '2026-06-13',
+      lastModified: '2026-06-22',
       changeFrequency: 'yearly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/pricing`,
-      lastModified: '2026-06-13',
+      lastModified: '2026-06-22',
       changeFrequency: 'monthly',
       priority: 0.8,
     },
@@ -48,13 +48,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/privacy`,
-      lastModified: '2026-06-13',
+      lastModified: '2026-06-22',
       changeFrequency: 'yearly',
       priority: 0.5,
     },
     {
       url: `${baseUrl}/terms`,
-      lastModified: '2026-06-13',
+      lastModified: '2026-06-22',
       changeFrequency: 'yearly',
       priority: 0.5,
     },

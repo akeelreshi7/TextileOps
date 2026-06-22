@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "Transparent Pricing Plans | TextileOps",
+  title: "Pricing Plans | TextileOps",
   description: "Simple, transparent monthly pricing plans built for textile and upholstery teams of all sizes. Choose between Starter, Growth, and Enterprise.",
 };
 
