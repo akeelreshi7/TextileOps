@@ -1,13 +1,14 @@
 import { Environment, Paddle } from "@paddle/paddle-node-sdk";
 
-const isProduction = process.env.PADDLE_ENV === "production";
-
-const paddleApiKey = process.env.PADDLE_API_KEY;
+const rawKey = process.env.PADDLE_API_KEY || "";
+const paddleApiKey = rawKey.replace(/['"]/g, "").trim();
 
 if (!paddleApiKey) {
   throw new Error("PADDLE_API_KEY environment variable is missing.");
 }
 
-export const paddleClient = new Paddle(paddleApiKey.trim(), {
-  environment: isProduction ? Environment.production : Environment.sandbox,
+const isSandbox = paddleApiKey.startsWith("pdl_sdbx_") || paddleApiKey.startsWith("test_");
+
+export const paddleClient = new Paddle(paddleApiKey, {
+  environment: isSandbox ? Environment.sandbox : Environment.production,
 });

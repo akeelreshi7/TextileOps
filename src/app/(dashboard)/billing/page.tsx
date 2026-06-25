@@ -40,9 +40,10 @@ export default function BillingPage() {
 
   useEffect(() => {
     loadData();
+    const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || "";
     initializePaddle({
-      environment: 'production',
-      token: process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN!
+      environment: token.startsWith('test_') ? 'sandbox' : 'production',
+      token: token
     }).then(
       (paddleInstance: Paddle | undefined) => {
         if (paddleInstance) {
