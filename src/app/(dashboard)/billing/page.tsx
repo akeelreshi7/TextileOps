@@ -42,7 +42,7 @@ export default function BillingPage() {
     loadData();
     const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || "";
     initializePaddle({
-      environment: token.startsWith('test_') ? 'sandbox' : 'production',
+      environment: 'production',
       token: token
     }).then(
       (paddleInstance: Paddle | undefined) => {

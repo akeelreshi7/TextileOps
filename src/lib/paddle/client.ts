@@ -7,8 +7,6 @@ if (!paddleApiKey) {
   throw new Error("PADDLE_API_KEY environment variable is missing.");
 }
 
-const isSandbox = paddleApiKey.startsWith("pdl_sdbx_") || paddleApiKey.startsWith("test_");
-
 export const paddleClient = new Paddle(paddleApiKey, {
-  environment: isSandbox ? Environment.sandbox : Environment.production,
+  environment: Environment.production,
 });
