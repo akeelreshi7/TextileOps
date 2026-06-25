@@ -9,5 +9,5 @@ if (!paddleApiKey) {
 }
 
 export const paddleClient = new Paddle(paddleApiKey.trim(), {
-  environment: Environment.production,
+  environment: isProduction ? Environment.production : Environment.sandbox,
 });
