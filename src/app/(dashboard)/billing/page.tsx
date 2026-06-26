@@ -41,25 +41,17 @@ export default function BillingPage() {
   useEffect(() => {
     loadData();
     const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || "";
-    console.log("[Paddle] Initializing with token:", token ? `${token.substring(0, 10)}...` : "EMPTY");
+    const paddleEnv = token.startsWith("test_") ? "sandbox" : "production";
     initializePaddle({
-      environment: 'production',
+      environment: paddleEnv,
       token: token,
-      eventCallback: (event) => {
-        console.log("[Paddle Event]", event.name, event);
-      },
     }).then(
       (paddleInstance: Paddle | undefined) => {
         if (paddleInstance) {
-          console.log("[Paddle] Initialized successfully");
           setPaddle(paddleInstance);
-        } else {
-          console.error("[Paddle] Initialization returned undefined — token may be invalid");
         }
       }
-    ).catch((err) => {
-      console.error("[Paddle] Initialization failed:", err);
-    });
+    );
   }, []);
 
   const handleUpgrade = async (planId: string) => {
@@ -69,13 +61,9 @@ export default function BillingPage() {
         return;
       }
       setLoading(true);
-      console.log("[Checkout] Creating session for plan:", planId, "interval:", isAnnual ? 'annual' : 'monthly');
       const { transactionId } = await createCheckoutSession(planId, isAnnual ? 'annual' : 'monthly');
-      console.log("[Checkout] Transaction created:", transactionId);
       paddle.Checkout.open({ transactionId });
-      console.log("[Checkout] Checkout.open called");
     } catch (err: any) {
-      console.error("[Checkout] Error:", err);
       addToast(err.message || "Failed to start checkout", "error");
     } finally {
       setLoading(false);

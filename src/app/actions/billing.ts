@@ -322,23 +322,15 @@ export async function createCheckoutSession(planId: string, interval: BillingInt
   const companyId = session.user.companyId!;
 
   const priceId = getPaddlePriceId(planId, interval);
-  console.log("[createCheckoutSession] planId:", planId, "interval:", interval, "priceId:", priceId, "companyId:", companyId);
 
-  try {
-    const transaction = await paddleClient.transactions.create({
-      items: [{ priceId, quantity: 1 }],
-      customData: {
-        companyId,
-        planId: planId.toUpperCase(),
-        interval,
-      },
-    });
+  const transaction = await paddleClient.transactions.create({
+    items: [{ priceId, quantity: 1 }],
+    customData: {
+      companyId,
+      planId: planId.toUpperCase(),
+      interval,
+    },
+  });
 
-    console.log("[createCheckoutSession] Transaction created successfully:", transaction.id);
-    return { transactionId: transaction.id };
-  } catch (err: any) {
-    console.error("[createCheckoutSession] Paddle API error:", err?.message || err);
-    console.error("[createCheckoutSession] Full error:", JSON.stringify(err, null, 2));
-    throw err;
-  }
+  return { transactionId: transaction.id };
 }
