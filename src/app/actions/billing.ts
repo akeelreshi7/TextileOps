@@ -322,19 +322,23 @@ export async function createCheckoutSession(planId: string, interval: BillingInt
   const companyId = session.user.companyId!;
 
   const priceId = getPaddlePriceId(planId, interval);
+  console.log("[createCheckoutSession] planId:", planId, "interval:", interval, "priceId:", priceId, "companyId:", companyId);
 
-  // Look up or create the customer in paddle?
-  // It's usually better to let Paddle create the customer if they don't exist,
-  // but we pass `customData` to the transaction to map it back to our DB.
+  try {
+    const transaction = await paddleClient.transactions.create({
+      items: [{ priceId, quantity: 1 }],
+      customData: {
+        companyId,
+        planId: planId.toUpperCase(),
+        interval,
+      },
+    });
 
-  const transaction = await paddleClient.transactions.create({
-    items: [{ priceId, quantity: 1 }],
-    customData: {
-      companyId,
-      planId: planId.toUpperCase(),
-      interval,
-    },
-  });
-
-  return { transactionId: transaction.id };
+    console.log("[createCheckoutSession] Transaction created successfully:", transaction.id);
+    return { transactionId: transaction.id };
+  } catch (err: any) {
+    console.error("[createCheckoutSession] Paddle API error:", err?.message || err);
+    console.error("[createCheckoutSession] Full error:", JSON.stringify(err, null, 2));
+    throw err;
+  }
 }
